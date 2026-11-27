@@ -275,6 +275,21 @@ internal sealed class DaemonHost : IDisposable
                 "mobile.screenshot" => DaemonProtocol.Success(
                     requestId,
                     mobileAutomation.Screenshot(ReadArguments<MobileScreenshotArguments>(request))),
+                "mobile.lock" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.Lock(ReadArguments<SessionIdArguments>(request).SessionId)),
+                "mobile.unlock" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.Unlock(ReadArguments<SessionIdArguments>(request).SessionId)),
+                "mobile.is-locked" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.IsLocked(ReadArguments<SessionIdArguments>(request).SessionId)),
+                "mobile.orientation" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.GetOrientation(ReadArguments<SessionIdArguments>(request).SessionId)),
+                "mobile.rotate" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.Rotate(ReadArguments<MobileRotateArguments>(request))),
                 _ => DaemonProtocol.Error(
                     requestId,
                     "unknown_command",
@@ -494,7 +509,9 @@ internal sealed record MobileSessionOpenArguments(
     string? AppActivity = null,
     string? BundleId = null,
     string? Locale = null,
-    string? Language = null);
+    string? Language = null,
+    string? CloudProvider = null,
+    string? CapabilitiesJson = null);
 
 internal sealed record MobileLocatorArguments(
     string? AccessibilityId = null,
@@ -536,3 +553,7 @@ internal sealed record MobileWaitArguments(
 internal sealed record MobileScreenshotArguments(
     string SessionId,
     string Output);
+
+internal sealed record MobileRotateArguments(
+    string SessionId,
+    string Orientation);

@@ -27,6 +27,7 @@ All notable changes to this project will be documented in this file.
 + CI now runs all non-mobile unit tests (61 tests locally). Added a GitHub Actions Android emulator smoke workflow using Appium UiAutomator2 and the native inspection script.
 + Added an "Set up a local Android emulator" tutorial covering standalone SDK setup, ADB authorization, Appium and the new scripts.
 + Screenshots now use MCP image content blocks (not base64 text) with original/delivered dimensions and `scale = 1` metadata, so snapshot bounds match the image directly. No imaging library is required; Axe accessibility highlights remain DOM/CSS-based and unchanged.
++ Added cloud session support for BrowserStack and Perfecto: `cloudProvider` / `--cloud-provider`, optional `capabilitiesJson` / `--capabilities`, with credentials read only from environment variables. Added device lock/unlock, orientation and rotate tools/commands, and a local-emulator CLI smoke script.
 
 #### 3.22.236
 + All documentation with .NET

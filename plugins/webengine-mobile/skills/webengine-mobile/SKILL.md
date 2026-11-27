@@ -23,7 +23,8 @@ You drive a real device/emulator through WebEngine MCP Appium tools. Inspect fir
   ```
 
 - **Verify before `start_session`:** `adb devices` must show `device`, not `unauthorized` or `offline`.
-- **iOS real device:** accept **Trust this computer?** and trust the developer certificate in Settings → General → Device Management.
+- **iOS simulator/device on macOS:** install Xcode, run `xcode-select -p`, install the Appium XCUITest driver, and make sure WebDriverAgent can launch/sign on the target device. Use the simulator/device UDID as `deviceName` when more than one is available.
+- `start_session` also accepts `cloudProvider` (`browserstack` / `perfecto`, auto-detected from `serverUrl`) and `capabilitiesJson` for vendor options. Credentials come **only** from environment variables: `BROWSERSTACK_USERNAME` + `BROWSERSTACK_ACCESS_KEY`, or `PERFECTO_TOKEN`. Never put secrets in tool arguments or `capabilitiesJson`. If credentials are missing, ask the user to set the variables rather than guessing or pasting secrets.
 - If `start_session` fails with `device not found`, `unauthorized`, or `device offline`, fix the connection first. Do not retry locators or actions.
 
 ## 1. Workflow (always this order)
@@ -46,6 +47,7 @@ Escalate to `get_page_source_chunk` / `get_page_source` only for missing attribu
 ## 3. Acting
 
 - Single: `tap_element`, `double_tap_element`, `long_press_element(durationMs)`, `type_text(clearFirst)`, `clear_text`, `wait_for_element`, `swipe_screen`, `swipe_element`, `scroll_into_view`, `drag_and_drop`, `press_back` (Android), `hide_keyboard`, `take_screenshot`, `get_element_text`.
+- Device state: `lock_device`, `is_device_locked`, `unlock_device`, `get_orientation`, `set_orientation`. Android unlock needs `WEBENGINE_DEVICE_PIN` in the environment — STOP and ask the user for a PIN rather than guessing; iOS unlocks directly. Re-inspect after rotating or unlocking.
 - Hybrid apps: call `get_contexts` then `switch_context` (e.g. `WEBVIEW_*`); switch back to `NATIVE_APP` before native actions.
 - Action logs are kept in memory by default; disk persistence requires `Appium:PersistActionLogs=true`.
 - `take_screenshot` returns an image block plus metadata with original/delivered dimensions and `scale`. The image is returned at its original device resolution (`scale = 1`); snapshot bounds use the same coordinates.

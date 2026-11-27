@@ -225,6 +225,11 @@ webengine -c "mobile type --session <id> --accessibility-id email --text user@ex
 webengine -c "mobile wait --session <id> --accessibility-id submit --timeout 30"
 webengine -c "mobile text --session <id> --accessibility-id result"
 webengine -c "mobile screenshot --session <id> --output screen.png"   # original resolution; result includes image size and scale=1
+webengine -c "mobile orientation --session <id>"
+webengine -c "mobile rotate --session <id> --orientation Landscape"
+webengine -c "mobile lock --session <id>"
+webengine -c "mobile is-locked --session <id>"
+webengine -c "mobile unlock --session <id>"   # Android needs WEBENGINE_DEVICE_PIN; iOS unlocks directly
 webengine -c "mobile session close --session <id>"
 ```
 
@@ -240,7 +245,18 @@ webengine -c "mobile session close --session <id>"
 
 The current CLI web surface supports Chrome, Edge, and Firefox. Mobile commands
 require Appium 2/3 at `http://localhost:4723` by default; override with
-`--appium-url`.
+`--appium-url`. On macOS, iOS sessions require Xcode and the Appium XCUITest
+driver (WebDriverAgent must be signable on the target device).
+
+`mobile session open` exposes local-device capabilities (`--udid`,
+`--no-reset`, `--full-reset`, `--app-package`, `--app-activity`, `--bundle-id`,
+`--locale`, `--language`) plus `--cloud-provider` and `--capabilities <json>`
+for cloud vendors. BrowserStack/Perfecto credentials are read **only** from
+environment variables (`BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY`,
+`PERFECTO_TOKEN`); never pass them on the command line or in `--capabilities`.
+
+Run `pwsh -File scripts/smoke-cli-mobile.ps1` against a running emulator/Appium
+to verify a built CLI before packaging it as a .NET tool.
 
 Never place passwords, tokens, encryption keys, payment data, or real personal
 data in command-line arguments. Do not submit quotes, purchases, applications,

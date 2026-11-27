@@ -212,7 +212,9 @@ internal static class CliRunner
                         appActivity = options.AppActivity,
                         bundleId = options.BundleId,
                         locale = options.Locale,
-                        language = options.Language
+                        language = options.Language,
+                        cloudProvider = options.CloudProvider,
+                        capabilitiesJson = options.Capabilities
                     }),
                     TimeSpan.FromSeconds(180),
                     CancellationToken.None),
@@ -308,6 +310,35 @@ internal static class CliRunner
                         output = RequireValue(options.Output, "--output")
                     }),
                     TimeSpan.FromSeconds(60),
+                    CancellationToken.None),
+                CliCommand.MobileLock => await client.RequestAsync(
+                    "mobile.lock",
+                    Arguments(new { sessionId = RequireSession(options) }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileUnlock => await client.RequestAsync(
+                    "mobile.unlock",
+                    Arguments(new { sessionId = RequireSession(options) }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileIsLocked => await client.RequestAsync(
+                    "mobile.is-locked",
+                    Arguments(new { sessionId = RequireSession(options) }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileOrientation => await client.RequestAsync(
+                    "mobile.orientation",
+                    Arguments(new { sessionId = RequireSession(options) }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileRotate => await client.RequestAsync(
+                    "mobile.rotate",
+                    Arguments(new
+                    {
+                        sessionId = RequireSession(options),
+                        orientation = RequireValue(options.Orientation, "--orientation")
+                    }),
+                    TimeSpan.FromSeconds(30),
                     CancellationToken.None),
                 _ => DaemonProtocol.Error(string.Empty, "invalid_command", "Unsupported CLI command.")
             };
@@ -644,7 +675,12 @@ internal static class CliRunner
             or CliCommand.MobileSwipe
             or CliCommand.MobileWait
             or CliCommand.MobileText
-            or CliCommand.MobileScreenshot;
+            or CliCommand.MobileScreenshot
+            or CliCommand.MobileLock
+            or CliCommand.MobileUnlock
+            or CliCommand.MobileIsLocked
+            or CliCommand.MobileOrientation
+            or CliCommand.MobileRotate;
 
     private static async Task EnsureDaemonAsync(
         DaemonClient client,

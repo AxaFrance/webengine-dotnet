@@ -74,6 +74,12 @@ internal sealed class MobileAutomationService : IDisposable
         if (arguments.AutoGrantPermissions)
             options.AddAdditionalAppiumOption("autoGrantPermissions", true);
 
+        CloudCapabilities.Apply(
+            options,
+            arguments.ServerUrl,
+            arguments.CloudProvider,
+            arguments.CapabilitiesJson);
+
         var timeout = TimeSpan.FromSeconds(180);
         AppiumDriver driver;
         try
@@ -323,6 +329,71 @@ internal sealed class MobileAutomationService : IDisposable
                 $"No element matched the locator at index {locator.Index} ({elements.Count} match(es)).");
 
         return elements.ElementAt(locator.Index);
+    }
+
+    public object Lock(string sessionId)
+    {
+        var driver = GetDriver(sessionId);
+        switch (driver)
+        {
+            case AndroidDriver android: android.Lock(); break;
+            case IOSDriver ios: ios.Lock(); break;
+            default: throw new WebAutomationException("unsupported_platform", "Lock requires Android or iOS.");
+        }
+
+        return new { locked = true };
+    }
+
+    public object Unlock(string sessionId)
+    {
+        var driver = GetDriver(sessionId);
+        switch (driver)
+        {
+            case AndroidDriver android:
+                var pin = Environment.GetEnvironmentVariable("WEBENGINE_DEVICE_PIN");
+                if (string.IsNullOrWhiteSpace(pin))
+                    throw new WebAutomationException(
+                        "device_unlock_requires_pin",
+                        "Set WEBENGINE_DEVICE_PIN. Ask the user for the PIN; do not guess it.");
+                android.Unlock(pin, "pin", null, null);
+                break;
+            case IOSDriver ios:
+                ios.Unlock();
+                break;
+            default:
+                throw new WebAutomationException("unsupported_platform", "Unlock requires Android or iOS.");
+        }
+
+        return new { unlocked = true };
+    }
+
+    public object IsLocked(string sessionId)
+    {
+        var driver = GetDriver(sessionId);
+        var locked = driver switch
+        {
+            AndroidDriver android => android.IsLocked(),
+            IOSDriver ios => ios.IsLocked(),
+            _ => false
+        };
+        return new { locked };
+    }
+
+    public object GetOrientation(string sessionId)
+        => new { orientation = GetDriver(sessionId).Orientation.ToString() };
+
+    public object Rotate(MobileRotateArguments arguments)
+    {
+        var target = arguments.Orientation.Trim().ToLowerInvariant() switch
+        {
+            "portrait" => ScreenOrientation.Portrait,
+            "landscape" => ScreenOrientation.Landscape,
+            _ => throw new WebAutomationException("capability_invalid", "Orientation must be Portrait or Landscape.")
+        };
+
+        var driver = GetDriver(arguments.SessionId);
+        driver.Orientation = target;
+        return new { orientation = target.ToString() };
     }
 
     private static (int Width, int Height) ReadPngSize(byte[] bytes)

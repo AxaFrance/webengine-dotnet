@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using AxaFrance.WebEngine.Mcp.Configuration;
+using AxaFrance.WebEngine.Mcp.Extensions;
 using AxaFrance.WebEngine.Mcp.Tools.Appium.Models;
 using Microsoft.Extensions.Options;
 using AppiumDriver = OpenQA.Selenium.Appium.AppiumDriver;
@@ -41,10 +42,12 @@ public sealed class AppiumSessionManager : IDisposable
         string appPath,
         string deviceName,
         string? osVersion = null,
-        string? serverUrl = null)
+        string? serverUrl = null,
+        string? cloudProvider = null,
+        string? capabilitiesJson = null)
     {
         var sessionId = Guid.NewGuid().ToString("N")[..12];
-        var driver = CreateDriver(platform, appPath, deviceName, osVersion, serverUrl);
+        var driver = CreateDriver(platform, appPath, deviceName, osVersion, serverUrl, cloudProvider, capabilitiesJson);
         var entry = new SessionEntry(driver, platform, deviceName, appPath);
         _sessions[sessionId] = entry;
 
@@ -135,7 +138,9 @@ public sealed class AppiumSessionManager : IDisposable
         string appPath,
         string deviceName,
         string? osVersion,
-        string? serverUrl)
+        string? serverUrl,
+        string? cloudProvider,
+        string? capabilitiesJson)
     {
         var serverAddress = serverUrl ?? _options.DefaultServerUrl;
         var opts = new AppiumDriverOptions
@@ -150,6 +155,8 @@ public sealed class AppiumSessionManager : IDisposable
 
         if (!string.IsNullOrEmpty(osVersion))
             opts.PlatformVersion = osVersion;
+
+        CloudCapabilities.Apply(opts, serverUrl, cloudProvider, capabilitiesJson);
 
         var timeout = TimeSpan.FromSeconds(_options.SessionTimeoutSeconds);
 

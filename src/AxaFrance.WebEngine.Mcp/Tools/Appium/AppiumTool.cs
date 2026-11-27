@@ -53,20 +53,24 @@ public sealed class AppiumTool(
         Examples:
           Android emulator: StartSession(platform:'Android', appPath:'/path/to/app.apk', deviceName:'emulator-5554')
           iOS simulator:    StartSession(platform:'iOS',     appPath:'/path/to/app.app', deviceName:'iPhone 15')
-          Remote grid:      StartSession(platform:'Android', appPath:'bs://abc123',      deviceName:'Google Pixel 7',
-                                         serverUrl:'https://hub.browserstack.com/wd/hub')
+          Cloud (BrowserStack, Perfecto): supported via cloudProvider or URL detection;
+          credentials are read only from environment variables, never arguments.
+          See StartSession parameter descriptions for required variable names.
         """)]
     public AppiumSession StartSession(
         [Description("Mobile platform: 'Android' or 'iOS'")] string platform,
         [Description("Local path to APK/IPA, or cloud app reference (e.g. bs://appId for BrowserStack)")] string appPath,
         [Description("Device name, UDID, or emulator name (e.g. 'emulator-5554', 'iPhone 15 Pro')")] string deviceName,
         [Description("OS version, e.g. '14.0'. Leave empty to use the device default.")] string? osVersion = null,
-        [Description("Appium server URL. Leave empty to use the configured default (http://localhost:4723). Set /wd/hub explicitly for Appium 1.x.")] string? serverUrl = null)
+        [Description("Appium server URL. Leave empty to use the configured default (http://localhost:4723). Set /wd/hub explicitly for Appium 1.x.")] string? serverUrl = null,
+        [Description("Cloud provider: browserstack or perfecto. Leave empty to auto-detect from serverUrl. Credentials come only from environment variables.")] string? cloudProvider = null,
+        [Description("Optional JSON object of additional Appium capabilities (projectName, buildName, custom data). NEVER put credentials here — use environment variables.")] string? capabilitiesJson = null)
     {
         logger.LogInformation(
             "[MCP] Appium.StartSession: platform={Platform}, device={Device}, app={App}",
             platform, deviceName, appPath);
-        return sessionManager.StartSession(platform, appPath, deviceName, osVersion, serverUrl);
+        return sessionManager.StartSession(
+            platform, appPath, deviceName, osVersion, serverUrl, cloudProvider, capabilitiesJson);
     }
 
     [McpServerTool]
@@ -519,6 +523,89 @@ public sealed class AppiumTool(
         {
             return $"Keyboard may already be hidden: {ex.Message}";
         }
+    }
+
+    [McpServerTool]
+    [Description("Locks the device screen. Use UnlockDevice afterwards; re-inspect the screen before acting again.")]
+    public string LockDevice(
+        [Description("The session ID returned by StartSession")] string sessionId)
+    {
+        var driver = sessionManager.GetDriver(sessionId);
+        switch (driver)
+        {
+            case AndroidDriver android: android.Lock(); break;
+            case IOSDriver ios: ios.Lock(); break;
+            default: throw new InvalidOperationException("Lock is only supported for Android and iOS drivers.");
+        }
+
+        sessionManager.AppendActionLog(sessionId, "LockDevice");
+        return GetCompactState(driver, sessionId);
+    }
+
+    [McpServerTool]
+    [Description("Unlocks the device screen. Android requires WEBENGINE_DEVICE_PIN in the environment; iOS unlocks directly. STOP and ask the user for a PIN — never guess it.")]
+    public string UnlockDevice(
+        [Description("The session ID returned by StartSession")] string sessionId)
+    {
+        var driver = sessionManager.GetDriver(sessionId);
+        switch (driver)
+        {
+            case AndroidDriver android:
+                var pin = Environment.GetEnvironmentVariable("WEBENGINE_DEVICE_PIN");
+                if (string.IsNullOrWhiteSpace(pin))
+                    throw new InvalidOperationException(
+                        "device_unlock_requires_pin: set WEBENGINE_DEVICE_PIN. Ask the user for the PIN; do not guess it.");
+                android.Unlock(pin, "pin", null, null);
+                break;
+            case IOSDriver ios:
+                ios.Unlock();
+                break;
+            default:
+                throw new InvalidOperationException("Unlock is only supported for Android and iOS drivers.");
+        }
+
+        sessionManager.AppendActionLog(sessionId, "UnlockDevice");
+        return GetCompactState(driver, sessionId);
+    }
+
+    [McpServerTool]
+    [Description("Reports whether the device screen is currently locked.")]
+    public string IsDeviceLocked(
+        [Description("The session ID returned by StartSession")] string sessionId)
+    {
+        var driver = sessionManager.GetDriver(sessionId);
+        var locked = driver switch
+        {
+            AndroidDriver android => android.IsLocked(),
+            IOSDriver ios => ios.IsLocked(),
+            _ => false
+        };
+        return $"Locked: {locked}";
+    }
+
+    [McpServerTool]
+    [Description("Gets the current screen orientation (Portrait or Landscape).")]
+    public string GetOrientation(
+        [Description("The session ID returned by StartSession")] string sessionId)
+        => $"Orientation: {sessionManager.GetDriver(sessionId).Orientation}";
+
+    [McpServerTool]
+    [Description("Rotates the device to Portrait or Landscape. Re-inspect after rotating because bounds change.")]
+    public string SetOrientation(
+        [Description("The session ID returned by StartSession")] string sessionId,
+        [Description("Orientation: Portrait or Landscape")] string orientation)
+    {
+        var target = orientation.Trim().ToLowerInvariant() switch
+        {
+            "portrait" => ScreenOrientation.Portrait,
+            "landscape" => ScreenOrientation.Landscape,
+            _ => throw new ArgumentException("Orientation must be Portrait or Landscape.")
+        };
+
+        var driver = sessionManager.GetDriver(sessionId);
+        driver.Orientation = target;
+        sessionManager.AppendActionLog(sessionId, $"SetOrientation {target}");
+        return GetCompactState(driver, sessionId);
     }
 
     // ─── Bulk actions ──────────────────────────────────────────────────────────

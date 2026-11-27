@@ -37,6 +37,11 @@ internal enum CliCommand
     MobileWait,
     MobileText,
     MobileScreenshot,
+    MobileLock,
+    MobileUnlock,
+    MobileIsLocked,
+    MobileOrientation,
+    MobileRotate,
     Error
 }
 
@@ -92,7 +97,10 @@ internal sealed record CliOptions(
     string? IosClassChain = null,
     string? IosPredicate = null,
     string? AndroidDataMatcher = null,
-    string? ImageLocator = null)
+    string? ImageLocator = null,
+    string? CloudProvider = null,
+    string? Capabilities = null,
+    string? Orientation = null)
 {
     public const string HelpText =
         """
@@ -136,6 +144,11 @@ internal sealed record CliOptions(
           webengine mobile wait --session <id> [locator options] [--timeout <seconds>] [--json]
           webengine mobile text --session <id> [locator options] [--json]
           webengine mobile screenshot --session <id> --output <path> [--json]
+          webengine mobile lock --session <id> [--json]
+          webengine mobile unlock --session <id> [--json]
+          webengine mobile is-locked --session <id> [--json]
+          webengine mobile orientation --session <id> [--json]
+          webengine mobile rotate --session <id> --orientation Portrait|Landscape [--json]
           webengine --version
 
         Shell:
@@ -217,6 +230,15 @@ internal sealed record CliOptions(
                           Exclusive Android DataMatcher (Espresso) selector.
           --image <base64>
                           Exclusive Appium image locator.
+          --cloud-provider <browserstack|perfecto>
+                          Cloud provider. Credentials are read from environment
+                          variables only. Leave empty to auto-detect from --appium-url.
+          --capabilities <json>
+                          JSON object of extra Appium capabilities. NEVER pass
+                          credentials here — use BROWSERSTACK_USERNAME /
+                          BROWSERSTACK_ACCESS_KEY or PERFECTO_TOKEN.
+          --orientation <Portrait|Landscape>
+                          Target orientation for 'mobile rotate'.
           -h, --help      Show this help.
         """;
 
@@ -273,6 +295,9 @@ internal sealed record CliOptions(
         string? iosPredicate = null;
         string? androidDataMatcher = null;
         string? imageLocator = null;
+        string? cloudProvider = null;
+        string? capabilities = null;
+        string? orientation = null;
 
         CliOptions Build(CliCommand command) => new(
             command,
@@ -326,7 +351,10 @@ internal sealed record CliOptions(
             iosClassChain,
             iosPredicate,
             androidDataMatcher,
-            imageLocator);
+            imageLocator,
+            cloudProvider,
+            capabilities,
+            orientation);
 
         for (var index = 0; index < args.Length; index++)
         {
@@ -639,6 +667,24 @@ internal sealed record CliOptions(
                 if (imageLocator is null)
                     return Error($"The {argument} option requires a non-empty value.");
             }
+            else if (argument.Equals("--orientation", StringComparison.OrdinalIgnoreCase))
+            {
+                orientation = ReadValue(args, ref index, argument);
+                if (orientation is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--cloud-provider", StringComparison.OrdinalIgnoreCase))
+            {
+                cloudProvider = ReadValue(args, ref index, argument);
+                if (cloudProvider is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--capabilities", StringComparison.OrdinalIgnoreCase))
+            {
+                capabilities = ReadValue(args, ref index, argument, allowEmpty: true);
+                if (capabilities is null)
+                    return Error($"The {argument} option requires a value.");
+            }
             else if (argument.Equals("--version", StringComparison.OrdinalIgnoreCase))
             {
                 commandTokens.Add(argument);
@@ -698,7 +744,7 @@ internal sealed record CliOptions(
         {
             var mobileCommand = ParseMobileCommand(commandTokens);
             return mobileCommand == CliCommand.Error
-                ? Error("Use mobile session open/list/close, mobile inspect/source, mobile tap/type/clear/long-press, mobile back/hide-keyboard/swipe/wait/text/screenshot.")
+                ? Error("Use mobile session open/list/close, inspect/source, tap/type/clear/long-press, back/hide-keyboard/swipe/wait/text/screenshot, lock/unlock/is-locked/orientation/rotate.")
                 : Build(mobileCommand);
         }
 
@@ -736,6 +782,11 @@ internal sealed record CliOptions(
             "wait" => CliCommand.MobileWait,
             "text" => CliCommand.MobileText,
             "screenshot" => CliCommand.MobileScreenshot,
+            "lock" => CliCommand.MobileLock,
+            "unlock" => CliCommand.MobileUnlock,
+            "is-locked" => CliCommand.MobileIsLocked,
+            "orientation" => CliCommand.MobileOrientation,
+            "rotate" => CliCommand.MobileRotate,
             _ => CliCommand.Error
         };
     }
