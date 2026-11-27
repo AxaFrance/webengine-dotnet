@@ -11,6 +11,21 @@ metadata:
 
 You drive a real device/emulator through WebEngine MCP Appium tools. Inspect first, act in bulk, generate in the user's stack.
 
+## 0. Prerequisites (first-time device setup)
+
+- **Android real device:** enable **Developer options → USB debugging**. The first time the host connects, the device shows **Allow USB debugging?** — accept it (check **Always allow from this computer**). Without this, `adb devices` reports `unauthorized` and no Appium session can start.
+- **Android emulator:** the same ADB dialog appears on first launch. For a local, non-interactive emulator, start it with `-skip-adb-auth`, then clear stale keys and restart ADB:
+
+  ```powershell
+  Remove-Item "$env:USERPROFILE\.android\adbkey*" -Force
+  adb kill-server
+  adb start-server
+  ```
+
+- **Verify before `start_session`:** `adb devices` must show `device`, not `unauthorized` or `offline`.
+- **iOS real device:** accept **Trust this computer?** and trust the developer certificate in Settings → General → Device Management.
+- If `start_session` fails with `device not found`, `unauthorized`, or `device offline`, fix the connection first. Do not retry locators or actions.
+
 ## 1. Workflow (always this order)
 
 1. `start_session(platform: 'Android'|'iOS', appPath, deviceName)` → `sessionId`. Ask for missing platform/app/device before proceeding.
@@ -22,12 +37,17 @@ Escalate to `get_page_source_chunk` / `get_page_source` only for missing attribu
 
 ## 2. Locators (critical)
 
-Priority: `AccessibilityId` (`content-desc`) > `Id` (short resource-id, strip package) > `UIAutomatorSelector` (Android) / `IosClassChain` / `IosPredicate` (iOS) > `Text` > `ClassName`+attribute > `XPath` (last resort).
-Full table + native type map: [locators](references/locators.md).
+- **Preference order, not fallback:** `AccessibilityId` (`content-desc`) > `Id` (full resource-id) > `UIAutomatorSelector` (Android) / `IosClassChain` or `IosPredicate` (iOS) > `Text` > `ClassName` > `XPath` (last resort).
+- **Combination is AND.** `Id` + `Text` means both must match. Add a property only to disambiguate.
+- **Native selectors are exclusive.** `IosClassChain`, `IosPredicate`, `UIAutomatorSelector`, `AndroidDataMatcher`, and `ImageLocator` ignore every other property. Set only one.
+- `ContentDescription` wins over `Name` when both are set.
+- Full surface mapping (MCP, planned CLI, C#), combination examples, and anti-patterns: [locators](references/locators.md).
 
 ## 3. Acting
 
-- Single: `tap_element`, `long_press_element(durationMs)`, `type_text(clearFirst)`, `clear_text`, `wait_for_element`, `swipe_screen(Up|Down|Left|Right)`, `press_back` (Android), `hide_keyboard`, `take_screenshot`, `get_element_text`.
+- Single: `tap_element`, `double_tap_element`, `long_press_element(durationMs)`, `type_text(clearFirst)`, `clear_text`, `wait_for_element`, `swipe_screen`, `swipe_element`, `scroll_into_view`, `drag_and_drop`, `press_back` (Android), `hide_keyboard`, `take_screenshot`, `get_element_text`.
+- Hybrid apps: call `get_contexts` then `switch_context` (e.g. `WEBVIEW_*`); switch back to `NATIVE_APP` before native actions.
+- Action logs are kept in memory by default; disk persistence requires `Appium:PersistActionLogs=true`.
 - Bulk `ActionType`: `Tap|TypeText|SetText|Clear|LongPress|SwipeUp|SwipeDown|SwipeLeft|SwipeRight`. Continues on failure.
 - Every success returns `Element tag: <...xml.../>` — ground truth for codegen.
 

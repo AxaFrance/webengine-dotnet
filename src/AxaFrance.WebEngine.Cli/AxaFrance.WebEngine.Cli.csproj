@@ -9,7 +9,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>webengine</ToolCommandName>
     <PackageId>AxaFrance.WebEngine.Cli</PackageId>
-    <Version>3.26.282.1</Version>
+    <Version>3.26.282.2</Version>
     <Authors>AxaFrance, Huaxing YUAN</Authors>
     <Company>AxaFrance</Company>
     <Copyright>AXA France</Copyright>
@@ -23,6 +23,10 @@
   <ItemGroup>
     <PackageReference Include="Selenium.Support" Version="4.53.0" />
     <PackageReference Include="Selenium.WebDriver" Version="4.53.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AxaFrance.WebEngine.MobileApp\AxaFrance.WebEngine.MobileApp.csproj" />
   </ItemGroup>
 
   <ItemGroup>

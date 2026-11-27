@@ -8,7 +8,7 @@ plugin uses the separate `webengine` .NET tool and local daemon.
 | Plugin | Profile | Tools | Bundled skills |
 |---|---|---|---|
 | `webengine-web/` | `--profile web` (Selenium) | 29 | `webengine-web`, `webengine-scaffold` |
-| `webengine-mobile/` | `--profile mobile` (Appium) | 17 | `webengine-mobile`, `webengine-scaffold` |
+| `webengine-mobile/` | `--profile mobile` (Appium) | 23 | `webengine-mobile`, `webengine-scaffold` |
 | `webengine-cli/` | local `webengine` daemon | web sessions and actions | `webengine-cli` |
 
 Each folder carries **both** packaging formats (they coexist):
@@ -17,13 +17,19 @@ Each folder carries **both** packaging formats (they coexist):
 
 Repo marketplace (Codex/ChatGPT desktop): `.agents/plugins/marketplace.json`.
 Copilot CLI marketplace: `.github/plugin/marketplace.json`.
-MCP Registry descriptor: `server.json`.
+MCP Registry descriptors: `server.json` (web / Selenium, `--profile web`) and `server.mobile.json` (mobile / Appium, `--profile mobile`). Separate entries avoid tool-name collisions between the two profiles.
 Workspace dogfood (local build): `.vscode/mcp.json`.
 
 Transports: `--transport stdio` for all local MCP plugins (`http` kept for
 backward compat at `/mcp`). The CLI plugin contains no MCP configuration and
 communicates with the local daemon through the `webengine` command.
 Install details per plugin: see each `README.md`.
+
+All three plugins bundle the same locator guide, generated from
+`plugins/_shared/locator-best-practices.md` with
+`scripts/sync-plugin-locators.ps1`. The guide explains the WebEngine
+"multiple locator" model (AND combination, exclusive mobile selectors, ref
+lifecycle) and maps it to CLI flags, MCP descriptors, and C# page objects.
 
 ## Prerequisites
 
@@ -67,11 +73,11 @@ NuGet tool automatically. If no stable package is available, it retries with
 `--prerelease`; SDK, permission, network, and other installation errors are
 reported directly. The CLI currently requires the .NET 10 SDK.
 
-After bootstrap, the skill starts one persistent JSON-lines shell with
-`webengine --json`. The agent sends one command per line and receives one
-response per line, avoiding a new CLI process for every browser action.
-`webengine -c "<command>"` remains available for hosts that cannot keep a
-process handle.
+After bootstrap, run one command per shell invocation with `-c`. The first
+command starts the daemon automatically and every later command reuses it. The
+persistent JSON-lines shell (`webengine --json`) remains available for
+interactive debugging, but most agent harnesses cannot keep a process handle
+between tool calls. Use `webengine -c "<command>"` for agent workflows.
 
 The default browser is visible for observation, test authoring, and locator
 debugging. Use `--headless` for CI/CD or cloud sessions without a desktop

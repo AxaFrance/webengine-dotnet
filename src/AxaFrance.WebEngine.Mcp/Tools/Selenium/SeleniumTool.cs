@@ -1,4 +1,5 @@
 ﻿using AxaFrance.WebEngine.Web;
+using AxaFrance.WebEngine.Mcp.Extensions;
 using AxaFrance.WebEngine.Mcp.Tools.Selenium.Models;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Server;
@@ -40,10 +41,10 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
         Each line: [role] "accessible name" value="..." [state] id="..." name="..." ref=N
 
         HOW TO USE REFS:
-          Every interactive element gets a ref=N number. ALWAYS pass ref=N via ElementDescriptor.Ref
-          when acting on elements found in this snapshot — it maps directly to the DOM node with
-          zero guessing (equivalent to Playwright's ref parameter).
-          Only fall back to id/name/aria-label if Ref fails.
+          Interactive elements get ref=N. Pass the NUMBER ONLY via ElementDescriptor.Ref:
+          snapshot ref=3 -> Ref: "3" (the tool builds [data-mcp-ref='3']).
+          Refs are surface-only and ephemeral: use them for immediate actions, never in
+          generated code or PageModels, where stable descriptors are required.
 
         REF STALENESS WARNING:
           Refs are valid only for the current DOM state. React/Vue/Angular apps wipe data-mcp-ref
@@ -213,7 +214,7 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
         [Description("Text to type into the field")] string text,
         [Description("Clear the field before typing (default: true)")] bool clearFirst = true)
     {
-        logger.LogInformation("[MCP ACTION] TypeText: text={Text}, Ref={Ref}, Id={Id}, Name={Name}, clearFirst={ClearFirst}, sessionId={SessionId}", text, element.Ref, element.Id, element.Name, clearFirst, sessionId);
+        logger.LogInformation("[MCP ACTION] TypeText: text={Text}, Ref={Ref}, Id={Id}, Name={Name}, clearFirst={ClearFirst}, sessionId={SessionId}", SecretRedactor.Redact(text, element.Id ?? element.Name), element.Ref, element.Id, element.Name, clearFirst, sessionId);
         var driver = sessionManager.GetDriver(sessionId);
         var webElement = Resolve(driver, element);
         var logEntry = ActionLogBuilder.Build(driver, "TypeText", webElement, text, null, driver.Url);
@@ -243,7 +244,7 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
         [Description("Input element from DOM inspection (Id or Name preferred)")] ElementDescriptor element,
         [Description("Text to set in the field")] string text)
     {
-        logger.LogInformation("[MCP ACTION] SetText: text={Text}, Ref={Ref}, Id={Id}, Name={Name}, sessionId={SessionId}", text, element.Ref, element.Id, element.Name, sessionId);
+        logger.LogInformation("[MCP ACTION] SetText: text={Text}, Ref={Ref}, Id={Id}, Name={Name}, sessionId={SessionId}", SecretRedactor.Redact(text, element.Id ?? element.Name), element.Ref, element.Id, element.Name, sessionId);
         var driver = sessionManager.GetDriver(sessionId);
         var webElement = Resolve(driver, element);
         var logEntry = ActionLogBuilder.Build(driver, "SetText", webElement, text, null, driver.Url);
@@ -260,7 +261,7 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
         [Description("Select element from DOM inspection (Id or Name for <select> tags)")] ElementDescriptor element,
         [Description("The visible text of the option")] string text)
     {
-        logger.LogInformation("[MCP ACTION] SelectFromDropdownByText: text={Text}, Ref={Ref}, Id={Id}, Name={Name}, sessionId={SessionId}", text, element.Ref, element.Id, element.Name, sessionId);
+        logger.LogInformation("[MCP ACTION] SelectFromDropdownByText: text={Text}, Ref={Ref}, Id={Id}, Name={Name}, sessionId={SessionId}", SecretRedactor.Redact(text), element.Ref, element.Id, element.Name, sessionId);
         var driver = sessionManager.GetDriver(sessionId);
         var webElement = Resolve(driver, element);
         var logEntry = ActionLogBuilder.Build(driver, "SelectByText", webElement, text, null, driver.Url);
@@ -278,7 +279,7 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
         [Description("Select element from DOM (Id or Name)")] ElementDescriptor element,
         [Description("The value attribute of <option> (not visible text)")] string value)
     {
-        logger.LogInformation("[MCP ACTION] SelectFromDropdownByValue: value={Value}, Ref={Ref}, Id={Id}, Name={Name}, sessionId={SessionId}", value, element.Ref, element.Id, element.Name, sessionId);
+        logger.LogInformation("[MCP ACTION] SelectFromDropdownByValue: value={Value}, Ref={Ref}, Id={Id}, Name={Name}, sessionId={SessionId}", SecretRedactor.Redact(value), element.Ref, element.Id, element.Name, sessionId);
         var driver = sessionManager.GetDriver(sessionId);
         var webElement = Resolve(driver, element);
         var logEntry = ActionLogBuilder.Build(driver, "SelectByValue", webElement, value, null, driver.Url);
@@ -514,13 +515,13 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
                         break;
 
                     case "TypeText":
-                        logger.LogDebug("[MCP BULK {Index}] TypeText value={Value} Id={Id} Name={Name} Label={Label}", i, action.Value, action.Element.Id, action.Element.Name, action.Label);
+                        logger.LogDebug("[MCP BULK {Index}] TypeText value={Value} Id={Id} Name={Name} Label={Label}", i, SecretRedactor.Redact(action.Value), action.Element.Id, action.Element.Name, action.Label);
                         if (action.ClearFirst) webEl.Clear();
                         webEl.SendKeys(action.Value ?? string.Empty);
                         break;
 
                     case "SetText":
-                        logger.LogDebug("[MCP BULK {Index}] SetText value={Value} Id={Id} Name={Name} Label={Label}", i, action.Value, action.Element.Id, action.Element.Name, action.Label);
+                        logger.LogDebug("[MCP BULK {Index}] SetText value={Value} Id={Id} Name={Name} Label={Label}", i, SecretRedactor.Redact(action.Value), action.Element.Id, action.Element.Name, action.Label);
                         webEl.Clear();
                         webEl.SendKeys(action.Value ?? string.Empty);
                         break;
@@ -531,12 +532,12 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
                         break;
 
                     case "SelectByText":
-                        logger.LogDebug("[MCP BULK {Index}] SelectByText value={Value} Id={Id} Name={Name} Label={Label}", i, action.Value, action.Element.Id, action.Element.Name, action.Label);
+                        logger.LogDebug("[MCP BULK {Index}] SelectByText value={Value} Id={Id} Name={Name} Label={Label}", i, SecretRedactor.Redact(action.Value), action.Element.Id, action.Element.Name, action.Label);
                         Describe(driver, action.Element).SelectByText(action.Value ?? string.Empty);
                         break;
 
                     case "SelectByValue":
-                        logger.LogDebug("[MCP BULK {Index}] SelectByValue value={Value} Id={Id} Name={Name} Label={Label}", i, action.Value, action.Element.Id, action.Element.Name, action.Label);
+                        logger.LogDebug("[MCP BULK {Index}] SelectByValue value={Value} Id={Id} Name={Name} Label={Label}", i, SecretRedactor.Redact(action.Value), action.Element.Id, action.Element.Name, action.Label);
                         Describe(driver, action.Element).SelectByValue(action.Value ?? string.Empty);
                         break;
 
@@ -636,8 +637,17 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
         if (d.ClassName != null) desc.ClassName = d.ClassName;
         if (d.CssSelector != null) desc.CssSelector = d.CssSelector;
         if (d.XPath != null) desc.XPath = d.XPath;
+
+        // Generic attributes and AriaLabel both map to WebElementDescription.Attributes.
+        var attributes = d.Attributes?
+            .Where(a => a != null && !string.IsNullOrWhiteSpace(a.Name))
+            .Select(a => new HtmlAttribute(a.Name, a.Value))
+            .ToList() ?? new List<HtmlAttribute>();
         if (d.AriaLabel != null)
-            desc.Attributes = [new HtmlAttribute("aria-label", d.AriaLabel)];
+            attributes.Add(new HtmlAttribute("aria-label", d.AriaLabel));
+        if (attributes.Count > 0)
+            desc.Attributes = attributes;
+
         return desc;
     }
 

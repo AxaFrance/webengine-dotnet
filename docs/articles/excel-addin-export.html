@@ -71,21 +71,20 @@
 
 <p>WebEngine Add-in allows you to export test data and environment variables to XML format, then it can be consumed by test automation solution.</p>
 <p><img src="../images/excel-export.png" alt="Excel Export"></p>
-<blockquote>
-<p>![IMPORTANT]
-Test automation solutions build with WebEngine Framework does not handle excel file directly.
-The test data must be exported as XML format.
-When a test is launched via Excel, the Add-in exports the test data into a temporary directory in XML and consumes it during test execution.</p>
-</blockquote>
-<p>In the group of &quot;Export&quot; buttons, you can:</p>
+<div class="IMPORTANT">
+<h5>Important</h5>
+<p>Test automation solutions built with WebEngine Framework do not read Excel files directly.
+Test data must be exported as XML.
+When a test is launched from Excel, the add-in writes the XML files to the configured export folder and passes them to WebRunner.</p>
+</div>
+<p>In the <strong>Test data</strong> group, you can:</p>
 <ul>
-<li><strong>Export Selected</strong>: Export selected tests to an XML formatted TestSuite Data file.</li>
-<li><strong>Export All (current tab)</strong>: This buttons exports all test cases of current data sheet. By default, the xml file has the same name as the current sheet.</li>
-<li><strong>Export All (all tabs)</strong>: This button export all test cases of every data sheet.</li>
-<li><strong>Export with filter</strong>: This function export test cases with a simple filter.
-For example, you want to execute tests where name contains &quot;E2E&quot;, you can use E2E as filter
+<li><strong>Export Selected</strong>: Export the test cases in the selected columns to an XML TestSuite Data file.</li>
+<li><strong>Export Current Sheet</strong>: Export all test cases of the active data sheet. By default, the XML file has the same name as the current sheet.</li>
+<li><strong>Export With Filter</strong>: Export test cases matching include/exclude terms.
+For example, to execute tests whose name contains &quot;E2E&quot;, use <code>E2E</code> as the filter:
 <img src="../images/excel-export-filter.png" alt="Excel Export Filter"></li>
-<li><strong>Export environment variables</strong>: This function exports environment variables (test data related to test environment) from sheet named &quot;ENV&quot;. and generates ENV.xml.</li>
+<li><strong>Export Environment</strong>: Export environment variables from the sheet named <code>ENV</code> and generate <code>ENV.xml</code>.</li>
 </ul>
 
 </article>

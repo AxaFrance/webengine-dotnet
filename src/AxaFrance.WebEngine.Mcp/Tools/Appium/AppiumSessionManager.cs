@@ -61,6 +61,20 @@ public sealed class AppiumSessionManager : IDisposable
         if (!_sessions.TryGetValue(sessionId, out var entry))
             throw new InvalidOperationException($"Appium session '{sessionId}' not found or has been closed.");
 
+        try
+        {
+            // Accessing SessionId is a cheap validity probe; Appium throws once the
+            // driver has been invalidated by a timeout or a server restart.
+            if (entry.Driver.SessionId is null)
+                throw new InvalidOperationException("Appium session id is unavailable.");
+        }
+        catch (Exception ex)
+        {
+            CloseSession(sessionId);
+            throw new InvalidOperationException(
+                $"session_expired: Appium session '{sessionId}' is no longer valid. Call StartSession again.", ex);
+        }
+
         entry.LastActivityAt = DateTime.UtcNow;
         return entry.Driver;
     }

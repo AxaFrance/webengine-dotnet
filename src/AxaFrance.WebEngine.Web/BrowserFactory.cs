@@ -161,12 +161,12 @@ namespace AxaFrance.WebEngine.Web
             Settings s = Settings.Instance;
             var options = GetDriverOption(s.Browser, arguments);
             options.PlatformName = s.Platform.ToString();
-            options.AddAdditionalOption("newCommandTimeout", 90);
+            options.AddAdditionalOption("newCommandTimeout", 600);
             options.AddAdditionalOption("nativeWebScreenshot", "true");
             string remoteServerAddress = s.GridServerUrl;
             if (remoteServerAddress == null)
             {
-                remoteServerAddress = "http://localhost:4723/wd/hub";
+                remoteServerAddress = "http://localhost:4723";
             }
 
             DebugLogger.WriteLine($"Connecting to Grid: {remoteServerAddress}, Browser: {s.Browser}, Platform: {s.Platform}");
@@ -238,7 +238,7 @@ namespace AxaFrance.WebEngine.Web
             string appiumServerAddress = s.GridServerUrl;
             if (appiumServerAddress == null)
             {
-                appiumServerAddress = "http://localhost:4723/wd/hub";
+                appiumServerAddress = "http://localhost:4723";
             }
 
             AddPlatformSpecificOptions(appiumServerAddress, s);

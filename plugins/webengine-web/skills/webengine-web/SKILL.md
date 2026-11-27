@@ -23,10 +23,11 @@ Escalate inspection only when needed — see [inspection policy](references/insp
 
 ## 2. Refs and locators (critical)
 
-- Every element in the snapshot has `ref=N`. Pass it as `Element.Ref` — zero-guess mapping (Playwright-style).
+- Every snapshot element has `ref=N`. Pass the **number only** as `Element.Ref`: snapshot `ref=3` -> `Ref: "3"`.
 - Refs die on re-render (React/Vue/Angular). After any mutating action, re-snapshot before new refs.
-- Fallback priority: `Id` > `Name` > test attribute (`data-testid`) > `aria-label` > `TagName+InnerText` > `LinkText` (links only) > `ClassName` (stable only) > `CssSelector`/`XPath` (last resort).
-- Full table + examples: [locators](references/locators.md).
+- **Locators combine with AND, not fallback.** Setting `Id` and `XPath` means both must match. Choose one stable property; add another only to disambiguate.
+- Preference order: `Id` > `Name` > test attribute (`data-testid`/`data-test`) > `aria-label` > `TagName+InnerText` > `LinkText` (links only) > `ClassName` (stable only) > `CssSelector`/`XPath` (last resort).
+- Full surface mapping (MCP, CLI, C#), combination examples, and anti-patterns: [locators](references/locators.md).
 
 ## 3. Acting
 

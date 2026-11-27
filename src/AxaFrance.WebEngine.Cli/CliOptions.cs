@@ -22,6 +22,21 @@ internal enum CliCommand
     WebUncheck,
     WebWait,
     WebActions,
+    MobileSessionOpen,
+    MobileSessionList,
+    MobileSessionClose,
+    MobileInspect,
+    MobileSource,
+    MobileTap,
+    MobileType,
+    MobileClear,
+    MobileLongPress,
+    MobileBack,
+    MobileHideKeyboard,
+    MobileSwipe,
+    MobileWait,
+    MobileText,
+    MobileScreenshot,
     Error
 }
 
@@ -53,7 +68,31 @@ internal sealed record CliOptions(
     string? ClassName = null,
     string? AriaLabel = null,
     string? XPath = null,
-    int? LocatorIndex = null)
+    int? LocatorIndex = null,
+    string? Platform = null,
+    string? Device = null,
+    string? App = null,
+    string? AppiumUrl = null,
+    string? OsVersion = null,
+    string? Udid = null,
+    bool NoReset = false,
+    bool FullReset = false,
+    bool AutoGrantPermissions = false,
+    string? AppPackage = null,
+    string? AppActivity = null,
+    string? BundleId = null,
+    string? Locale = null,
+    string? Language = null,
+    string? Direction = null,
+    int? DurationMs = null,
+    string? Output = null,
+    string? AccessibilityId = null,
+    string? ContentDescription = null,
+    string? UiAutomator = null,
+    string? IosClassChain = null,
+    string? IosPredicate = null,
+    string? AndroidDataMatcher = null,
+    string? ImageLocator = null)
 {
     public const string HelpText =
         """
@@ -82,6 +121,21 @@ internal sealed record CliOptions(
           webengine web uncheck --session <id> [locator options] [--json]
           webengine web wait --session <id> (--url <url> | --text <text> | --selector <css>) [--timeout <seconds>] [--json]
           webengine web actions --session <id> [--json]
+          webengine mobile session open --platform Android|iOS --device <name> --app <path> [capability options] [--json]
+          webengine mobile session list [--json]
+          webengine mobile session close --session <id> [--json]
+          webengine mobile inspect --session <id> [--json]
+          webengine mobile source --session <id> [--json]
+          webengine mobile tap --session <id> [locator options] [--json]
+          webengine mobile type --session <id> [locator options] --text <text> [--json]
+          webengine mobile clear --session <id> [locator options] [--json]
+          webengine mobile long-press --session <id> [locator options] [--duration <ms>] [--json]
+          webengine mobile back --session <id> [--json]
+          webengine mobile hide-keyboard --session <id> [--json]
+          webengine mobile swipe --session <id> --direction Up|Down|Left|Right [--json]
+          webengine mobile wait --session <id> [locator options] [--timeout <seconds>] [--json]
+          webengine mobile text --session <id> [locator options] [--json]
+          webengine mobile screenshot --session <id> --output <path> [--json]
           webengine --version
 
         Shell:
@@ -129,6 +183,40 @@ internal sealed record CliOptions(
           --mode <mode>   Inspection mode: actionable or snapshot.
           --limit <n>     Maximum number of inspected elements.
           --timeout <n>   Wait timeout in seconds (default: 30).
+          --platform <Android|iOS>
+                          Mobile platform for 'mobile session open'.
+          --device <name> Device name, UDID, or emulator id (e.g. emulator-5554).
+          --app <path>    Local APK/IPA path or cloud app reference.
+          --appium-url <url>
+                          Appium server URL (default: http://localhost:4723).
+          --os-version <v> Platform version.
+          --udid <id>     Device UDID.
+          --no-reset / --full-reset / --auto-grant-permissions
+                          Appium lifecycle capabilities.
+          --app-package <id> / --app-activity <name>
+                          Android app identifiers.
+          --bundle-id <id>
+                          iOS bundle identifier.
+          --locale <locale> / --language <language>
+                          Device locale/language capabilities.
+          --direction <Up|Down|Left|Right>
+                          Swipe direction.
+          --duration <ms> Long-press duration.
+          --output <path> Screenshot output path.
+          --accessibility-id <id>
+                          Mobile locator: accessibility id (content-desc / label).
+          --content-desc <text>
+                          Mobile locator: Android content description.
+          --uiautomator <selector>
+                          Exclusive Android UiAutomator2 selector.
+          --ios-class-chain <selector>
+                          Exclusive iOS Class Chain selector.
+          --ios-predicate <predicate>
+                          Exclusive iOS NSPredicate selector.
+          --android-data-matcher <selector>
+                          Exclusive Android DataMatcher (Espresso) selector.
+          --image <base64>
+                          Exclusive Appium image locator.
           -h, --help      Show this help.
         """;
 
@@ -161,6 +249,84 @@ internal sealed record CliOptions(
         string? ariaLabel = null;
         string? xpath = null;
         int? locatorIndex = null;
+        string? platform = null;
+        string? device = null;
+        string? app = null;
+        string? appiumUrl = null;
+        string? osVersion = null;
+        string? udid = null;
+        var noReset = false;
+        var fullReset = false;
+        var autoGrantPermissions = false;
+        string? appPackage = null;
+        string? appActivity = null;
+        string? bundleId = null;
+        string? locale = null;
+        string? language = null;
+        string? direction = null;
+        int? durationMs = null;
+        string? output = null;
+        string? accessibilityId = null;
+        string? contentDescription = null;
+        string? uiAutomator = null;
+        string? iosClassChain = null;
+        string? iosPredicate = null;
+        string? androidDataMatcher = null;
+        string? imageLocator = null;
+
+        CliOptions Build(CliCommand command) => new(
+            command,
+            json,
+            quiet,
+            pipeName,
+            null,
+            sessionId,
+            url,
+            browser,
+            headless,
+            reference,
+            selector,
+            text,
+            value,
+            inspectionMode,
+            limit,
+            textFile,
+            textFromStdin,
+            key,
+            timeoutSeconds,
+            id,
+            name,
+            tagName,
+            elementText,
+            linkText,
+            className,
+            ariaLabel,
+            xpath,
+            locatorIndex,
+            platform,
+            device,
+            app,
+            appiumUrl,
+            osVersion,
+            udid,
+            noReset,
+            fullReset,
+            autoGrantPermissions,
+            appPackage,
+            appActivity,
+            bundleId,
+            locale,
+            language,
+            direction,
+            durationMs,
+            output,
+            accessibilityId,
+            contentDescription,
+            uiAutomator,
+            iosClassChain,
+            iosPredicate,
+            androidDataMatcher,
+            imageLocator);
 
         for (var index = 0; index < args.Length; index++)
         {
@@ -329,6 +495,150 @@ internal sealed record CliOptions(
 
                 timeoutSeconds = parsedTimeout;
             }
+            else if (argument.Equals("--platform", StringComparison.OrdinalIgnoreCase))
+            {
+                platform = ReadValue(args, ref index, argument);
+                if (platform is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--device", StringComparison.OrdinalIgnoreCase))
+            {
+                device = ReadValue(args, ref index, argument);
+                if (device is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--app", StringComparison.OrdinalIgnoreCase))
+            {
+                app = ReadValue(args, ref index, argument);
+                if (app is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--appium-url", StringComparison.OrdinalIgnoreCase))
+            {
+                appiumUrl = ReadValue(args, ref index, argument);
+                if (appiumUrl is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--os-version", StringComparison.OrdinalIgnoreCase))
+            {
+                osVersion = ReadValue(args, ref index, argument);
+                if (osVersion is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--udid", StringComparison.OrdinalIgnoreCase))
+            {
+                udid = ReadValue(args, ref index, argument);
+                if (udid is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--no-reset", StringComparison.OrdinalIgnoreCase))
+            {
+                noReset = true;
+            }
+            else if (argument.Equals("--full-reset", StringComparison.OrdinalIgnoreCase))
+            {
+                fullReset = true;
+            }
+            else if (argument.Equals("--auto-grant-permissions", StringComparison.OrdinalIgnoreCase))
+            {
+                autoGrantPermissions = true;
+            }
+            else if (argument.Equals("--app-package", StringComparison.OrdinalIgnoreCase))
+            {
+                appPackage = ReadValue(args, ref index, argument);
+                if (appPackage is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--app-activity", StringComparison.OrdinalIgnoreCase))
+            {
+                appActivity = ReadValue(args, ref index, argument);
+                if (appActivity is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--bundle-id", StringComparison.OrdinalIgnoreCase))
+            {
+                bundleId = ReadValue(args, ref index, argument);
+                if (bundleId is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--locale", StringComparison.OrdinalIgnoreCase))
+            {
+                locale = ReadValue(args, ref index, argument);
+                if (locale is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--language", StringComparison.OrdinalIgnoreCase))
+            {
+                language = ReadValue(args, ref index, argument);
+                if (language is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--direction", StringComparison.OrdinalIgnoreCase))
+            {
+                direction = ReadValue(args, ref index, argument);
+                if (direction is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--duration", StringComparison.OrdinalIgnoreCase))
+            {
+                var durationText = ReadValue(args, ref index, argument);
+                if (durationText is null
+                    || !int.TryParse(durationText, out var parsedDuration)
+                    || parsedDuration < 1)
+                {
+                    return Error($"The {argument} option requires a positive integer.");
+                }
+
+                durationMs = parsedDuration;
+            }
+            else if (argument.Equals("--output", StringComparison.OrdinalIgnoreCase))
+            {
+                output = ReadValue(args, ref index, argument);
+                if (output is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--accessibility-id", StringComparison.OrdinalIgnoreCase))
+            {
+                accessibilityId = ReadValue(args, ref index, argument);
+                if (accessibilityId is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--content-desc", StringComparison.OrdinalIgnoreCase))
+            {
+                contentDescription = ReadValue(args, ref index, argument);
+                if (contentDescription is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--uiautomator", StringComparison.OrdinalIgnoreCase))
+            {
+                uiAutomator = ReadValue(args, ref index, argument);
+                if (uiAutomator is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--ios-class-chain", StringComparison.OrdinalIgnoreCase))
+            {
+                iosClassChain = ReadValue(args, ref index, argument);
+                if (iosClassChain is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--ios-predicate", StringComparison.OrdinalIgnoreCase))
+            {
+                iosPredicate = ReadValue(args, ref index, argument);
+                if (iosPredicate is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--android-data-matcher", StringComparison.OrdinalIgnoreCase))
+            {
+                androidDataMatcher = ReadValue(args, ref index, argument);
+                if (androidDataMatcher is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--image", StringComparison.OrdinalIgnoreCase))
+            {
+                imageLocator = ReadValue(args, ref index, argument);
+                if (imageLocator is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
             else if (argument.Equals("--version", StringComparison.OrdinalIgnoreCase))
             {
                 commandTokens.Add(argument);
@@ -376,41 +686,58 @@ internal sealed record CliOptions(
                 : new(command, json, quiet, pipeName, null);
         }
 
-        if (!commandTokens[0].Equals("web", StringComparison.OrdinalIgnoreCase))
-            return Error($"Unknown command '{commandTokens[0]}'.");
+        if (commandTokens[0].Equals("web", StringComparison.OrdinalIgnoreCase))
+        {
+            var webCommand = ParseWebCommand(commandTokens);
+            return webCommand == CliCommand.Error
+                ? Error("Use web session open/list/close, web navigate, web inspect, web html, web click, web type, web key, web select, web check, web uncheck, web wait, or web actions.")
+                : Build(webCommand);
+        }
 
-        var webCommand = ParseWebCommand(commandTokens);
-        return webCommand == CliCommand.Error
-            ? Error("Use web session open/list/close, web navigate, web inspect, web html, web click, web type, web key, web select, web check, web uncheck, web wait, or web actions.")
-            : new(
-                webCommand,
-                json,
-                quiet,
-                pipeName,
-                null,
-                sessionId,
-                url,
-                browser,
-                headless,
-                reference,
-                selector,
-                text,
-                value,
-                inspectionMode,
-                limit,
-                textFile,
-                textFromStdin,
-                key,
-                timeoutSeconds,
-                id,
-                name,
-                tagName,
-                elementText,
-                linkText,
-                className,
-                ariaLabel,
-                xpath,
-                locatorIndex);
+        if (commandTokens[0].Equals("mobile", StringComparison.OrdinalIgnoreCase))
+        {
+            var mobileCommand = ParseMobileCommand(commandTokens);
+            return mobileCommand == CliCommand.Error
+                ? Error("Use mobile session open/list/close, mobile inspect/source, mobile tap/type/clear/long-press, mobile back/hide-keyboard/swipe/wait/text/screenshot.")
+                : Build(mobileCommand);
+        }
+
+        return Error($"Unknown command '{commandTokens[0]}'.");
+    }
+
+    private static CliCommand ParseMobileCommand(IReadOnlyList<string> tokens)
+    {
+        if (tokens.Count == 3
+            && tokens[1].Equals("session", StringComparison.OrdinalIgnoreCase))
+        {
+            return tokens[2].ToLowerInvariant() switch
+            {
+                "open" => CliCommand.MobileSessionOpen,
+                "list" => CliCommand.MobileSessionList,
+                "close" => CliCommand.MobileSessionClose,
+                _ => CliCommand.Error
+            };
+        }
+
+        if (tokens.Count != 2)
+            return CliCommand.Error;
+
+        return tokens[1].ToLowerInvariant() switch
+        {
+            "inspect" => CliCommand.MobileInspect,
+            "source" => CliCommand.MobileSource,
+            "tap" => CliCommand.MobileTap,
+            "type" => CliCommand.MobileType,
+            "clear" => CliCommand.MobileClear,
+            "long-press" => CliCommand.MobileLongPress,
+            "back" => CliCommand.MobileBack,
+            "hide-keyboard" => CliCommand.MobileHideKeyboard,
+            "swipe" => CliCommand.MobileSwipe,
+            "wait" => CliCommand.MobileWait,
+            "text" => CliCommand.MobileText,
+            "screenshot" => CliCommand.MobileScreenshot,
+            _ => CliCommand.Error
+        };
     }
 
     private static CliCommand ParseWebCommand(IReadOnlyList<string> tokens)

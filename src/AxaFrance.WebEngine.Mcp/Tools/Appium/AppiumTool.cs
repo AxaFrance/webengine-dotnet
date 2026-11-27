@@ -1,6 +1,9 @@
 ﻿using AxaFrance.WebEngine.MobileApp;
+using AxaFrance.WebEngine.Mcp.Configuration;
+using AxaFrance.WebEngine.Mcp.Extensions;
 using AxaFrance.WebEngine.Mcp.Tools.Appium.Models;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using ModelContextProtocol.Server;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Appium;
@@ -9,11 +12,15 @@ using OpenQA.Selenium.Appium.Android.Enums;
 using OpenQA.Selenium.Appium.iOS;
 using OpenQA.Selenium.Interactions;
 using System.ComponentModel;
+using System.Text.Json;
 
 namespace AxaFrance.WebEngine.Mcp.Tools.Appium;
 
 [McpServerToolType]
-public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<AppiumTool> logger)
+public sealed class AppiumTool(
+    AppiumSessionManager sessionManager,
+    ILogger<AppiumTool> logger,
+    IOptions<AxaFrance.WebEngine.Mcp.Configuration.AppiumOptions> appiumOptions)
 {
     // ─── Session management ────────────────────────────────────────────────────
 
@@ -34,8 +41,12 @@ public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<Appi
         4. Repeat steps 2-3 until the scenario is complete
         5. CloseSession        — always close when done
 
-        LOCATOR PRIORITY (highest → lowest):
-          IosClassChain / UIAutomatorSelector / IosPredicate > AccessibilityId > Id > Text > XPath
+        LOCATORS:
+          All standard properties are combined with AND (not a fallback chain).
+          Preference: AccessibilityId > Id > ContentDescription/Name > native selector
+          > Text + ClassName > ClassName > XPath (last resort).
+          Native selectors (IosClassChain, IosPredicate, UIAutomatorSelector,
+          AndroidDataMatcher, ImageLocator) are exclusive and ignore other properties.
 
         ─────────────────────────────────────────────────────────────────────────
         Examples:
@@ -49,7 +60,7 @@ public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<Appi
         [Description("Local path to APK/IPA, or cloud app reference (e.g. bs://appId for BrowserStack)")] string appPath,
         [Description("Device name, UDID, or emulator name (e.g. 'emulator-5554', 'iPhone 15 Pro')")] string deviceName,
         [Description("OS version, e.g. '14.0'. Leave empty to use the device default.")] string? osVersion = null,
-        [Description("Appium server URL. Leave empty to use the configured default (http://localhost:4723/wd).")] string? serverUrl = null)
+        [Description("Appium server URL. Leave empty to use the configured default (http://localhost:4723). Set /wd/hub explicitly for Appium 1.x.")] string? serverUrl = null)
     {
         logger.LogInformation(
             "[MCP] Appium.StartSession: platform={Platform}, device={Device}, app={App}",
@@ -66,7 +77,7 @@ public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<Appi
     }
 
     [McpServerTool]
-    [Description("Closes an Appium session and releases the device. Always call this when finished. Returns the path of the saved action log file (if any actions were performed), which can be shared with the user for review or test script generation.")]
+    [Description("Closes an Appium session and releases the device. Always call this when finished. Returns the saved action log path only when Appium:PersistActionLogs is enabled; otherwise the log stays in memory for the session and is not written to disk.")]
     public string CloseSession(
         [Description("The session ID returned by StartSession")] string sessionId)
     {
@@ -74,7 +85,7 @@ public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<Appi
 
         string? logPath = null;
         var log = sessionManager.GetActionLog(sessionId);
-        if (log.Count > 0)
+        if (appiumOptions.Value.PersistActionLogs && log.Count > 0)
         {
             logPath = Path.Combine(
                 Path.GetTempPath(),
@@ -87,8 +98,11 @@ public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<Appi
         if (!closed)
             return "Session not found or already closed.";
 
-        return logPath != null
-            ? $"Session closed. Action log ({log.Count} entries) saved to: {logPath}\nYou can open this file to review all recorded element tags and locators, or use it to generate page object models and test scripts."
+        if (logPath != null)
+            return $"Session closed. Action log ({log.Count} entries) saved to: {logPath}\nYou can open this file to review all recorded element tags and locators, or use it to generate page object models and test scripts.";
+
+        return log.Count > 0
+            ? $"Session closed. {log.Count} action(s) were recorded in memory only (Appium:PersistActionLogs is disabled)."
             : "Session closed. No actions were recorded.";
     }
 
@@ -183,6 +197,46 @@ public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<Appi
     }
 
     [McpServerTool]
+    [Description("Lists the current Appium contexts (NATIVE_APP and WEBVIEW_*). Call this before SwitchContext when a hybrid app shows WebView content.")]
+    public string GetContexts(
+        [Description("The session ID returned by StartSession")] string sessionId)
+    {
+        var driver = sessionManager.GetDriver(sessionId);
+        return JsonSerializer.Serialize(new
+        {
+            currentContext = driver.Context,
+            contexts = driver.Contexts.ToList()
+        });
+    }
+
+    [McpServerTool]
+    [Description("Switches the session to a context returned by GetContexts. Use '' or 'NATIVE_APP' to return to the native screen.")]
+    public string SwitchContext(
+        [Description("The session ID returned by StartSession")] string sessionId,
+        [Description("Context name, e.g. NATIVE_APP or WEBVIEW_com.example.app")] string contextName)
+    {
+        var driver = sessionManager.GetDriver(sessionId);
+        var contexts = driver.Contexts.ToList();
+        var match = contexts.FirstOrDefault(c =>
+            c.Equals(contextName, StringComparison.OrdinalIgnoreCase));
+        if (match is null && !string.IsNullOrWhiteSpace(contextName))
+        {
+            match = contexts.FirstOrDefault(c =>
+                c.Contains(contextName, StringComparison.OrdinalIgnoreCase));
+        }
+
+        match ??= contexts.FirstOrDefault(c =>
+            c.Equals("NATIVE_APP", StringComparison.OrdinalIgnoreCase));
+        if (match is null)
+            throw new ArgumentException($"Context '{contextName}' was not found. Call GetContexts first.");
+
+        driver.Context = match;
+        var result = JsonSerializer.Serialize(new { currentContext = driver.Context });
+        sessionManager.AppendActionLog(sessionId, $"SwitchContext context={match}");
+        return result;
+    }
+
+    [McpServerTool]
     [Description("Takes a screenshot of the current device screen and returns it as a base64-encoded PNG string.")]
     public string TakeScreenshot(
         [Description("The session ID returned by StartSession")] string sessionId)
@@ -208,8 +262,9 @@ public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<Appi
     [McpServerTool]
     [Description("""
         Taps (clicks) a mobile element and returns a compact screen state.
-        LOCATOR PRIORITY: AccessibilityId > Id > IosClassChain/UIAutomatorSelector > XPath.
-        Example: { AccessibilityId: 'login_button' }
+        Locator preference: AccessibilityId > Id > ContentDescription/Name > native
+        selector > Text + ClassName > ClassName > XPath. Properties combine with AND;
+        native selectors are exclusive. Example: { AccessibilityId: 'login_button' }
         """)]
     public string TapElement(
         [Description("The session ID returned by StartSession")] string sessionId,
@@ -262,13 +317,13 @@ public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<Appi
     {
         logger.LogInformation(
             "[MCP ACTION] Appium.TypeText: sessionId={SessionId}, text={Text}, accId={AccId}, clearFirst={ClearFirst}",
-            sessionId, text, element.AccessibilityId ?? element.Id, clearFirst);
+            sessionId, SecretRedactor.Redact(text, element.AccessibilityId ?? element.Id), element.AccessibilityId ?? element.Id, clearFirst);
         var driver = sessionManager.GetDriver(sessionId);
         var webElement = Resolve(driver, element);
         var elementTag = GetElementXmlTag(webElement);
         if (clearFirst) webElement.Clear();
         webElement.SendKeys(text);
-        sessionManager.AppendActionLog(sessionId, $"TypeText accId={element.AccessibilityId ?? element.Id} value={text} tag={elementTag}");
+        sessionManager.AppendActionLog(sessionId, $"TypeText accId={element.AccessibilityId ?? element.Id} value={SecretRedactor.Redact(text, element.AccessibilityId ?? element.Id)} tag={elementTag}");
         return GetCompactState(driver, sessionId, elementTag);
     }
 
@@ -326,6 +381,102 @@ public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<Appi
         PerformSwipe(driver, direction, durationMs);
         sessionManager.AppendActionLog(sessionId, $"Swipe direction={direction}");
         return GetCompactState(driver, sessionId);
+    }
+
+    [McpServerTool]
+    [Description("Double-taps an element. Use for list items or image galleries that need a double tap.")]
+    public string DoubleTapElement(
+        [Description("The session ID returned by StartSession")] string sessionId,
+        [Description("Element to double-tap")] AppElementDescriptor element)
+    {
+        var driver = sessionManager.GetDriver(sessionId);
+        var webElement = Resolve(driver, element);
+        var script = driver is AndroidDriver ? "mobile: doubleTapGesture" : "mobile: doubleTap";
+        driver.ExecuteScript(script, new Dictionary<string, object>
+        {
+            ["elementId"] = GetElementId(webElement)
+        });
+        sessionManager.AppendActionLog(sessionId, $"DoubleTap accId={element.AccessibilityId ?? element.Id}");
+        return GetCompactState(driver, sessionId, GetElementXmlTag(webElement));
+    }
+
+    [McpServerTool]
+    [Description("Swipes within a specific element (for example a carousel or a scrollable list item).")]
+    public string SwipeElement(
+        [Description("The session ID returned by StartSession")] string sessionId,
+        [Description("Element that contains the swipe")] AppElementDescriptor element,
+        [Description("Swipe direction: Up, Down, Left, or Right")] string direction,
+        [Description("Swipe animation duration in milliseconds (default: 600)")] int durationMs = 600)
+    {
+        ValidateDirection(direction);
+        var driver = sessionManager.GetDriver(sessionId);
+        var webElement = Resolve(driver, element);
+        var id = GetElementId(webElement);
+        var parameters = driver is AndroidDriver
+            ? new Dictionary<string, object>
+            {
+                ["elementId"] = id,
+                ["direction"] = direction.ToLowerInvariant(),
+                ["percent"] = 0.8,
+                ["speed"] = Math.Max(1, 1000 / Math.Max(1, durationMs))
+            }
+            : new Dictionary<string, object>
+            {
+                ["element"] = id,
+                ["direction"] = direction.ToLowerInvariant()
+            };
+        driver.ExecuteScript(driver is AndroidDriver ? "mobile: swipeGesture" : "mobile: swipe", parameters);
+        sessionManager.AppendActionLog(sessionId, $"SwipeElement direction={direction} accId={element.AccessibilityId ?? element.Id}");
+        return GetCompactState(driver, sessionId, GetElementXmlTag(webElement));
+    }
+
+    [McpServerTool]
+    [Description("Drags one element onto another. Use for reorderable lists or drag targets.")]
+    public string DragAndDrop(
+        [Description("The session ID returned by StartSession")] string sessionId,
+        [Description("Element to drag")] AppElementDescriptor source,
+        [Description("Element to drop onto")] AppElementDescriptor target)
+    {
+        var driver = sessionManager.GetDriver(sessionId);
+        var sourceElement = Resolve(driver, source);
+        var targetElement = Resolve(driver, target);
+        new Actions(driver).DragAndDrop(sourceElement, targetElement).Perform();
+        sessionManager.AppendActionLog(sessionId, $"DragAndDrop source={source.AccessibilityId ?? source.Id} target={target.AccessibilityId ?? target.Id}");
+        return GetCompactState(driver, sessionId, GetElementXmlTag(targetElement));
+    }
+
+    [McpServerTool]
+    [Description("Scrolls until an element is visible. Prefer this over blind SwipeScreen when the target is known.")]
+    public string ScrollIntoView(
+        [Description("The session ID returned by StartSession")] string sessionId,
+        [Description("Element to scroll into view")] AppElementDescriptor element,
+        [Description("Scroll direction: Down or Up (default: Down)")] string direction = "Down")
+    {
+        var normalized = direction.Trim();
+        if (!normalized.Equals("Down", StringComparison.OrdinalIgnoreCase)
+            && !normalized.Equals("Up", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException("ScrollIntoView direction must be Down or Up.");
+        }
+
+        var driver = sessionManager.GetDriver(sessionId);
+        var webElement = Resolve(driver, element);
+        var id = GetElementId(webElement);
+        var parameters = driver is AndroidDriver
+            ? new Dictionary<string, object>
+            {
+                ["elementId"] = id,
+                ["direction"] = normalized.ToLowerInvariant(),
+                ["percent"] = 0.8
+            }
+            : new Dictionary<string, object>
+            {
+                ["element"] = id,
+                ["direction"] = normalized.ToLowerInvariant()
+            };
+        driver.ExecuteScript(driver is AndroidDriver ? "mobile: scrollGesture" : "mobile: scroll", parameters);
+        sessionManager.AppendActionLog(sessionId, $"ScrollIntoView direction={normalized} accId={element.AccessibilityId ?? element.Id}");
+        return GetCompactState(driver, sessionId, GetElementXmlTag(webElement));
     }
 
     [McpServerTool]
@@ -434,7 +585,7 @@ public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<Appi
                     case "TypeText":
                     {
                         logger.LogDebug("[MCP BULK {Index}] TypeText value={Value} accId={AccId} Label={Label}",
-                            i, action.Value, action.Element.AccessibilityId, action.Label);
+                            i, SecretRedactor.Redact(action.Value, action.Element.AccessibilityId ?? action.Element.Id), action.Element.AccessibilityId, action.Label);
                         var el = Resolve(driver, action.Element);
                         elementTag = GetElementXmlTag(el);
                         if (action.ClearFirst) el.Clear();
@@ -444,7 +595,7 @@ public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<Appi
                     case "SetText":
                     {
                         logger.LogDebug("[MCP BULK {Index}] SetText value={Value} accId={AccId} Label={Label}",
-                            i, action.Value, action.Element.AccessibilityId, action.Label);
+                            i, SecretRedactor.Redact(action.Value, action.Element.AccessibilityId ?? action.Element.Id), action.Element.AccessibilityId, action.Label);
                         var el = Resolve(driver, action.Element);
                         elementTag = GetElementXmlTag(el);
                         el.Clear();
@@ -532,6 +683,18 @@ public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<Appi
 
     // ─── Helpers ───────────────────────────────────────────────────────────────
 
+    private static void ValidateDirection(string direction)
+    {
+        var normalized = direction.Trim();
+        if (!new[] { "Up", "Down", "Left", "Right" }.Contains(normalized, StringComparer.OrdinalIgnoreCase))
+            throw new ArgumentException("Direction must be Up, Down, Left, or Right.");
+    }
+
+    private static string GetElementId(IWebElement element)
+        => element.GetAttribute("element-6066-11e4-a52e-4f735466cecf")
+            ?? element.GetAttribute("ELEMENT")
+            ?? throw new InvalidOperationException("The element does not expose a WebDriver element id.");
+
     private static AppElementDescription Describe(AppiumDriver driver, AppElementDescriptor d)
     {
         var desc = new AppElementDescription(driver);
@@ -545,6 +708,8 @@ public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<Appi
         if (d.IosClassChain != null) desc.IosClassChain = d.IosClassChain;
         if (d.UIAutomatorSelector != null) desc.UIAutomatorSelector = d.UIAutomatorSelector;
         if (d.IosPredicate != null) desc.IosPredicate = d.IosPredicate;
+        if (d.AndroidDataMatcher != null) desc.AndroidDataMatcher = d.AndroidDataMatcher;
+        if (d.ImageLocator != null) desc.ImageLocator = d.ImageLocator;
         return desc;
     }
 
@@ -631,7 +796,10 @@ public sealed class AppiumTool(AppiumSessionManager sessionManager, ILogger<Appi
                 {
                     var val = element.GetAttribute(attr);
                     if (!string.IsNullOrEmpty(val))
-                        parts.Append(' ').Append(attr).Append('=').Append('"').Append(val).Append('"');
+                    {
+                        var safeVal = attr is "text" or "label" or "value" ? SecretRedactor.Redact(val) : val;
+                        parts.Append(' ').Append(attr).Append('=').Append('"').Append(safeVal).Append('"');
+                    }
                 }
             }
             catch { /* attribute not present on this platform */ }

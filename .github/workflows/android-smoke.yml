@@ -1,0 +1,65 @@
+name: Android emulator smoke
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/android-smoke.yml'
+      - 'scripts/inspect-android-app.ps1'
+      - 'scripts/start-android-emulator.ps1'
+      - 'src/AxaFrance.WebEngine.MobileApp/**'
+      - 'src/AxaFrance.WebEngine.Mcp/Tools/Appium/**'
+      - 'src/WebEngine.Test/TestData/ApiDemos-debug.apk'
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - '.github/workflows/android-smoke.yml'
+      - 'scripts/inspect-android-app.ps1'
+      - 'scripts/start-android-emulator.ps1'
+      - 'src/AxaFrance.WebEngine.MobileApp/**'
+      - 'src/AxaFrance.WebEngine.Mcp/Tools/Appium/**'
+      - 'src/WebEngine.Test/TestData/ApiDemos-debug.apk'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+          dotnet-quality: ga
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Run Appium UiAutomator2 smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_7
+          script: |
+            npm install -g appium
+            appium driver install uiautomator2
+            nohup appium > appium.log 2>&1 &
+            for i in $(seq 1 30); do
+              if curl -sf http://localhost:4723/status > /dev/null; then
+                echo "Appium is ready"
+                break
+              fi
+              sleep 2
+            done
+            pwsh -NoProfile -File scripts/inspect-android-app.ps1 \
+              -FindBy 'accessibility id' -FindValue 'Accessibility'

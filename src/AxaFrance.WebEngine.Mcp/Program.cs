@@ -22,7 +22,12 @@ namespace AxaFrance.WebEngine.Mcp
 
         private static async Task<int> RunHttpAsync(string[] args, McpProfile profile)
         {
-            var builder = WebApplication.CreateBuilder(args);
+            // Resolve appsettings.json from the assembly directory, not the caller's cwd.
+            var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+            {
+                Args = args,
+                ContentRootPath = AppContext.BaseDirectory
+            });
 
             // Register all MCP tool services for the selected profile and the MCP server (HTTP)
             builder.AddMcpToolServices(profile);
@@ -40,7 +45,12 @@ namespace AxaFrance.WebEngine.Mcp
 
         private static async Task<int> RunStdioAsync(string[] args, McpProfile profile)
         {
-            var builder = Host.CreateApplicationBuilder(args);
+            // Resolve appsettings.json from the assembly directory, not the caller's cwd.
+            var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+            {
+                Args = args,
+                ContentRootPath = AppContext.BaseDirectory
+            });
 
             // CRITICAL for stdio: all logs to stderr, stdout reserved for JSON-RPC.
             builder.Logging.AddConsole(consoleLogOptions =>

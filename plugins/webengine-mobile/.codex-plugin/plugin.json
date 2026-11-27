@@ -1,6 +1,6 @@
 {
   "name": "webengine-mobile",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Observe and interact with live Android/iOS apps via WebEngine MCP (Appium): snapshot, tap/type/swipe, then generate mobile UI code.",
   "author": {
     "name": "AXA France",

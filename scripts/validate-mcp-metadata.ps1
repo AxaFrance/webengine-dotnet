@@ -148,56 +148,66 @@ if ($null -ne $marketplace) {
     }
 }
 
-$serverPath = Get-RepositoryPath 'server.json'
-$serverMetadata = Read-JsonFile -Path $serverPath -Description 'MCP Registry server manifest'
-$expectedRegistryName = 'io.github.AxaFrance/webengine-mcp'
+$registryManifests = @(
+    @{ Path = 'server.json'; Name = 'io.github.AxaFrance/webengine-mcp'; Profile = 'web' }
+    @{ Path = 'server.mobile.json'; Name = 'io.github.AxaFrance/webengine-mcp-mobile'; Profile = 'mobile' }
+)
 
-if ($null -ne $serverMetadata) {
-    if ([string]$serverMetadata.name -ne $expectedRegistryName) {
-        Add-ValidationError "MCP Registry server name must be $expectedRegistryName."
+$serverMetadata = @()
+foreach ($registryManifest in $registryManifests) {
+    $manifestPath = $registryManifest.Path
+    $serverPath = Get-RepositoryPath $manifestPath
+    $metadata = Read-JsonFile -Path $serverPath -Description "MCP Registry server manifest ($manifestPath)"
+    if ($null -eq $metadata) {
+        continue
+    }
+    $serverMetadata += $metadata
+
+    if ([string]$metadata.name -ne $registryManifest.Name) {
+        Add-ValidationError "MCP Registry server name in $manifestPath must be $($registryManifest.Name)."
     }
 
-    if ([string]::IsNullOrWhiteSpace([string]$serverMetadata.version)) {
-        Add-ValidationError 'MCP Registry server version is required.'
+    if ([string]::IsNullOrWhiteSpace([string]$metadata.version)) {
+        Add-ValidationError "MCP Registry server version is required in $manifestPath."
     }
 
-    $packages = @($serverMetadata.packages)
+    $packages = @($metadata.packages)
     if ($packages.Count -ne 1) {
-        Add-ValidationError 'MCP Registry server manifest must declare exactly one package.'
+        Add-ValidationError "MCP Registry server manifest $manifestPath must declare exactly one package."
+        continue
     }
-    else {
-        $package = $packages[0]
-        if ([string]$package.registryType -ne 'nuget') {
-            Add-ValidationError 'MCP Registry package registryType must be nuget.'
-        }
 
-        if ([string]$package.registryBaseUrl -ne 'https://api.nuget.org/v3/index.json') {
-            Add-ValidationError 'MCP Registry package must use the official NuGet registry.'
-        }
+    $package = $packages[0]
+    if ([string]$package.registryType -ne 'nuget') {
+        Add-ValidationError "MCP Registry package registryType in $manifestPath must be nuget."
+    }
 
-        if ([string]$package.identifier -ne 'AxaFrance.WebEngine.Mcp') {
-            Add-ValidationError 'MCP Registry package identifier must be AxaFrance.WebEngine.Mcp.'
-        }
+    if ([string]$package.registryBaseUrl -ne 'https://api.nuget.org/v3/index.json') {
+        Add-ValidationError "MCP Registry package in $manifestPath must use the official NuGet registry."
+    }
 
-        if ([string]$package.runtimeHint -ne 'dnx') {
-            Add-ValidationError 'MCP Registry package runtimeHint must be dnx.'
-        }
+    if ([string]$package.identifier -ne 'AxaFrance.WebEngine.Mcp') {
+        Add-ValidationError "MCP Registry package identifier in $manifestPath must be AxaFrance.WebEngine.Mcp."
+    }
 
-        if ([string]$package.transport.type -ne 'stdio') {
-            Add-ValidationError 'MCP Registry package transport must be stdio.'
-        }
+    if ([string]$package.runtimeHint -ne 'dnx') {
+        Add-ValidationError "MCP Registry package runtimeHint in $manifestPath must be dnx."
+    }
 
-        $packageArguments = @($package.packageArguments)
-        $profileArgument = $packageArguments | Where-Object { [string]$_.name -eq '--profile' } | Select-Object -First 1
-        $transportArgument = $packageArguments | Where-Object { [string]$_.name -eq '--transport' } | Select-Object -First 1
+    if ([string]$package.transport.type -ne 'stdio') {
+        Add-ValidationError "MCP Registry package transport in $manifestPath must be stdio."
+    }
 
-        if ($null -eq $profileArgument -or [string]$profileArgument.value -ne 'both') {
-            Add-ValidationError 'MCP Registry package must select the both profile.'
-        }
+    $packageArguments = @($package.packageArguments)
+    $profileArgument = $packageArguments | Where-Object { [string]$_.name -eq '--profile' } | Select-Object -First 1
+    $transportArgument = $packageArguments | Where-Object { [string]$_.name -eq '--transport' } | Select-Object -First 1
 
-        if ($null -eq $transportArgument -or [string]$transportArgument.value -ne 'stdio') {
-            Add-ValidationError 'MCP Registry package must explicitly select stdio transport.'
-        }
+    if ($null -eq $profileArgument -or [string]$profileArgument.value -ne $registryManifest.Profile) {
+        Add-ValidationError "MCP Registry package in $manifestPath must select the $($registryManifest.Profile) profile."
+    }
+
+    if ($null -eq $transportArgument -or [string]$transportArgument.value -ne 'stdio') {
+        Add-ValidationError "MCP Registry package in $manifestPath must explicitly select stdio transport."
     }
 }
 
@@ -216,13 +226,16 @@ else {
             Add-ValidationError 'MCP project PackageId must be AxaFrance.WebEngine.Mcp.'
         }
 
-        if ($null -ne $serverMetadata -and [string]$serverMetadata.version -ne $projectVersion) {
-            Add-ValidationError 'server.json version must match the MCP project Version.'
-        }
+        foreach ($metadata in $serverMetadata) {
+            $manifestName = [string]$metadata.name
+            if ([string]$metadata.version -ne $projectVersion) {
+                Add-ValidationError "$manifestName version must match the MCP project Version."
+            }
 
-        if ($null -ne $serverMetadata -and @($serverMetadata.packages).Count -eq 1 -and
-            [string]$serverMetadata.packages[0].version -ne $projectVersion) {
-            Add-ValidationError 'server.json package version must match the MCP project Version.'
+            if (@($metadata.packages).Count -eq 1 -and
+                [string]$metadata.packages[0].version -ne $projectVersion) {
+                Add-ValidationError "$manifestName package version must match the MCP project Version."
+            }
         }
 
         if ($null -ne $marketplace) {
@@ -245,11 +258,13 @@ $packageReadmePath = Get-RepositoryPath 'src/AxaFrance.WebEngine.Mcp/README.md'
 if (-not (Test-Path -LiteralPath $packageReadmePath -PathType Leaf)) {
     Add-ValidationError "Packaged MCP README is missing: $packageReadmePath"
 }
-elseif ($null -ne $serverMetadata) {
+elseif ($serverMetadata.Count -gt 0) {
     $packageReadme = Get-Content -LiteralPath $packageReadmePath -Raw
-    $ownershipMarker = "<!-- mcp-name: $([string]$serverMetadata.name) -->"
-    if (-not $packageReadme.Contains($ownershipMarker)) {
-        Add-ValidationError "Packaged MCP README must contain the ownership marker: $ownershipMarker"
+    foreach ($metadata in $serverMetadata) {
+        $ownershipMarker = "<!-- mcp-name: $([string]$metadata.name) -->"
+        if (-not $packageReadme.Contains($ownershipMarker)) {
+            Add-ValidationError "Packaged MCP README must contain the ownership marker: $ownershipMarker"
+        }
     }
 }
 
@@ -261,14 +276,29 @@ if ($RunPublisherValidation) {
     else {
         Push-Location $repoRoot
         try {
-            & mcp-publisher validate (Join-Path $repoRoot 'server.json')
-            if ($LASTEXITCODE -ne 0) {
-                Add-ValidationError "mcp-publisher validate failed with exit code $LASTEXITCODE."
+            foreach ($registryManifest in $registryManifests) {
+                & mcp-publisher validate (Join-Path $repoRoot $registryManifest.Path)
+                if ($LASTEXITCODE -ne 0) {
+                    Add-ValidationError "mcp-publisher validate failed for $($registryManifest.Path) with exit code $LASTEXITCODE."
+                }
             }
         }
         finally {
             Pop-Location
         }
+    }
+}
+
+$locatorSyncScript = Join-Path $PSScriptRoot 'sync-plugin-locators.ps1'
+if (-not (Test-Path -LiteralPath $locatorSyncScript -PathType Leaf)) {
+    Add-ValidationError "Skill locator sync script is missing: $locatorSyncScript"
+}
+else {
+    try {
+        & $locatorSyncScript -Check
+    }
+    catch {
+        Add-ValidationError $_.Exception.Message
     }
 }
 

@@ -9,6 +9,8 @@ public sealed class AppiumOptions
     /// <summary>Timeout in seconds to wait for the device session to be established.</summary>
     public int SessionTimeoutSeconds { get; set; } = 180;
     /// <summary>Maximum idle time in seconds before Appium closes the command channel.</summary>
-    public int CommandTimeoutSeconds { get; set; } = 90;
+    public int CommandTimeoutSeconds { get; set; } = 600;
+    /// <summary>Opt in to persisting action logs to disk when a session closes.</summary>
+    public bool PersistActionLogs { get; set; } = false;
 }
 

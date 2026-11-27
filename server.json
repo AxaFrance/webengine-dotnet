@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.AxaFrance/webengine-mcp",
-  "title": "WebEngine MCP",
-  "description": "Local stdio MCP server for web and mobile UI automation with Selenium and Appium.",
+  "title": "WebEngine Web MCP",
+  "description": "Local stdio MCP server for web UI automation with Selenium.",
   "repository": {
     "url": "https://github.com/AxaFrance/webengine-dotnet",
     "source": "github",
@@ -21,7 +21,7 @@
         {
           "type": "named",
           "name": "--profile",
-          "value": "both"
+          "value": "web"
         },
         {
           "type": "named",
