@@ -48,6 +48,7 @@ Escalate to `get_page_source_chunk` / `get_page_source` only for missing attribu
 - Single: `tap_element`, `double_tap_element`, `long_press_element(durationMs)`, `type_text(clearFirst)`, `clear_text`, `wait_for_element`, `swipe_screen`, `swipe_element`, `scroll_into_view`, `drag_and_drop`, `press_back` (Android), `hide_keyboard`, `take_screenshot`, `get_element_text`.
 - Hybrid apps: call `get_contexts` then `switch_context` (e.g. `WEBVIEW_*`); switch back to `NATIVE_APP` before native actions.
 - Action logs are kept in memory by default; disk persistence requires `Appium:PersistActionLogs=true`.
+- `take_screenshot` returns an image block plus metadata with original/delivered dimensions and `scale`. The image is returned at its original device resolution (`scale = 1`); snapshot bounds use the same coordinates.
 - Bulk `ActionType`: `Tap|TypeText|SetText|Clear|LongPress|SwipeUp|SwipeDown|SwipeLeft|SwipeRight`. Continues on failure.
 - Every success returns `Element tag: <...xml.../>` — ground truth for codegen.
 

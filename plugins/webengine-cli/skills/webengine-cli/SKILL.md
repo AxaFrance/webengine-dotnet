@@ -224,7 +224,7 @@ webengine -c "mobile tap --session <id> --accessibility-id login_button"
 webengine -c "mobile type --session <id> --accessibility-id email --text user@example.test"
 webengine -c "mobile wait --session <id> --accessibility-id submit --timeout 30"
 webengine -c "mobile text --session <id> --accessibility-id result"
-webengine -c "mobile screenshot --session <id> --output screen.png"
+webengine -c "mobile screenshot --session <id> --output screen.png"   # original resolution; result includes image size and scale=1
 webengine -c "mobile session close --session <id>"
 ```
 

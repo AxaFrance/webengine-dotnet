@@ -26,6 +26,7 @@ All notable changes to this project will be documented in this file.
 + Made mobile action-log persistence opt-in via `Appium:PersistActionLogs`; bumped web/mobile plugin manifests to 1.0.1.
 + CI now runs all non-mobile unit tests (61 tests locally). Added a GitHub Actions Android emulator smoke workflow using Appium UiAutomator2 and the native inspection script.
 + Added an "Set up a local Android emulator" tutorial covering standalone SDK setup, ADB authorization, Appium and the new scripts.
++ Screenshots now use MCP image content blocks (not base64 text) with original/delivered dimensions and `scale = 1` metadata, so snapshot bounds match the image directly. No imaging library is required; Axe accessibility highlights remain DOM/CSS-based and unchanged.
 
 #### 3.22.236
 + All documentation with .NET

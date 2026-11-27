@@ -34,6 +34,7 @@ Escalate inspection only when needed — see [inspection policy](references/insp
 - Single tools: `click_element`, `type_text`, `set_text`, `select_from_dropdown_by_text|value`, `check_element`, `uncheck_element`, `wait_for_element`, `scroll_by`, `scroll_to_element`, `click_at` (canvas last resort), `take_screenshot`, `execute_script`.
 - Bulk `ActionType`: `Click|TypeText|SetText|Clear|SelectByText|SelectByValue|Check|Uncheck`. Continues on failure — check `Results[]`, retry failures individually.
 - Every success returns `Element tag: <...>` — the ground truth for codegen. Never invent a locator.
+- `take_screenshot` returns an image block (not base64 text) plus JSON metadata with original/delivered dimensions and `scale`. The image is returned at its original resolution (`scale = 1`), so snapshot bounds use the same coordinates.
 
 ## 4. Generate code in the USER's stack
 

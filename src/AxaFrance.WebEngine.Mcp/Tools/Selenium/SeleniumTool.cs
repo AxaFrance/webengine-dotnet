@@ -2,6 +2,7 @@
 using AxaFrance.WebEngine.Mcp.Extensions;
 using AxaFrance.WebEngine.Mcp.Tools.Selenium.Models;
 using Microsoft.Extensions.Logging;
+using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using OpenQA.Selenium;
 using System.ComponentModel;
@@ -323,12 +324,14 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
     }
 
     [McpServerTool]
-    [Description("Takes a screenshot of the current browser viewport and returns it as a base64-encoded PNG string.")]
-    public string TakeScreenshot(
+    [Description("Takes a screenshot of the current browser viewport and returns an image block plus metadata. The image is returned at its original resolution; snapshot bounds use the same coordinates.")]
+    public IEnumerable<ContentBlock> TakeScreenshot(
         [Description("The session ID returned by StartSession")] string sessionId)
     {
         logger.LogDebug("[MCP] TakeScreenshot: sessionId={SessionId}", sessionId);
-        return ((ITakesScreenshot)sessionManager.GetDriver(sessionId)).GetScreenshot().AsBase64EncodedString;
+        var base64 = ((ITakesScreenshot)sessionManager.GetDriver(sessionId))
+            .GetScreenshot().AsBase64EncodedString;
+        return ScreenshotContent.Create(Convert.FromBase64String(base64), sessionId, "web");
     }
 
     [McpServerTool]

@@ -253,11 +253,23 @@ internal sealed class MobileAutomationService : IDisposable
     {
         var driver = GetDriver(arguments.SessionId);
         var base64 = driver.GetScreenshot().AsBase64EncodedString;
-        var directory = Path.GetDirectoryName(Path.GetFullPath(arguments.Output));
+        var bytes = Convert.FromBase64String(base64);
+        var (width, height) = ReadPngSize(bytes);
+        var outputPath = Path.GetFullPath(arguments.Output);
+        var directory = Path.GetDirectoryName(outputPath);
         if (!string.IsNullOrEmpty(directory))
             Directory.CreateDirectory(directory);
-        File.WriteAllBytes(Path.GetFullPath(arguments.Output), Convert.FromBase64String(base64));
-        return new { output = Path.GetFullPath(arguments.Output), bytes = base64.Length };
+        File.WriteAllBytes(outputPath, bytes);
+        return new
+        {
+            output = outputPath,
+            format = "png",
+            bytes = bytes.Length,
+            original = new { width, height },
+            delivered = new { width, height },
+            scale = 1.0,
+            resized = false
+        };
     }
 
     private AppiumDriver GetDriver(string sessionId)
@@ -311,6 +323,19 @@ internal sealed class MobileAutomationService : IDisposable
                 $"No element matched the locator at index {locator.Index} ({elements.Count} match(es)).");
 
         return elements.ElementAt(locator.Index);
+    }
+
+    private static (int Width, int Height) ReadPngSize(byte[] bytes)
+    {
+        if (bytes.Length < 24
+            || bytes[0] != 0x89 || bytes[1] != (byte)'P' || bytes[2] != (byte)'N' || bytes[3] != (byte)'G')
+        {
+            return (0, 0);
+        }
+
+        var width = (int)((uint)bytes[16] << 24 | (uint)bytes[17] << 16 | (uint)bytes[18] << 8 | bytes[19]);
+        var height = (int)((uint)bytes[20] << 24 | (uint)bytes[21] << 16 | (uint)bytes[22] << 8 | bytes[23]);
+        return (width, height);
     }
 
     private static string Describe(IWebElement element)
