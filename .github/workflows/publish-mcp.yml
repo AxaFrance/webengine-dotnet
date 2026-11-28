@@ -45,10 +45,10 @@ jobs:
       - name: Publish package to NuGet
         shell: bash
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ secrets.NUGET_TOKEN }}
         run: |
           if [[ -z "$NUGET_API_KEY" ]]; then
-            echo "NUGET_API_KEY must be configured on the mcp-registry-publish environment." >&2
+            echo "NUGET_TOKEN repository secret is required to publish to NuGet." >&2
             exit 1
           fi
           dotnet nuget push "${RUNNER_TEMP}/mcp-package/AxaFrance.WebEngine.Mcp.${{ steps.version.outputs.version }}.nupkg" \
