@@ -50,7 +50,15 @@ public sealed class AutomationElement
         catch { return "element"; }
     }
 
-    public string SafeText() => GetAttribute("text");
+    public string SafeText()
+    {
+        var fromCore = GetAttribute("text");
+        if (!string.IsNullOrEmpty(fromCore))
+            return fromCore;
+
+        try { return Resolve().Text ?? string.Empty; }
+        catch { return string.Empty; }
+    }
 
     public void Check()
     {
