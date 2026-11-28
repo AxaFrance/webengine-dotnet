@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Tester des applications Web | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Tester des applications Web | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="tester-des-applications-web">Tester des applications Web</h1>
+
+<p>Grâce aux fonctionnalités fournies par <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.html">AxaFrance.WebEngine.Web</a>, il est facile de créer des tests avec Selenium WebDriver s'exécutant sur des navigateurs de bureau et mobiles.
+Pour tester une application Web, nous devons généralement ouvrir le navigateur Web et effectuer trois types d'actions sur le système testé :</p>
+<ul>
+<li>Localiser les éléments Web : le bouton que nous voulons cliquer, la zone de texte que nous voulons remplir, etc.</li>
+<li>Effectuer des actions sur les éléments Web : le bouton que nous voulons cliquer, la zone de texte que nous voulons remplir, etc.</li>
+<li>Comparer les informations récupérées depuis un élément Web avec la valeur attendue.</li>
+</ul>
+<p>Dans le framework WebEngine, nous avons fourni :</p>
+<ul>
+<li><a class="xref" href="../api_net/AxaFrance.WebEngine.Web.BrowserFactory.html">BrowserFactory</a> pour gérer facilement les navigateurs Web et les WebDriver Selenium</li>
+<li><a class="xref" href="../api_net/AxaFrance.WebEngine.Web.PageModel.html">PageModel</a> et <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.WebElementDescription.html">WebElementDescription</a> pour gérer les éléments Web.</li>
+</ul>
+<h2 id="prérequis">Prérequis</h2>
+<p>Pour tester des applications Web avec le framework WebEngine, vous devez disposer des connaissances préalables suivantes :</p>
+<ul>
+<li>Des connaissances de base sur le Web et les documents HTML</li>
+<li>Être capable d'utiliser les outils de développement fournis par le navigateur Web pour inspecter les éléments Web</li>
+<li>Avoir des connaissances de base sur Selenium WebDriver, en C# ou en Java</li>
+</ul>
+<h2 id="utiliser-browserfactory-pour-gérer-selenium-webdriver">Utiliser BrowserFactory pour gérer Selenium WebDriver</h2>
+<p><a class="xref" href="../api_net/AxaFrance.WebEngine.Web.BrowserFactory.html">BrowserFactory</a> permet d'ouvrir le navigateur sélectionné sur lequel la suite de tests s'exécutera. Par exemple :</p>
+<div class="tabGroup" id="tabgroup_1">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_1_browserfactorynet" role="tab" aria-controls="tabpanel_1_browserfactorynet" data-tab="browserfactorynet" tabindex="0" aria-selected="true">.NET</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_1_browserfactoryjava" role="tab" aria-controls="tabpanel_1_browserfactoryjava" data-tab="browserfactoryjava" tabindex="-1">JAVA</a>
+</li>
+</ul>
+<section id="tabpanel_1_browserfactorynet" role="tabpanel" data-tab="browserfactorynet">
+
+<pre><code class="lang-csharp">var driver = BrowserFactory.GetDriver(AxaFrance.WebEngine.Platform.Windows, AxaFrance.WebEngine.BrowserType.ChromiumEdge);
+</code></pre>
+</section>
+<section id="tabpanel_1_browserfactoryjava" role="tabpanel" data-tab="browserfactoryjava" aria-hidden="true" hidden="hidden">
+
+<pre><code class="lang-java">Optional&lt;WebDriver&gt; webDriver = BrowserFactory.getDriver(Platform.WINDOWS,Browser.CHROMIUM_EDGE); 
+</code></pre>
+</section>
+</div>
+
+<p>Effectuera les actions suivantes :</p>
+<ul>
+<li>Détermine le navigateur Edge installé sur votre ordinateur</li>
+<li>Télécharge l'Edge WebDriver depuis le dépôt officiel selon sa version</li>
+<li>Initialise le Selenium WebDriver</li>
+</ul>
+<p>Pour les tests sur navigateur mobile, la ligne de code suivante :</p>
+<pre><code class="lang-csharp">var driver = BrowserFactory.GetDriver(AxaFrance.WebEngine.Platform.Android, AxaFrance.WebEngine.BrowserType.Chrome);
+</code></pre>
+<p>Effectuera les actions suivantes :</p>
+<ul>
+<li>Se connecte à un Selenium Grid ou à un serveur Appium</li>
+<li>Initialise le Selenium WebDriver et ouvre Chrome sur l'appareil sélectionné</li>
+<li>Renvoie un <code>AppiumDriver</code> à l'utilisateur final</li>
+</ul>
+<h2 id="utiliser-elementdescription-pour-identifier-les-éléments-web">Utiliser ElementDescription pour identifier les éléments Web</h2>
+<p><a class="xref" href="../api_net/AxaFrance.WebEngine.Web.WebElementDescription.html">WebElementDescription</a> permet d'identifier un objet de test (bouton, zone de texte, libellé ou autres éléments Web) sur la page Web.
+Un élément Web peut être identifié par une ou plusieurs propriétés, par exemple son Tag Name, son Id, son Name, sa CssClass, son XPath ou d'autres attributs HTML.</p>
+<p>Le framework WebEngine utilisera les propriétés fournies pour filtrer et sélectionner l'élément dans la page Web courante.
+Par exemple, pour identifier la balise <code>&lt;input&gt;</code>, nous pouvons utiliser ces deux attributs :</p>
+<p><img src="../images/webelement.png" alt="Web Element"></p>
+<div class="tabGroup" id="tabgroup_2">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_2_ednet" role="tab" aria-controls="tabpanel_2_ednet" data-tab="ednet" tabindex="0" aria-selected="true">.NET</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_2_edjava" role="tab" aria-controls="tabpanel_2_edjava" data-tab="edjava" tabindex="-1">JAVA</a>
+</li>
+</ul>
+<section id="tabpanel_2_ednet" role="tabpanel" data-tab="ednet">
+
+<pre><code class="lang-csharp">//In C#, you can declare the Web Element with any combination of properties
+var TxtUserName = new WebElementDescription(driver)
+{
+    TagName = &quot;input&quot;,
+    Name = &quot;txtUser&quot;
+};
+
+//then perform any actions on this object.
+TxtUserName.SetValue(&quot;admin@test.com&quot;);
+</code></pre>
+</section>
+<section id="tabpanel_2_edjava" role="tabpanel" data-tab="edjava" aria-hidden="true" hidden="hidden">
+
+<pre><code class="lang-java">/* In Java you can declare the Web Element by using a builder. */
+WebElementDescription txtUserName = new WebElementDescription.builder()
+    .useDriver(driver)
+    .tagName(&quot;input&quot;)
+    .name(&quot;txtUser&quot;)
+    .build();
+
+/* then perform any actions on this object. */
+txtUserName.setValue(&quot;admin@test.com&quot;);
+</code></pre>
+</section>
+</div>
+
+<p>Dans le framework WebEngine, l'identification des objets est protégée contre les problèmes de synchronisation et de rechargement des pages Web.
+Cela signifie qu'il n'est pas nécessaire d'ajouter des attentes temporisées partout dans le code, comme le font beaucoup,
+Le framework gère de manière transparente le chargement synchronisé des pages ou les mises à jour asynchrones.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>L'objet WebElementDescription n'est pas l'IWebElement lui-même utilisé par Selenium,
+mais un descripteur indiquant comment identifier l'élément.</p>
+</div>
+<h2 id="utiliser-pagemodel-pour-stocker-les-objets-de-test">Utiliser PageModel pour stocker les objets de test</h2>
+<p>L'une des bonnes pratiques de l'automatisation des tests est de séparer :</p>
+<ul>
+<li>l'identification des objets</li>
+<li>la logique du script de test.</li>
+</ul>
+<p>Dans le framework WebEngine, vous pouvez stocker un ou plusieurs objets de test dans un <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.PageModel.html">PageModel</a>.</p>
+<p>Concrètement, imaginez une page de connexion contenant le nom d'utilisateur et le mot de passe, le bouton d'envoi et un <code>span</code> contenant les messages d'erreur.
+Vous pouvez créer un PageModel nommé LoginPage, contenant les 4 objets de test ci-dessus qui seront utilisés dans le script.</p>
+<p><img src="../images/pagemodel.png" alt="Pagemodel"></p>
+<p>Ainsi, vous pouvez déclarer le modèle de page comme suit :</p>
+<div class="tabGroup" id="tabgroup_3">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_3_pmnet" role="tab" aria-controls="tabpanel_3_pmnet" data-tab="pmnet" tabindex="0" aria-selected="true">.NET</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_3_pmjava" role="tab" aria-controls="tabpanel_3_pmjava" data-tab="pmjava" tabindex="-1">JAVA</a>
+</li>
+</ul>
+<section id="tabpanel_3_pmnet" role="tabpanel" data-tab="pmnet">
+
+<pre><code class="lang-csharp">public class LoginPage : PageModel
+{
+    public WebElementDescription TxtUsername = new WebElementDescription
+    {
+        TagName = &quot;input&quot;,
+        Name = &quot;username&quot;,
+    };
+
+    public WebElementDescription TxtPassword = new WebElementDescription
+    {
+        TagName = &quot;input&quot;,
+        Name = &quot;password&quot;,
+    };
+
+    public WebElementDescription ButtonSubmit = new WebElementDescription
+    {
+        Id = &quot;submit&quot;
+    };
+
+    public WebElementDescription SpanErrorMessage = new WebElementDescription
+    {
+        TagName = &quot;span&quot;,
+        ClassName = &quot;alert errormessage&quot;
+    };
+
+    public LoginPage(WebDriver driver) : base(driver)
+    {
+    }
+}
+</code></pre>
+</section>
+<section id="tabpanel_3_pmjava" role="tabpanel" data-tab="pmjava" aria-hidden="true" hidden="hidden">
+
+<pre><code class="lang-java">public class LoginPage extends AbstractPageModel{
+    @Getter
+    WebElementDescription txtUsername = WebElementDescription.builder().tagName(&quot;input&quot;).name(&quot;username&quot;).build();
+        
+    @Getter
+    WebElementDescription txtPassword = WebElementDescription.builder().tagName(&quot;input&quot;).name(&quot;password&quot;).build();  
+    
+    @Getter
+    WebElementDescription buttonSubmit = WebElementDescription.builder().id(&quot;submit&quot;).build();
+    
+    @Getter
+    WebElementDescription spanErrorMessage = WebElementDescription.builder().id(&quot;span&quot;).className(&quot;alert errormessage&quot;).build();
+    
+    public LoginPage(WebDriver webDriver) throws Exception {
+        populateDriver(webDriver);
+    }
+
+}
+</code></pre>
+</section>
+</div>
+
+<p>Dans le script de test, lorsque vous devez effectuer des actions sur cette page de connexion, initialisez simplement le modèle de page et utilisez-le.
+Le script de test est orienté objet, clair à lire et facile à maintenir.</p>
+<div class="tabGroup" id="tabgroup_4">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_4_usepmnet" role="tab" aria-controls="tabpanel_4_usepmnet" data-tab="usepmnet" tabindex="0" aria-selected="true">.NET</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_4_usepmjava" role="tab" aria-controls="tabpanel_4_usepmjava" data-tab="usepmjava" tabindex="-1">JAVA</a>
+</li>
+</ul>
+<section id="tabpanel_4_usepmnet" role="tabpanel" data-tab="usepmnet">
+
+<pre><code class="lang-csharp">LoginPage page = new LoginPage(driver);
+page.TxtUsername.SetValue(&quot;admin@test.com&quot;);    //fill username
+page.TxtPassword.SendKeys(&quot;password&quot;);          //fill password
+page.ButtonSubmit.Click();                      
+
+if (page.SpanErrorMessage.IsDisplayed)          //check if error message shows
+{
+    //error message displayed, test failed.
+    return false;
+}
+else
+{
+    //error message not displayed, test success.
+    return true;
+}
+</code></pre>
+</section>
+<section id="tabpanel_4_usepmjava" role="tabpanel" data-tab="usepmjava" aria-hidden="true" hidden="hidden">
+
+<pre><code class="lang-java">LoginPage page = new LoginPage(driver);
+page.getTxtUsername().setValue(&quot;admin@test.com&quot;);    //fill username
+page.getTxtPassword().sendKeys(&quot;password&quot;);          //fill password
+page.getButtonSubmit().click();                      
+
+if (page.getSpanErrorMessage().isDisplayed()){        //check if error message shows
+    //error message displayed, test failed.
+    return false;
+}else{
+    //error message not displayed, test success.
+    return true;
+}
+</code></pre>
+</section>
+</div>
+<h2 id="projets-dexemple">Projets d'exemple</h2>
+<p>Des projets d'exemple sont disponibles dans différents langages et avec différentes approches de test, veuillez suivre ce lien :
+<a href="../tutorials/toc-sample.html">Sample Projects</a></p>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/webengine-web.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

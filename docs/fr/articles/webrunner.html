@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Lancer des tests avec Web Runner | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Lancer des tests avec Web Runner | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="lancer-des-tests-avec-web-runner">Lancer des tests avec Web Runner</h1>
+
+<p><code>WebRunner</code> est le composant permettant d'exécuter des tests automatisés et de produire des rapports XML détaillés.
+Selon le langage de programmation utilisé pour créer la solution d'automatisation des tests, la ligne de commande diffère légèrement.
+Toutefois, tous les comportements et arguments restent identiques.</p>
+<div class="WARNING">
+<h5>Warning</h5>
+<p>Les espaces ne sont pas acceptés comme valeurs de paramètres. Les paramètres contenant des espaces doivent être entourés de guillemets doubles.</p>
+</div>
+<div class="tabGroup" id="tabgroup_1">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_1_netcore" role="tab" aria-controls="tabpanel_1_netcore" data-tab="netcore" tabindex="0" aria-selected="true">.NET</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_1_java" role="tab" aria-controls="tabpanel_1_java" data-tab="java" tabindex="-1">Java</a>
+</li>
+</ul>
+<section id="tabpanel_1_netcore" role="tabpanel" data-tab="netcore">
+
+<pre><code class="lang-batch">webrunner &quot;-a:&lt;testproject&gt;&quot; [-data:&lt;testdata&gt;] [-env:&lt;env_ariable&gt;] [-browser:&lt;browser-type&gt;] [optional_arguments]
+</code></pre>
+</section>
+<section id="tabpanel_1_java" role="tabpanel" data-tab="java" aria-hidden="true" hidden="hidden">
+
+<pre><code class="lang-batch">java -jar MyProject.jar [-data:&lt;testdata&gt;] [-env:&lt;env_ariable&gt;] [-browser:&lt;browser-type&gt;] [optional_arguments]
+</code></pre>
+</section>
+</div>
+<h2 id="prérequis">Prérequis</h2>
+<p>Pour exécuter des tests créés avec le framework WebEngine, vous devez fournir une solution d'automatisation de tests compilée et spécifier le type de navigateur.</p>
+<h3 id="paramètres-requis">Paramètres requis</h3>
+<ul>
+<li><code>-a:&lt;testproject&gt;</code> : <em>(uniquement .NET)</em> Le nom de fichier ou le chemin complet de la bibliothèque DLL du projet de test compilé.</li>
+<li><code>-browser:&lt;browser-type&gt;</code> : Le navigateur ou la plateforme sur lequel exécuter les tests. Consultez <a href="#-browserbrowser">Types de navigateurs</a> pour les valeurs prises en charge.</li>
+</ul>
+<h3 id="tests-pilotés-par-les-données">Tests pilotés par les données</h3>
+<p>Si votre solution utilise une approche Data-Driven, vous pouvez fournir les fichiers suivants :</p>
+<ul>
+<li><code>-data:&lt;testdata&gt;</code> : Données de test à utiliser pour l'exécution pilotée par les données, au format XML. Si ce paramètre n'est pas fourni, les tests s'exécuteront sans données de test.</li>
+<li><code>-env:&lt;env_variable&gt;</code> : Variables d'environnement au format XML, permettant de stocker les données de test liées à l'environnement, telles que les URL, les noms d'hôte ou les identifiants.</li>
+</ul>
+<h3 id="exemples">Exemples</h3>
+<h4 id="exécuter-des-tests-sur-des-navigateurs-de-bureau">Exécuter des tests sur des navigateurs de bureau</h4>
+<p>La ligne de commande suivante lance la solution dans le navigateur <code>Firefox</code> et génère les rapports de test dans <code>C:\Temp</code></p>
+<div class="tabGroup" id="tabgroup_2">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_2_netcore" role="tab" aria-controls="tabpanel_2_netcore" data-tab="netcore" tabindex="0" aria-selected="true">.NET</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_2_java" role="tab" aria-controls="tabpanel_2_java" data-tab="java" tabindex="-1">Java</a>
+</li>
+</ul>
+<section id="tabpanel_2_netcore" role="tabpanel" data-tab="netcore">
+
+<pre><code class="lang-batch">WebRunner.exe &quot;-a:MyProject.dll&quot; &quot;-data:Data.xml&quot; &quot;-env:Staging.xml&quot; &quot;-browser:Firefox&quot; &quot;-outputDir:C:\Temp&quot;
+</code></pre>
+</section>
+<section id="tabpanel_2_java" role="tabpanel" data-tab="java" aria-hidden="true" hidden="hidden">
+
+<pre><code class="lang-batch">java -jar MyProject.jar &quot;-data:Data.xml&quot; &quot;-env:Staging.xml&quot; &quot;-browser:Firefox&quot; &quot;-outputDir:C:\Temp&quot;
+</code></pre>
+</section>
+</div>
+<h4 id="exécuter-un-test-dapplication-web-sur-un-émulateur-android">Exécuter un test d'application Web sur un émulateur Android</h4>
+<p>La ligne de commande suivante lance le même test sur un appareil <code>Android</code> émulé (nécessite Android Emulator + un serveur Appium en local) avec le navigateur <code>Chrome</code>.</p>
+<div class="tabGroup" id="tabgroup_3">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_3_netcore" role="tab" aria-controls="tabpanel_3_netcore" data-tab="netcore" tabindex="0" aria-selected="true">.NET</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_3_java" role="tab" aria-controls="tabpanel_3_java" data-tab="java" tabindex="-1">Java</a>
+</li>
+</ul>
+<section id="tabpanel_3_netcore" role="tabpanel" data-tab="netcore">
+
+<pre><code class="lang-batch">WebRunner.exe &quot;-a:MyProject.dll&quot; &quot;-data:Data.xml&quot; &quot;-env:Env.xml&quot; &quot;-platform:Android&quot; &quot;-browser:Chrome&quot; &quot;-device:Emulator&quot; &quot;-outputDir:C:\Temp&quot;
+</code></pre>
+</section>
+<section id="tabpanel_3_java" role="tabpanel" data-tab="java" aria-hidden="true" hidden="hidden">
+
+<pre><code class="lang-batch">java -jar MyProject.jar &quot;-data:Data.xml&quot; &quot;-env:Env.xml&quot; &quot;-platform:Android&quot; &quot;-browser:Chrome&quot; &quot;-device:Emulator&quot; &quot;-outputDir:C:\Temp&quot;
+</code></pre>
+</section>
+</div>
+<h4 id="exécuter-un-test-dapplication-sur-un-device-cloud-compatible-selenium">Exécuter un test d'application sur un Device Cloud compatible Selenium</h4>
+<p>La ligne de commande suivante installe le paquet de l'application, puis lance le test sur un <code>iPhone 12</code>, via le device cloud fourni.</p>
+<pre><code class="lang-batch">WebRunner.exe &quot;-a:AppProject.dll&quot; &quot;-data:Data.xml&quot; &quot;-env:Staging.xml&quot; &quot;-platform:iOS&quot; &quot;-browser:IOSNative&quot; &quot;-device:iPhone 12&quot; &quot;-grid:http://seleniumgrid.com/wd/hub&quot; &quot;-appId:C:\app_under_test.ipa&quot;
+</code></pre>
+<h4 id="chiffrer-les-données-sensibles">Chiffrer les données sensibles</h4>
+<p>Pour chiffrer des données sensibles (telles que les mots de passe) destinées aux fichiers de données de test :</p>
+<pre><code class="lang-batch">WebRunner.exe &quot;-encrypt&quot; &quot;MySecretPassword&quot; &quot;-encryptionKey:MyEncryptionKey&quot;
+</code></pre>
+<h2 id="paramètres-facultatifs">Paramètres facultatifs</h2>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Certains paramètres peuvent être fournis dans le fichier de configuration <code>appsettings.json</code> pour C# et <code>application-properties.yml</code> pour JAVA.</p>
+</div>
+<blockquote>
+<p>Veuillez consulter <a href="appsettings.html">Configuration des tests C#</a> pour C#</p>
+</blockquote>
+<blockquote>
+<p>Veuillez consulter <a href="appsettings-java.html">Configuration des tests JAVA</a> pour Java</p>
+</blockquote>
+<h3 id="paramètres-courants">Paramètres courants</h3>
+<h4 id="-browserbrowser">-browser:&lt;browser&gt;</h4>
+<p><strong>Obligatoire.</strong> Spécifie le navigateur ou la plateforme sur lequel exécuter le test. Valeurs prises en charge :</p>
+<ul>
+<li><strong>Navigateurs de bureau :</strong>
+<ul>
+<li><code>Chrome</code> - Google Chrome</li>
+<li><code>Firefox</code> - Mozilla Firefox</li>
+<li><code>Edge</code> ou <code>ChromiumEdge</code> - Microsoft Edge (basé sur Chromium)</li>
+</ul>
+</li>
+<li><strong>Navigateurs mobiles (nécessite Appium ou Selenium Grid) :</strong>
+<ul>
+<li><code>Safari</code> - navigateur iOS Safari (appareils iOS ou MacOS)</li>
+<li><code>Chrome</code> - Google Chrome sur les appareils Android</li>
+</ul>
+</li>
+<li><strong>Applications natives mobiles :</strong>
+<ul>
+<li><code>IOSNative</code> - application native iOS</li>
+<li><code>AndroidNative</code> - application native Android</li>
+</ul>
+</li>
+</ul>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Internet Explorer n'est plus pris en charge. Utiliser <code>IE</code> ou <code>InternetExplorer</code> comme valeur de navigateur provoquera une erreur.</p>
+</div>
+<p>Consultez : <a class="xref" href="../api_net/AxaFrance.WebEngine.BrowserType.html">BrowserType</a> pour plus de détails.</p>
+<h4 id="-platformplatform">-platform:&lt;platform&gt;</h4>
+<p>Spécifie la plateforme d'exécution des tests. Valeurs prises en charge :</p>
+<ul>
+<li><code>Windows</code> (par défaut) — tests sur navigateur de bureau</li>
+<li><code>Android</code> — appareils Android (navigateur ou application native)</li>
+<li><code>iOS</code> — appareils iOS (navigateur ou application native)</li>
+</ul>
+<p>Consultez : <a class="xref" href="../api_net/AxaFrance.WebEngine.Platform.html">Platform</a> pour plus de détails.</p>
+<h4 id="-outputdiroutputfolder">-outputDir:&lt;outputFolder&gt;</h4>
+<p>Spécifie le dossier dans lequel stocker les résultats de l'exécution des tests et les rapports de test. Ce paramètre peut également être défini dans <code>appsettings.json</code> pour C# et <code>application.yml</code> pour Java.</p>
+<h4 id="-u">-u</h4>
+<p>Enregistre les rapports dans un dossier unique suffixé par la date et l'heure (format : <code>yyyyMMdd_hhmmss</code>). Lorsque cet indicateur est présent, chaque exécution de test créera un dossier distinct horodaté, évitant ainsi l'écrasement des rapports.</p>
+<h4 id="-m">-m</h4>
+<p>Spécifie le mode de débogage manuel. Utilisez ce mode pour déboguer les scénarios de test en local. Lorsqu'un test échoue, l'exécution s'interrompt pour une intervention manuelle avant la phase de nettoyage.</p>
+<h4 id="-h-ou--hide">-h ou -hide</h4>
+<p><em>(Windows uniquement)</em> Masque la fenêtre de console pendant l'exécution des tests.</p>
+<h4 id="-junitjunit-report-path">-junit:&lt;junit-report-path&gt;</h4>
+<p>En plus du rapport XML par défaut, génère un rapport de test conforme à JUnit 2.6. Utile pour publier les résultats de test sur les plateformes d'intégration continue.</p>
+<h4 id="-htmlhtml-report-path">-html:&lt;html-report-path&gt;</h4>
+<p>En plus du rapport XML par défaut, génère un rapport de test HTML. Le rapport sera généré dans le dossier indiqué. Le rapport HTML contient des fichiers CSS, JavaScript et des captures d'écran (screenshot). Si vous souhaitez partager le rapport, vous devez copier le dossier entier.</p>
+<h4 id="-showreport">-showReport</h4>
+<p>Lance <code>Report Viewer</code> après l'exécution des tests pour afficher les résultats.</p>
+<h4 id="-encryptionkeykey">-encryptionKey:&lt;key&gt;</h4>
+<p>Spécifie la clé de chiffrement à utiliser lors du déchiffrement des données sensibles dans les fichiers de données de test. À utiliser avec la commande <code>-encrypt</code> pour chiffrer les valeurs sensibles.</p>
+<h3 id="paramètres-pour-les-tests-mobiles">Paramètres pour les tests mobiles</h3>
+<p>Pour exécuter des tests sur des appareils mobiles, définissez <code>-platform</code> sur <code>Android</code> ou <code>iOS</code> et utilisez les arguments supplémentaires suivants :</p>
+<h4 id="-appidapplication-path">-appId:&lt;application-path&gt;</h4>
+<p><strong>Obligatoire pour les applications natives mobiles.</strong> Spécifie le chemin vers le paquet de l'application à tester :</p>
+<ul>
+<li>Pour Android : fichier <code>.apk</code> ou <code>.aab</code></li>
+<li>Pour iOS : fichier <code>.ipa</code> ou <code>.app</code></li>
+</ul>
+<p>Ce paramètre est obligatoire lors de l'utilisation de <code>-browser:AndroidNative</code> ou <code>-browser:IOSNative</code>.</p>
+<h4 id="-gridgridurl">-grid:&lt;gridUrl&gt;</h4>
+<p>Indique l'URL du Selenium Grid à utiliser pour se connecter à un device cloud. La valeur par défaut est <code>http://localhost:4723/wd/hub</code> pour un serveur Appium local.
+Si vous utilisez un device cloud hébergé, veuillez consulter la documentation de votre fournisseur de services.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Lorsque l'argument <code>-grid</code> est fourni, l'option <code>GridForDesktop</code> est automatiquement définie sur <code>true</code>, activant Selenium Grid à la fois pour les tests mobiles et de bureau.</p>
+</div>
+<h4 id="-desktopgrid">-desktopGrid</h4>
+<p>Active l'utilisation de Selenium Grid pour les tests Web de bureau. Lorsque cette option est définie, les tests sur navigateur de bureau s'exécutent également via le Selenium Grid spécifié.</p>
+<h4 id="-usernameusername">-username:&lt;username&gt;</h4>
+<p>Spécifie le nom d'utilisateur pour l'authentification au Selenium Grid. Requis par certains fournisseurs d'appareils dans le cloud.</p>
+<h4 id="-passwordpassword">-password:&lt;password&gt;</h4>
+<p>Spécifie le mot de passe pour l'authentification au Selenium Grid. Requis par certains fournisseurs d'appareils dans le cloud.</p>
+<div class="TIP">
+<h5>Tip</h5>
+<p>Utilisez la commande <code>-encrypt</code> pour chiffrer votre mot de passe avant de le stocker dans les fichiers de configuration.</p>
+</div>
+<h4 id="-devicedevicename">-device:&lt;deviceName&gt;</h4>
+<p>Spécifie le nom de l'appareil pour la sélection. Exemples : <code>iPhone Xs</code>, <code>Huawei P30</code>, <code>Emulator</code>. Consultez la documentation de votre fournisseur cloud pour connaître les noms d'appareils disponibles.</p>
+<h4 id="-osversionversion">-osVersion:&lt;version&gt;</h4>
+<p>Spécifie la version du système d'exploitation pour la sélection de l'appareil. Exemples : <code>14.1</code>, <code>9.0</code>. Consultez la documentation de votre fournisseur cloud pour connaître les versions de système d'exploitation disponibles.</p>
+<h3 id="commandes-spéciales">Commandes spéciales</h3>
+<h4 id="-encrypt">-encrypt</h4>
+<p>Chiffre une valeur de chaîne pour un stockage sécurisé dans les fichiers de données de test. Ce doit être le premier argument.</p>
+<p><strong>Syntaxe :</strong></p>
+<pre><code class="lang-batch">WebRunner.exe &quot;-encrypt&quot; &quot;&lt;data-to-encrypt&gt;&quot; &quot;-encryptionKey:&lt;your-key&gt;&quot;
+</code></pre>
+<p><strong>Exemple :</strong></p>
+<pre><code class="lang-batch">WebRunner.exe &quot;-encrypt&quot; &quot;MyPassword123&quot; &quot;-encryptionKey:MySecretKey&quot;
+</code></pre>
+<p>La valeur chiffrée sera affichée dans la console et pourra être utilisée dans vos fichiers de données de test.</p>
+<h3 id="où-trouver-le-package-webrunner-">Où trouver le package WebRunner ?</h3>
+<p>Le package WebRunner est installé via un package NuGet (.NET) ou Maven (Java).
+Après la compilation de votre projet d'automatisation de tests, il se trouve dans le dossier de sortie du projet.</p>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/webrunner.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

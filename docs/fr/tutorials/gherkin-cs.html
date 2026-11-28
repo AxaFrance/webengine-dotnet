@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>&#201;crire des cas de test - Approche Gherkin (C#/.NET) | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="&#201;crire des cas de test - Approche Gherkin (C#/.NET) | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="écrire-des-cas-de-test---approche-gherkin-cnet">Écrire des cas de test - Approche Gherkin (C#/.NET)</h1>
+
+<p>Dans cet article, nous verrons comment écrire des cas de test avec l'approche Gherkin.
+L'approche Gherkin est souvent utilisée pour tester des fonctionnalités dans le développement piloté par le comportement (Behavior-Driven Development, par exemple les critères d'acceptation d'une user story) et dans un environnement Agile. Les cas de test sont représentés par des scénarios de test écrits en langage Gherkin, et chaque phrase est implémentée par du code-behind. Vous pouvez réutiliser la même phrase dans tout le projet de test ; le code-behind peut donc également être réutilisé.</p>
+<p>Avec cette méthode, les testeurs (ou les utilisateurs métier) et les ingénieurs d'automatisation peuvent travailler ensemble : les uns peuvent maintenir le référentiel de scénarios de test en Gherkin et les autres les implémentations d'automatisation. Lorsqu'un scénario n'est pas encore automatisé, il peut toujours servir à une exécution manuelle.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>L'approche Gherkin est idéale pour les tests de fonctionnalités combinés au BDD (Behavior-Driven Development).</p>
+<p>Mais elle peut ne pas convenir aux tests de bout en bout complexes. Pour ces cas, les scénarios Gherkin peuvent être trop longs et le code-behind de chaque phrase peut être difficile à maintenir.
+Pour les tests de bout en bout complexes, vous pouvez envisager l'approche de test pilotée par mots-clés/pilotée par les données.</p>
+</div>
+<h2 id="prérequis-pour-lapproche-gherkin">Prérequis pour l'approche Gherkin</h2>
+<p>Si vous utilisez Visual Studio comme environnement de développement, vous devez installer l'extension <code>SpecFlow</code> pour créer des projets de test.</p>
+<p><img src="../images/ga-install-SpecFlow.png" alt="Install SpecFlow"></p>
+<h3 id="étape-1--créer-un-projet-specflow">Étape 1 : Créer un projet SpecFlow</h3>
+<p>Pour initialiser un projet de test avec Gherkin, créez un projet SpecFlow :</p>
+<p><img src="../images/ga-create-project.png" alt="Create Project"></p>
+<p>SpecFlow s'appuie sur le framework de tests unitaires ; l'expérience d'exécution sera donc très similaire. Une fois le projet SpecFlow créé, il initialise la structure suivante :</p>
+<p><img src="../images/ga-project-structure.png" alt="Project Structure"></p>
+<ul>
+<li>Dans le dossier <code>Features</code>, les scénarios de test écrits en langage Gherkin et enregistrés dans des fichiers <code>.features</code>.</li>
+<li>Dans <code>StepDefinitions</code>, l'implémentation de ces scénarios par le code.
+Supprimons les fichiers des dossiers Features et StepDefinitions ; nous créerons nos scénarios plus tard.</li>
+</ul>
+<h3 id="étape-2--observer-le-sut-et-identifier-les-éléments-dinterface">Étape 2 : Observer le SUT et identifier les éléments d'interface</h3>
+<p>Observons le système testé via les outils de développement fournis par le navigateur. Dans notre tutoriel, nous manipulerons 3 éléments ; afin de profiter des avantages du framework, nous placerons ces 3 éléments dans un <code>PageModel</code>.</p>
+<p><img src="../images/ls-step3-uielements.png" alt="Step 3 UI Elements"></p>
+<p>C'est exactement la même étape que celle abordée dans l'approche de script linéaire. Veuillez consulter
+<a href="linear-script-cs.html#%C3%A9tape-3--observer-le-sut-et-identifier-les-%C3%A9l%C3%A9ments-dinterface">Observer le SUT et identifier les éléments d'interface</a> pour plus d'informations.</p>
+<h3 id="étape-3--écrire-les-scénarios-de-test-feature">Étape 3 : Écrire les scénarios de test (.feature)</h3>
+<p>Créez un fichier Feature SpecFlow nommé <code>DrinkMachine.feature</code> et placez-le dans le dossier <code>Features</code></p>
+<p><img src="../images/ga-create-feature.png" alt="Create Feature"></p>
+<p>Créons notre premier scénario Gherkin pour commander du thé.</p>
+<div class="WARNING">
+Warning
+<p>It looks like the sample you are looking for does not exist.</p>
+</div>
+<p>Il n'y a aucune limite à la manière d'écrire un scénario avec les mots-clés given-when-then. Mais en général, on utilise <code>Given</code> pour spécifier les préconditions, <code>When</code> pour spécifier les actions et <code>Then</code> pour spécifier les résultats attendus. Suivre la même convention de nommage dans toutes les équipes permet de garantir une bonne compréhension des scénarios par toutes les parties prenantes.</p>
+<h3 id="étape-4--générer-les-étapes-de-test-à-partir-des-features">Étape 4 : Générer les étapes de test à partir des features</h3>
+<p>Une fois le feature écrit, générez (<code>Build</code>) le projet afin que le complément SpecFlow génère le code nécessaire.
+Ensuite, dans le fichier feature, cliquez avec le bouton droit sur le scénario et sélectionnez <code>define steps</code></p>
+<p><img src="../images/ga-generate-steps.png" alt="Generate Steps"></p>
+<p>Cela générera automatiquement le code correspondant à chaque phrase :</p>
+<p><img src="../images/ga-generatestep-dialog.png" alt="Generate step Dialog"></p>
+<p>Nous pouvons voir que les <code>Variables</code> du scénario sont automatiquement reconnues. (Si ce n'est pas le cas, vous devrez ajuster l'expression régulière au-dessus de la fonction et les arguments de la fonction.)
+Générez à nouveau le projet de test ; vous pouvez voir que les variables du test sont surlignées. Cela signifie que nous pouvons réutiliser la même phrase et modifier les données de test dans d'autres scénarios sans avoir à réécrire le code-behind.</p>
+<p><img src="../images/ga-scenario-binded.png" alt="Scenario Binded"></p>
+<p>Nous sommes maintenant prêts à écrire les scripts de test.</p>
+<h3 id="étape-5--implémentation">Étape 5 : Implémentation</h3>
+<p>À partir d'ici, nous devons utiliser les fonctionnalités fournies par WebEngine pour implémenter les tests automatisés. Nous ouvrirons ici le code <code>DrinkMachineStepDefinitions</code> généré à l'étape 4.</p>
+<p>Vérifiez que les packages NuGet WebEngine suivants sont installés dans le projet de test :</p>
+<ul>
+<li><code>AxaFrance.WebEngine</code> : pour les structures de données de base</li>
+<li><code>AxaFrance.WebEngine.Web</code> : pour les applications Web exécutées sur ordinateur de bureau et appareils mobiles</li>
+<li><code>AxaFrance.WebEngine.MobileApp</code> : requis uniquement si vous testez des applications mobiles natives ou hybrides</li>
+</ul>
+<p>Dans ce tutoriel, l'implémentation sera la suivante :</p>
+<ul>
+<li>Dans l'étape <em>Turn on drink machine</em>, nous initialisons Selenium WebDriver via <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.BrowserFactory.html">BrowserFactory</a> et naviguons vers l'application.</li>
+<li>Dans l'étape <em>select language and order</em>, nous manipulons le SUT via le page model</li>
+<li>Dans l'étape <em>then</em>, nous utilisons <code>Assertion</code> pour vérifier le résultat attendu</li>
+<li>Enfin, une fonction <em>Cleanup</em> associée au tag <code>AfterSceario</code> ferme le navigateur et Selenium WebDriver</li>
+</ul>
+<p>Extraits de code :</p>
+<div class="WARNING">
+Warning
+<p>It looks like the sample you are looking for does not exist.</p>
+</div><h3 id="étape-6--exécuter-le-cas-de-test">Étape 6 : Exécuter le cas de test</h3>
+<p>Générez votre projet de test et allez dans <em>Test</em> -&gt; <em>Test Explorer</em> : le scénario est listé dans Test Explorer et vous pouvez désormais déboguer et exécuter ce test automatisé.</p>
+<p><img src="../images/ga-run-test.png" alt="Run Test"></p>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/tutorials/gherkin-cs.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

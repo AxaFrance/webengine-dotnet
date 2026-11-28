@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Bonnes pratiques du framework WebEngine | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Bonnes pratiques du framework WebEngine | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="bonnes-pratiques-du-framework-webengine">Bonnes pratiques du framework WebEngine</h1>
+
+<p>Un objectif clé du framework WebEngine est d'intégrer les bonnes pratiques directement dans le framework, plutôt que de les laisser sous forme de recommandations distinctes que les équipes pourraient ou non suivre.
+Cet article explique chaque pratique, son importance et la manière exacte dont le framework la met en œuvre, afin que vous en bénéficiiez automatiquement.</p>
+<h2 id="1-gestion-automatique-du-webdriver">1. Gestion automatique du WebDriver</h2>
+<p><strong>Problème avec Selenium seul :</strong> chaque développeur doit télécharger manuellement le ChromeDriver, EdgeDriver ou GeckoDriver correspondant à la version installée de son navigateur.
+Lorsqu'un navigateur se met à jour automatiquement, les tests échouent jusqu'à ce que le driver correspondant soit également mis à jour. Dans une équipe, cela crée des frictions et des incohérences.</p>
+<p><strong>La solution de WebEngine :</strong> <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.BrowserFactory.html#AxaFrance_WebEngine_Web_BrowserFactory_GetDriver_AxaFrance_WebEngine_Platform_AxaFrance_WebEngine_BrowserType_">GetDriver(Platform, BrowserType)</a> gère tout automatiquement.</p>
+<pre><code class="lang-csharp">// One line — no driver download, no version tracking.
+var driver = BrowserFactory.GetDriver(Platform.Windows, BrowserType.ChromiumEdge);
+</code></pre>
+<p>À l'exécution, la fabrique :</p>
+<ol>
+<li>Détecte la version du navigateur installée sur la machine.</li>
+<li>Télécharge le driver correspondant depuis le dépôt officiel s'il n'est pas déjà en cache.</li>
+<li>Initialise et renvoie un <code>WebDriver</code> prêt à l'emploi.</li>
+</ol>
+<div class="TIP">
+<h5>Tip</h5>
+<p>La même API <code>BrowserFactory</code> fonctionne avec les navigateurs de bureau (Windows, macOS), les navigateurs mobiles (Android Chrome, iOS Safari) et les Selenium Grids dans le cloud — votre code de test ne change jamais.</p>
+</div>
+<hr>
+<h2 id="2-identification-robuste-des-éléments-avec-plusieurs-localisateurs">2. Identification robuste des éléments avec plusieurs localisateurs</h2>
+<p><strong>Problème avec Selenium seul :</strong> un seul localisateur (par exemple un XPath) est fragile. Les moindres modifications du HTML cassent les tests et le coût de maintenance augmente rapidement.</p>
+<p><strong>La solution de WebEngine :</strong> <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.WebElementDescription.html">WebElementDescription</a> vous permet de combiner plusieurs localisateurs indépendants. Le framework filtre le DOM selon chaque propriété tour à tour, afin que les éléments soient identifiés plus précisément et résistent aux modifications partielles du HTML.</p>
+<pre><code class="lang-csharp">// Identify by TagName AND ClassName — both must match.
+var panel = new WebElementDescription(driver)
+{
+    TagName = &quot;div&quot;,
+    ClassName = &quot;summary-panel&quot;
+};
+
+// Identify using a non-standard HTML attribute (common in JS frameworks).
+var customButton = new WebElementDescription(driver)
+{
+    Attributes = new HtmlAttribute[]
+    {
+        new HtmlAttribute(&quot;data-action&quot;, &quot;submit&quot;)
+    }
+};
+</code></pre>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Vous pouvez utiliser toute combinaison de <code>Id</code>, <code>Name</code>, <code>TagName</code>, <code>ClassName</code>, <code>CssSelector</code>, <code>XPath</code>, <code>InnerText</code>, <code>LinkText</code> et <code>Attributes</code> dans une seule description.
+Plus vous fournissez de localisateurs, plus l'élément sera identifié avec précision et robustesse.</p>
+</div>
+<hr>
+<h2 id="3-nouvelle-tentative-et-synchronisation-intégrées">3. Nouvelle tentative et synchronisation intégrées</h2>
+<p><strong>Problème avec Selenium seul :</strong> les applications Web modernes mettent à jour le DOM de façon asynchrone. Sans attentes explicites ni logique de nouvelle tentative, les tests lèvent <code>StaleElementReferenceException</code> ou <code>NoSuchElementException</code> lorsque la page est encore en cours de chargement ou que JavaScript est encore en cours d'exécution.
+Les développeurs ajoutent généralement des appels à <code>Thread.Sleep()</code> ou des chaînes complexes de <code>WebDriverWait</code>, ce qui est fragile et lent.</p>
+<p><strong>La solution de WebEngine :</strong> chaque action sur un <code>WebElementDescription</code> est enveloppée dans une <strong>boucle de nouvelle tentative synchronisée</strong>. Si l'action échoue parce que le DOM est en cours de mise à jour, le framework réessaie automatiquement jusqu'à ce que l'élément soit stable ou que le délai d'attente configurable expire.</p>
+<p>Cela signifie que :</p>
+<pre><code class="lang-csharp">// No Thread.Sleep(), no WebDriverWait — the framework handles it.
+page.NextButton.Click();
+
+// Waits until the title element exists (e.g. after a page navigation).
+Assert.IsTrue(page.Page2Title.Exists());
+</code></pre>
+<p>Consultez la liste complète des actions synchronisées dans <a href="dev-status.html">État de développement</a>.</p>
+<div class="IMPORTANT">
+<h5>Important</h5>
+<p>Le motif de nouvelle tentative est transparent. Vous écrivez une logique de test claire et linéaire, et le framework absorbe la complexité liée aux délais.</p>
+</div>
+<hr>
+<h2 id="4-motif-page-model-séparation-des-préoccupations">4. Motif Page Model (séparation des préoccupations)</h2>
+<p><strong>Problème avec Selenium seul :</strong> les localisateurs intégrés directement dans les méthodes de test sont impossibles à réutiliser. Lorsque l'interface utilisateur change, vous devez rechercher et mettre à jour chaque test qui utilise cet élément.</p>
+<p><strong>La solution de WebEngine :</strong> WebEngine formalise le motif <strong>Page Object Model</strong> via <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.PageModel.html">PageModel</a>. Chaque page ou écran est représenté par une classe. Les descriptions des éléments se trouvent dans le modèle de page ; la logique de test se trouve dans les actions ou les cas de test.</p>
+<pre><code class="lang-csharp">// Page model class — all element descriptions in one place.
+public class LoginPage : PageModel
+{
+    public LoginPage(WebDriver driver) : base(driver) { }
+
+    public WebElementDescription Username = new WebElementDescription
+    {
+        Id = &quot;username&quot;
+    };
+    public WebElementDescription Password = new WebElementDescription
+    {
+        Id = &quot;password&quot;
+    };
+    public WebElementDescription LoginButton = new WebElementDescription
+    {
+        TagName = &quot;button&quot;,
+        InnerText = &quot;Login&quot;
+    };
+}
+
+// Test script — reads like a specification, no locators in sight.
+var page = new LoginPage(driver);
+page.Username.SetValue(&quot;admin@example.com&quot;);
+page.Password.SetSecure(encryptedPassword);
+page.LoginButton.Click();
+</code></pre>
+<p>Avantages :</p>
+<ul>
+<li>Une modification de l'interface utilisateur ne nécessite de mettre à jour que le modèle de page, et non chaque test utilisant l'élément.</li>
+<li>Les scripts de test sont lisibles par des non-développeurs (analystes QA, utilisateurs métier).</li>
+<li>Les modèles de page sont réutilisés dans les approches Linear Scripting, Gherkin, Keyword-Driven et Data-Driven.</li>
+</ul>
+<p>Pour des conseils détaillés, consultez <a href="../tutorials/page-model.html">Organiser les éléments d'interface avec PageModel</a>.</p>
+<hr>
+<h2 id="5-gestion-sécurisée-des-identifiants">5. Gestion sécurisée des identifiants</h2>
+<p><strong>Problème avec Selenium / les frameworks de test seuls :</strong> les mots de passe sont souvent stockés en texte clair dans les scripts de test ou les fichiers de données de test — un risque de sécurité, notamment pour les dépôts et les pipelines CI/CD.</p>
+<p><strong>La solution de WebEngine :</strong> le framework fournit un chiffrement intégré et une méthode <code>SetSecure</code> qui déchiffre et saisit le mot de passe à la volée, de sorte que la valeur en clair n'apparaît jamais dans le code source, les journaux ou les données de test.</p>
+<pre><code class="lang-csharp">// Encrypt once (e.g. from command line: WebRunner.exe -encrypt mypassword)
+// Then store the cipher text in your test data or appsettings.json.
+
+var passwordBox = new WebElementDescription(driver) { Id = &quot;password&quot; };
+passwordBox.SetSecure(&quot;Iw6buAX7oY97dbk/w3gXLA==&quot;); // decrypts internally, never logged
+</code></pre>
+<p>Règles clés appliquées par le framework :</p>
+<ul>
+<li><code>SetSecure</code> <strong>ne fonctionne que sur les éléments <code>&lt;input type=&quot;password&quot;&gt;</code></strong>. L'appeler sur tout autre élément lève une exception, évitant toute exposition accidentelle.</li>
+<li>La clé de déchiffrement peut être fournie à l'exécution via le paramètre <code>-encryptionKey</code>, ce qui permet de la tenir entièrement à l'écart du contrôle de source.</li>
+</ul>
+<p>Consultez <a href="../tutorials/secure-password.html">Mots de passe sécurisés</a> pour le guide complet.</p>
+<hr>
+<h2 id="6-externalisation-des-données-de-test">6. Externalisation des données de test</h2>
+<p><strong>Problème avec Selenium seul :</strong> les données de test intégrées dans le script de test ne sont pas réutilisables. Ajouter un nouveau cas de test signifie dupliquer du code. La couverture ne peut pas croître sans modifier les scripts.</p>
+<p><strong>La solution de WebEngine :</strong> le framework sépare les données de test de la logique de test. Les données de test sont stockées dans des <strong>feuilles de calcul Excel</strong> selon un format standardisé et chargées à l'exécution par le Test Runner.</p>
+<ul>
+<li>Feuille <code>PARAMS</code> : décrit tous les paramètres possibles et leur signification.</li>
+<li>Feuille <code>ENV</code> : valeurs dépendantes de l'environnement (URL, noms de serveurs) — la même suite de tests s'exécute en Dev, QA et Production simplement en changeant la colonne d'environnement.</li>
+<li>Feuille <code>TEST_SUITE</code> : liste les cas de test et attribue des valeurs de paramètres à chacun. Ajouter un nouveau cas de test revient à ajouter une colonne dans Excel — aucune modification de code nécessaire.</li>
+</ul>
+<pre><code>Test Coverage without code change:
+┌────────────────────┬──────────────────┬──────────────────┬──────────────────┐
+│ Parameter          │ TC_Apartment     │ TC_House         │ TC_Apartment+Acc │
+├────────────────────┼──────────────────┼──────────────────┼──────────────────┤
+│ HomeType           │ Apartment        │ House            │ Apartment        │
+│ HasPreviousAccident│ false            │ false            │ true             │
+│ ...                │ ...              │ ...              │ ...              │
+└────────────────────┴──────────────────┴──────────────────┴──────────────────┘
+</code></pre>
+<p>Consultez <a href="../tutorials/data-driven-cs.html">Tests pilotés par les données (.NET)</a> pour plus de détails.</p>
+<hr>
+<h2 id="7-organisation-structurée-du-projet">7. Organisation structurée du projet</h2>
+<p><strong>Problème avec Selenium seul :</strong> sans conventions, un projet de test accumule des classes à des emplacements aléatoires, ce qui rend l'intégration des nouveaux venus et la maintenance difficiles.</p>
+<p><strong>La solution de WebEngine :</strong> le framework recommande une structure de dossiers cohérente, et le fichier d'instructions GitHub Copilot l'applique automatiquement lorsqu'une assistance IA est utilisée.</p>
+<pre><code>&lt;TestProject&gt;
+├── PageModels/       # One class per page/screen — WebElementDescriptions only
+├── Actions/          # Reusable keywords / SharedActions
+├── TestCases/        # Test case classes — sequences of actions + assertions
+├── TestData/         # Excel or XML test data files
+└── &lt;OtherFiles&gt;
+</code></pre>
+<p>Cette structure est compatible avec les quatre approches de test : Linear Scripting, Gherkin, Keyword-Driven et Data-Driven.</p>
+<hr>
+<h2 id="8-création-de-tests-assistée-par-ia">8. Création de tests assistée par IA</h2>
+<p><strong>La solution de WebEngine :</strong> WebEngine fournit un <strong>fichier d'instructions GitHub Copilot</strong> et un <strong>serveur MCP</strong> qui exposent les conventions du framework directement aux assistants IA.</p>
+<ul>
+<li>Le <a href="github-copilot.html">fichier d'instructions Copilot</a> apprend à Copilot à générer automatiquement du code conforme à toutes les bonnes pratiques ci-dessus : des PageModels utilisant <code>WebElementDescription</code>, des actions dans des classes dédiées et des données de test externalisées.</li>
+<li>Le <a href="webengine-web.html">serveur MCP</a> (<code>AxaFrance.WebEngine.Mcp</code>) expose les fonctionnalités de Selenium et Appium en direct aux assistants IA, leur permettant d'inspecter une session de navigateur en cours, d'interagir avec elle et de raisonner à son sujet — ce qui rend possible un test exploratoire piloté par l'IA.</li>
+</ul>
+<hr>
+<h2 id="9-choisir-la-bonne-approche-de-test">9. Choisir la bonne approche de test</h2>
+<p>WebEngine prend en charge quatre approches de test. Chacune a un cas d'usage clair :</p>
+<table>
+<thead>
+<tr>
+<th>Approche</th>
+<th>Idéal pour</th>
+<th>Réutilisabilité</th>
+<th>Séparation des données</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Linear Scripting</strong></td>
+<td>Scénarios simples, tests de type unitaire</td>
+<td>Faible</td>
+<td>Non</td>
+</tr>
+<tr>
+<td><strong>Gherkin / BDD</strong></td>
+<td>Tests d'acceptation de fonctionnalités, équipes BDD</td>
+<td>Moyenne</td>
+<td>Partielle</td>
+</tr>
+<tr>
+<td><strong>Keyword-Driven</strong></td>
+<td>Tests de bout en bout complexes, actions partagées</td>
+<td>Élevée</td>
+<td>Facultative</td>
+</tr>
+<tr>
+<td><strong>Keyword + Data-Driven</strong></td>
+<td>Grandes suites de non-régression, multi-environnements</td>
+<td>Maximale</td>
+<td>Oui (Excel)</td>
+</tr>
+</tbody>
+</table>
+<div class="TIP">
+<h5>Tip</h5>
+<p>Pour la plupart des projets professionnels d'automatisation de tests, la combinaison <strong>Keyword-Driven + Data-Driven</strong> est recommandée. Elle offre la plus grande réutilisabilité, le coût de maintenance le plus faible et permet d'accroître la couverture des tests sans toucher au code.</p>
+</div>
+<hr>
+<h2 id="résumé">Résumé</h2>
+<table>
+<thead>
+<tr>
+<th>Bonne pratique</th>
+<th>Fonctionnalité du framework</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aucun téléchargement manuel de driver</td>
+<td><code>BrowserFactory.GetDriver</code></td>
+</tr>
+<tr>
+<td>Identification robuste des éléments</td>
+<td><code>WebElementDescription</code> à localisateurs multiples</td>
+</tr>
+<tr>
+<td>Nouvelle tentative et synchronisation automatiques</td>
+<td>Actions synchronisées sur <code>WebElementDescription</code></td>
+</tr>
+<tr>
+<td>Séparation des localisateurs et de la logique</td>
+<td>Motif <code>PageModel</code></td>
+</tr>
+<tr>
+<td>Gestion sécurisée des identifiants</td>
+<td><code>SetSecure</code> + <code>Encrypter</code></td>
+</tr>
+<tr>
+<td>Externalisation des données de test</td>
+<td>Format Excel + chargement des données par <code>WebRunner</code></td>
+</tr>
+<tr>
+<td>Structure de projet cohérente</td>
+<td>Conventions de dossiers + instructions Copilot</td>
+</tr>
+<tr>
+<td>Création assistée par IA</td>
+<td>Serveur MCP + fichier d'instructions Copilot</td>
+</tr>
+</tbody>
+</table>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/best-practices.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

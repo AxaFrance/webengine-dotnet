@@ -1,0 +1,43 @@
+﻿- name: Introduction
+  href: intro.md
+- name: Bonnes pratiques
+  href: best-practices.md
+- name: Web Runner
+  href: webrunner.md
+- name: Fichier de configuration des tests
+  href: appsettings.md
+- name: Tester une application Web
+  href: webengine-web.md
+- name: Tester une application mobile
+  href: webengine-app.md
+- name: Tests d'accessibilité Web
+  href: accessibility.md
+- name: Mesurer l'impact environnemental
+  href: env-impact.md
+- name: Complément WebEngine pour Excel
+  href: excel-addin.md
+  items:
+    - name: Structure du fichier Excel
+      href: excel-file-structure.md
+    - name: Installer le complément
+      href: excel-install.md    
+    - name: Paramètres
+      href: excel-addin-settings.md
+    - name: Exporter les données de test
+      href: excel-addin-export.md
+    - name: Lancer un test
+      href: excel-addin-launch.md
+    - name: Outils intégrés
+      href: excel-addin-tools.md
+- name: Consulter un rapport de test
+  href: report-viewer.md
+- name: Instructions Github Copilot
+  href: github-copilot.md
+- name: Plugins MCP pour les agents de développement
+  href: mcp-plugins.md
+- name: CLI WebEngine et daemon local
+  href: webengine-cli.md
+- name: Problèmes connus et contournements possibles
+  href: known-issues.md
+- name: État de développement
+  href: dev-status.md

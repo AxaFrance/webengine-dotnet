@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>WebDriver pour les tests d&#39;applications mobiles | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="WebDriver pour les tests d&#39;applications mobiles | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="webdriver-pour-les-tests-dapplications-mobiles">WebDriver pour les tests d'applications mobiles</h1>
+
+<p>Dans cet article, nous verrons comment tester les applications mobiles exécutées sur Android et iOS.
+Il est plus facile de tester les applications basées sur le Web, car il suffit d'ouvrir le navigateur et de saisir l'URL pour pouvoir travailler dessus.
+Les tests d'applications mobiles sont différents : avant de lancer le script de test, nous devons d'abord installer le paquet de l'application et l'ouvrir.</p>
+<p>Pour transmettre le paquet de l'application, dans le framework WebEngine, vous pouvez le définir dans <a class="xref" href="../api_net/AxaFrance.WebEngine.Settings.html#AxaFrance_WebEngine_Settings_AppId">AppId</a>.
+Il existe deux possibilités :</p>
+<ol>
+<li>Le format AppId pris en charge par votre fournisseur de cloud.</li>
+<li>Ou, pour un test local, le chemin de l'APK : <code>c:\mypackage\appv1.0.apk</code></li>
+</ol>
+<p>Si vous vous connectez à un serveur Appium local, le fichier du paquet sera transmis tel quel : le serveur Appium installera alors le paquet sur l'appareil et l'ouvrira.
+Si vous vous connectez à un Selenium Grid distant, assurez-vous que l'AppId est compréhensible par le serveur distant.
+Tous les autres paramètres sont exactement les mêmes que pour <a href="web-driver.html">WebDriver pour les tests basés sur le Web</a>.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Lorsque vous utilisez l'approche de test pilotée par mots-clés,
+la classe <a class="xref" href="../api_net/AxaFrance.WebEngine.MobileApp.TestSuiteApp.html">TestSuiteApp</a> gère automatiquement le téléversement du paquet d'application vers les fournisseurs de cloud pris en charge et convertit l'AppId d'un chemin local en une valeur compréhensible par le fournisseur de cloud.</p>
+</div>
+<p>Au lieu d'utiliser <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.BrowserFactory.html">BrowserFactory</a> pour les tests Web, nous utiliserons <a class="xref" href="../api_net/AxaFrance.WebEngine.MobileApp.AppFactory.html">AppFactory</a> pour les tests d'applications mobiles.</p>
+<h2 id="pilote-dautomatisation-natif">Pilote d'automatisation natif</h2>
+<p>Appium utilise des pilotes d'automatisation natifs pour interagir avec les applications.
+Par défaut, le framework WebEngine utilise les pilotes d'automatisation suivants :</p>
+<ul>
+<li>XCUITest sur les appareils iOS</li>
+<li>UIAutomation2 sur les appareils Android</li>
+</ul>
+<p>D'autres pilotes d'automatisation pourront être envisagés à l'avenir.</p>
+<h2 id="connexion-à-un-serveur-appium-local">Connexion à un serveur Appium local</h2>
+<p>Pour vous connecter à un serveur Appium local lui-même connecté à un seul appareil,
+il suffit de spécifier l'URL du serveur et le chemin complet du paquet de l'application.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Appium 2.x a modifié le chemin de base par défaut. Utilisez <code>http://localhost:4723</code> au lieu du format Appium 1.x <code>http://localhost:4723/wd/hub</code>.</p>
+</div>
+<pre><code class="lang-csharp">var settings = AxaFrance.WebEngine.Settings.Instance;
+settings.GridServerUrl = &quot;http://localhost:4723&quot;;
+settings.AppId = &quot;C:\\app-packages\\myapp-1.0.apk&quot;;
+var driver = AppFactory.GetDriver(AxaFrance.WebEngine.Platform.Android);
+</code></pre>
+<p>L'extrait de code ci-dessus installera <code>myapp-1.0.apk</code> sur l'appareil et renverra un <code>AndroidDriver</code> afin que vous puissiez écrire vos scripts de test à partir de celui-ci.</p>
+<h2 id="connexion-à-un-selenium-grid-sur-site">Connexion à un Selenium Grid sur site</h2>
+<p>Pour tester sur un Selenium Grid sur site, vous devez spécifier <code>Settings.Device</code> et/ou <code>Settings.OsVersion</code></p>
+<pre><code class="lang-csharp">var settings = AxaFrance.WebEngine.Settings.Instance;
+settings.GridServerUrl = &quot;http://remote-server.internal:8080&quot;;
+settings.AppId = &quot;C:\\app-packages\\myapp-1.0.apk&quot;;
+settings.Platform = Platform.Android;
+settings.Device = &quot;Android API 30&quot;;
+//settings.OsVersion = &quot;9.0&quot;;
+var driver = AppFactory.GetDriver(AxaFrance.WebEngine.Platform.Android);
+</code></pre>
+<p>Lors de l'utilisation d'un Selenium Grid sur site, vous devez copier ou téléverser le paquet de l'application dans un emplacement accessible à vos nœuds Appium.
+Et convertir l'<code>AppId</code> sous une forme compréhensible.</p>
+<p>Par exemple, avec des chemins UNC : <code>settings.AppId = &quot;\\\\SeleniumShare\\package\\myapp-1.0.apk&quot;</code> ;</p>
+<h2 id="connexion-à-browserstack">Connexion à BrowserStack</h2>
+<p>BrowserStack est l'un des fournisseurs de cloud pris en charge par le framework.
+Lorsque *.browserstack.com est utilisé comme point de terminaison, le framework téléversera automatiquement le paquet d'application local vers la plateforme BrowserStack et obtiendra un AppId au format <code>bs://&lt;id&gt;</code>.
+Si vous travaillez avec l'approche de test pilotée par mots-clés, le téléversement et la conversion de l'AppId sont automatiques.</p>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/tutorials/appium-driver.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

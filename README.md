@@ -135,8 +135,11 @@ details, or other irreversible transactions during exploratory agent runs.
 
 ## Build the documentation
 
-The documentation build uses the pinned DocFX .NET tool and writes the site
-to `docs/`:
+The documentation build uses the pinned DocFX .NET tool and writes the English
+site to `docs/` and the French articles/tutorials to `docs/fr/`. The generated
+API reference is shared and remains in English; language links are in the
+footer of every page. Use `-EnglishOnly` with `scripts/build-docs.ps1` to skip
+the French build:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/build-docs.ps1

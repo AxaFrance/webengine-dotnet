@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Tests d&#39;accessibilit&#233; avec WebEngine (ou sans) | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Tests d&#39;accessibilit&#233; avec WebEngine (ou sans) | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="tests-daccessibilité-avec-webengine-ou-sans">Tests d'accessibilité avec WebEngine (ou sans)</h1>
+
+<p>Depuis la version 1.2 du framework WebEngine, nous avons intégré des fonctionnalités de test d'accessibilité pour vous aider à garantir que vos applications sont accessibles à tous les utilisateurs. Le framework utilise la bibliothèque Axe-core pour effectuer des tests d'accessibilité sur vos applications et vous fournir un rapport global et détaillé des problèmes détectés.</p>
+<p>Vous pouvez exécuter des tests d'accessibilité à deux niveaux distincts :</p>
+<ul>
+<li><strong>Niveau page unique</strong> : ce niveau exécute les tests d'accessibilité sur la page courante.</li>
+<li><strong>Parcours utilisateur</strong> : ce niveau exécute le test d'accessibilité sur l'ensemble du parcours utilisateur et vous présente un rapport global.</li>
+</ul>
+<h2 id="fonctionnalités">Fonctionnalités</h2>
+<p>Par rapport à d'autres outils de test d'accessibilité basés sur axe-core, nous vous offrons les fonctionnalités suivantes :</p>
+<ul>
+<li><strong>Adaptabilité</strong> : avec une seule ligne de code, vous pouvez exécuter des tests d'accessibilité sur votre projet Selenium existant.</li>
+<li><strong>Extensibilité</strong> : vous pouvez tester votre application selon des règles supplémentaires que vous avez personnalisées.</li>
+<li><strong>RGAA</strong> : nous avons associé les règles HTML d'axe à la réglementation RGAA. Ainsi, après le test, vous savez quelles règles RGAA sont respectées. *</li>
+</ul>
+<div class="NOTE">
+<h5>Note</h5>
+<p>* La couverture d'une règle RGAA signifie qu'une règle est <em>couverte</em> par le test. Cela ne signifie pas que la règle est <em>validée</em> par le test. Pour valider une règle, toutes les méthodologies de test spécifiées dans la documentation RGAA doivent être vérifiées et réussies.</p>
+</div>
+<h2 id="prérequis">Prérequis</h2>
+<p>Travaillant sur Windows ou MacOS, disposer des packages SDK suivants :</p>
+<ul>
+<li><strong>AxaFrance.AxeExtended.Selenium</strong> : si vous disposez d'une solution de test basée sur Selenium sans utiliser le framework WebEngine. Vous pouvez tout de même exécuter des tests d'accessibilité avec ce package.</li>
+<li><strong>AxaFrance.WebEngine.Web</strong> : à partir de la V1.2, le package intègre les tests d'accessibilité et le package AxeExtended.</li>
+</ul>
+<h2 id="exécuter-des-tests-daccessibilité-sur-un-projet-selenium-existant">Exécuter des tests d'accessibilité sur un projet Selenium existant</h2>
+<p>Voici des exemples d'exécution de tests d'accessibilité sur une seule page avec <code>PageReportBuilder</code> ou sur plusieurs pages d'un parcours utilisateur avec <code>OverallReportBuilder</code>. Cela génère.</p>
+<h3 id="exécuter-un-test-daccessibilité-sur-une-seule-page">Exécuter un test d'accessibilité sur une seule page</h3>
+<p>Pour exécuter des tests d'accessibilité sur une seule page, vous pouvez utiliser l'extrait de code suivant :</p>
+<pre><code class="lang-csharp">// Create a new instance of webdriver using Selenium
+using var driver = BrowserFactory.GetDriver(AxaFrance.WebEngine.Platform.Windows, BrowserType.ChromiumEdge);
+
+// Navigate to the page you want to test
+driver.Navigate().GoToUrl(&quot;https://www.axa.fr&quot;);
+
+// Do your orginal functional tests here
+var filename = new PageReportBuilder()
+    .WithSelenium(driver)
+    .Build()
+    .Export();
+
+// filename will contain the path to the generated report
+</code></pre>
+<p>En résumé, vous devez créer une nouvelle instance de <code>PageReportBuilder</code>, lui transmettre le driver Selenium et appeler la méthode Build pour générer le rapport.</p>
+<h3 id="options-danalyse">Options d'analyse</h3>
+<p>Si vous souhaitez personnaliser les options d'analyse, vous pouvez utiliser l'extrait de code suivant :</p>
+<pre><code class="lang-csharp">var filename = new PageReportBuilder()
+    .WithOptions(new PageReportOptions()
+    {
+        HighlightColor = Color.Green,
+        HighlightThickness = 5,
+        ScoringMode = ScoringMode.Weighted,
+        Tags = PageReportOptions.WcagAATags,
+        ScreenshotIncomplete = true,
+        UseAdvancedScreenshot = true,
+    })
+    .WithSelenium(driver).Build().Export();
+</code></pre>
+<p>L'extrait de code ci-dessus exécutera les tests d'accessibilité avec les options suivantes :</p>
+<ul>
+<li><strong>HighlightColor</strong> : lors de l'utilisation de la capture d'écran avancée, l'élément identifié sera mis en évidence en vert.</li>
+<li><strong>HighlightThickness</strong> : l'épaisseur de la mise en évidence, 5 pixels.</li>
+<li><strong>ScoringMode</strong> : Weighted ou NonWeighted.</li>
+<li><strong>UseAdvancedScreenshot</strong> : lorsqu'elle est active, la capture d'écran couvrira tout l'écran avec les éléments identifiés mis en évidence. Sinon, la capture ne portera que sur l'élément lui-même. La capture avancée facilite la localisation des éléments, mais elle est plus lente et occupe davantage d'espace disque.</li>
+<li><strong>Tags</strong> : les balises identifient les règles à utiliser. Dans l'exemple ci-dessus, nous analysons uniquement les règles WCAG AA.</li>
+</ul>
+<p>Pour en savoir plus sur les options, veuillez consulter <a class="xref" href="../api_net/AxaFrance.AxeExtended.HtmlReport.PageReportOptions.html">PageReportOptions</a>.</p>
+<h3 id="exécuter-un-test-daccessibilité-sur-un-parcours-utilisateur">Exécuter un test d'accessibilité sur un parcours utilisateur</h3>
+<p>Pour exécuter des tests d'accessibilité sur un parcours utilisateur, vous devez utiliser <code>OverallReportBuilder</code> à la place de <code>PageReportBuilder</code>.
+Voici un exemple :</p>
+<pre><code class="lang-csharp">using var driver = BrowserFactory.GetDriver(AxaFrance.WebEngine.Platform.Windows, BrowserType.ChromiumEdge))
+var defaultOptions = new PageReportOptions()
+{
+    Title = &quot;AXA.FR&quot;,
+    OutputFormat = OutputFormat.Zip
+};
+var builder = new OverallReportBuilder().WithDefaultOptions(defaultOptions);
+
+//Analyze first page
+driver.Navigate().GoToUrl(&quot;https://www.axa.fr/&quot;);
+builder.WithSelenium(driver, &quot;Main Page&quot;).Build();
+
+//Analyze second page
+driver.Navigate().GoToUrl(&quot;https://www.axa.fr/pro.html&quot;);
+builder.WithSelenium(driver, &quot;Pro&quot;).Build();
+
+//Analyze third page
+driver.Navigate().GoToUrl(&quot;https://www.axa.fr/pro/services-assistance.html&quot;);
+builder.WithSelenium(driver, &quot;Assistance&quot;).Build();
+
+string report = builder.Build().Export();
+</code></pre>
+<p>En observant l'extrait de code ci-dessus, vous pouvez voir que nous utilisons <code>OverallReportBuilder</code> pour générer le rapport avec une option par défaut appliquée à toutes les pages. Ensuite, nous naviguons vers différentes pages et appelons la méthode <code>WithSelenium</code> en transmettant le driver sur chaque page.</p>
+<p>Enfin, nous appelons la méthode <code>Build</code> pour analyser et générer le rapport, puis la méthode <code>Export</code> pour obtenir le chemin du rapport généré. Comme indiqué dans les options, le rapport sera généré au format zip.</p>
+<h2 id="exécuter-des-tests-daccessibilité-sur-les-projets-utilisant-webengine">Exécuter des tests d'accessibilité sur les projets utilisant WebEngine</h2>
+<h3 id="cas-de-test-keyword-driven">Cas de test Keyword-Driven</h3>
+<p>Lors de l'exécution d'un test d'accessibilité dans un test de bout en bout utilisant la méthode keyword-driven, deux étapes sont à suivre.</p>
+<h4 id="activer-les-tests-daccessibilité">Activer les tests d'accessibilité</h4>
+<p>Les tests d'accessibilité doivent être activés au niveau du cas de test, afin que les moteurs d'analyse soient initialisés et que le résultat du test d'accessibilité de chaque analyse soit intégré au rapport de test.
+Pour activer les tests d'accessibilité au niveau du cas de test, définissez la propriété <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.TestCaseWeb.html#AxaFrance_WebEngine_Web_TestCaseWeb_IsAccessibilityTestEnabled">IsAccessibilityTestEnabled</a> du cas de test sur <code>true</code>. Si vous souhaitez l'activer dynamiquement via les données de test, vous pouvez fournir un cas de test nommé <code>Accessibility</code> et le définir sur <code>True</code></p>
+<h4 id="analyser-une-page">Analyser une page</h4>
+<p>Dans une action partagée, appelez la méthode <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.SharedActionWeb.html#AxaFrance_WebEngine_Web_SharedActionWeb_RunAccessibilityTest_System_String_">RunAccessibilityTest(string)</a> au moment opportun
+Cette fonction lance une analyse d'accessibilité à l'emplacement courant, puis intègre le résultat au rapport de test. L'analyse peut être effectuée plusieurs fois à différents emplacements au sein d'un parcours utilisateur. Avec cette méthode, vous n'avez pas besoin d'interagir directement avec des classes telles que <code>OverallReportBuilder</code> ou <code>PageReportBuilder</code></p>
+<h3 id="cas-de-test-basé-sur-gherkin">Cas de test basé sur Gherkin</h3>
+<p>Si vous utilisez un cas de test basé sur Gherkin, vous devez suivre les mêmes étapes :
+•	Initialisez <code>OverallReportBuilder</code> avant l'exécution du scénario
+•	Appelez <code>builder.WithSelenium(driver, &quot;Page Name&quot;).Build()</code> à l'endroit où vous souhaitez analyser la page
+•	Exportez le résultat du test, ou joignez-le au rapport de test
+En supposant que <code>reportBuilder</code> est de type OverallReportBuilder et que le format d'export est <strong>ZIP</strong>, utilisez les instructions suivantes pour joindre le résultat du test d'accessibilité à votre rapport de test</p>
+<pre><code class="lang-csharp">var a11yReport = reportBuilder.Build().Export();
+testCaseReport.AttachFile(a11yReport, &quot;AccessibilityReport&quot;);
+</code></pre>
+<p>La première instruction exporte le résultat du test dans un fichier zip, puis la seconde le joint en tant que <code>AccessibilityReport</code>.</p>
+<h3 id="consulter-le-résultat-du-test-daccessibilité">Consulter le résultat du test d'accessibilité</h3>
+<p>Dans Report Viewer, si un cas de test a un résultat de test d'accessibilité joint, l'onglet <code>Accessibility</code> sera disponible. Consultez le résultat global, ou cliquez sur une page précise pour voir le rapport détaillé.
+Il est également possible de consulter le rapport dans un navigateur en cliquant sur le bouton <code>View in Browser</code>.</p>
+<p><img src="../images/a11yreport.png" alt="Accessibility Report"></p>
+<h2 id="exemples">Exemples</h2>
+<p>Dans l'exemple piloté par les données, vous pouvez voir comment les tests d'accessibilité sont intégrés à la solution de test.
+<a href="https://github.com/AxaFrance/webengine-dotnet/tree/main/src/Samples.DataDriven">https://github.com/AxaFrance/webengine-dotnet/tree/main/src/Samples.DataDriven</a></p>
+<ul>
+<li>Données de test : <a href="../files/Data-HomeInsurance.xlsx">Data-HomeInsurance.xlsx</a> Dans les données de test, nous avons ajouté une ligne nommée <code>Accessibility</code> avec la valeur <code>True</code> pour activer les tests d'accessibilité sur le cas de test. Le test d'accessibilité est activé sur le premier cas de test.</li>
+<li>Analyse : nous avons appelé <code>RunAccessibilityTest</code> pour effectuer un test d'accessibilité sur 3 pages :</li>
+</ul>
+<ol>
+<li>Sur l'action Login, effectuez le test avant l'envoi du formulaire.</li>
+<li>Sur l'action Home details, effectuez le test avant de cliquer sur le bouton suivant.</li>
+<li>Sur la page Choose offer and options.</li>
+</ol>
+<p>Les étapes ci-dessus généreront des résultats de test d'accessibilité pour 3 pages dans le rapport de test, comme illustré dans la capture d'écran ci-dessus.</p>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/accessibility.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

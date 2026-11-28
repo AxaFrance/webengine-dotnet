@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Fichier de configuration des tests | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Fichier de configuration des tests | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="fichier-de-configuration-des-tests">Fichier de configuration des tests</h1>
+
+<p>Pour simplifier les arguments de la ligne de commande, certains paramètres peuvent être spécifiés dans un fichier de configuration <code>appsettings.json</code>.
+Si un paramètre est fourni des deux côtés, la valeur fournie en ligne de commande sera prise en compte.</p>
+<pre><code class="lang-json">{
+  &quot;LogDir&quot;: null,
+  &quot;GridConnection&quot;: &quot;http://localhost:4723/wd/hub&quot;,
+  &quot;GridForDesktop&quot;: false,
+  &quot;UseAppiumForWebMobile&quot;: false,
+  &quot;Username&quot;: &quot;&quot;,
+  &quot;Password&quot;: &quot;&quot;,
+  &quot;PackageUploadTargetUrl&quot;: &quot;https://yourcloudprovider.com/apploader/upload&quot;,
+  &quot;AllowInsecureCertificate&quot;: false,
+  &quot;PackageName&quot;: &quot;my.company.myapplication&quot;,
+  &quot;EncryptionKey&quot;: null,
+  &quot;OsVersion&quot;: null,
+  &quot;BrowserVersion&quot;: null,
+  &quot;Capabilities&quot;: {
+    &quot;additionalCapability1&quot;: &quot;value1&quot;,
+    &quot;additionalCapability2&quot;: &quot;value2&quot;
+  },
+  &quot;chromeOptions&quot;: [ &quot;incognito&quot; ],
+  &quot;firefoxOptions&quot;: [],
+  &quot;edgeOptions&quot;: [ &quot;inprivate&quot;, &quot;start-maximized&quot; ],
+  &quot;safariOptions&quot;: []
+}
+</code></pre>
+<h2 id="options-générales">Options générales</h2>
+<ul>
+<li><code>LogDir</code> : le répertoire dans lequel stocker le rapport de test. Si la valeur est null, le dossier temporaire par défaut sera utilisé.</li>
+<li><code>GridConnection</code> : l'URL du Selenium Grid ou du serveur Appium utilisée pour les tests mobiles ou les tests de bureau distants.</li>
+<li><code>GridForDesktop</code> : les tests Web de bureau classiques s'exécutent localement et ignorent Selenium Grid. Définissez <code>true</code> pour acheminer également les tests sur navigateur de bureau via le Selenium Grid. Les tests mobiles ne sont pas affectés par cette valeur.</li>
+<li><code>UseAppiumForWebMobile</code> : lorsqu'elle est définie sur <code>true</code>, force le framework à utiliser Appium pour les tests sur navigateur Web mobile (par exemple Chrome sur Android, Safari sur iOS) au lieu d'une connexion Selenium Grid pure. Utile lorsque votre fournisseur de grid exige Appium pour le Web mobile.</li>
+<li><code>Username</code> : le nom d'utilisateur pour l'authentification au Selenium Grid.</li>
+<li><code>Password</code> : le mot de passe pour l'authentification au Selenium Grid.</li>
+<li><code>PackageUploadTargetUrl</code> : le point de terminaison URL utilisé pour téléverser le paquet de l'application (<code>.apk</code> ou <code>.ipa</code>).</li>
+<li><code>PackageName</code> : le nom du paquet de l'application testée (généralement au format <em>com.company.product</em>).</li>
+<li><code>EncryptionKey</code> : une clé personnalisée utilisée pour chiffrer et déchiffrer les valeurs sensibles (telles que les mots de passe) dans les fichiers de données de test. Si la valeur est <code>null</code>, WebEngine utilise une clé intégrée par défaut. Pour des raisons de sécurité, évitez de stocker une véritable clé dans un fichier de configuration partagé — utilisez plutôt le remplacement de jetons sur votre plateforme DevOps.</li>
+<li><code>AllowInsecureCertificate</code> : lorsque la valeur est <code>true</code>, le navigateur acceptera les certificats SSL auto-signés ou non approuvés. Utile pour les environnements de test qui ne disposent pas d'un certificat de confiance.</li>
+<li><code>BrowserVersion</code> : fixe la version du navigateur lors de la connexion à un Selenium Grid qui l'exige.</li>
+<li><code>Capabilities</code> : capacités supplémentaires envoyées à Appium ou au Selenium Grid pour des besoins de configuration particuliers.</li>
+</ul>
+<h2 id="options-pour-les-navigateurs">Options pour les navigateurs</h2>
+<ul>
+<li><code>chromeOptions</code>, <code>firefoxOptions</code>, <code>edgeOptions</code> et <code>safariOptions</code> : options de lancement par défaut pour chaque navigateur. Lorsque <code>BrowserFactory.GetDriver</code> est appelé, les options du navigateur sélectionné sont appliquées automatiquement. Par exemple, avec la configuration ci-dessus, Chrome s'ouvrira en mode <code>incognito</code> et Edge en mode <code>inprivate</code> avec la fenêtre maximisée.</li>
+<li>Chrome accepte également les entrées <code>binarylocation=&lt;path&gt;</code> et <code>userpreference=&lt;json&gt;</code> dans <code>chromeOptions</code> pour sélectionner le binaire du navigateur ou définir les préférences du profil.</li>
+<li>Firefox utilise par défaut un profil temporaire isolé. Ajoutez <code>profile=&lt;path&gt;</code> à <code>firefoxOptions</code> pour réutiliser un profil Firefox spécifique.</li>
+</ul>
+<div class="NOTE">
+<h5>Note</h5>
+<p>La modification des capacités peut affecter le comportement des tests Web Mobile et App Mobile. N'utilisez cette option qu'en cas de nécessité.</p>
+</div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/appsettings.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

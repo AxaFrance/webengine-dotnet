@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Approche de test pilot&#233;e par mots-cl&#233;s (C#/.NET) | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Approche de test pilot&#233;e par mots-cl&#233;s (C#/.NET) | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="approche-de-test-pilotée-par-mots-clés-cnet">Approche de test pilotée par mots-clés (C#/.NET)</h1>
+
+<p>Cet article présente les étapes permettant de construire une solution d'automatisation basée sur l'approche de test pilotée par mots-clés avec le framework WebEngine.
+Veuillez consulter <a href="keyworddriven.html">l'approche de test pilotée par mots-clés</a> pour plus d'informations sur cette approche.</p>
+<p>Considérons que nous construisons une solution d'automatisation de tests pour l'application de souscription d'assurance habitation : <a href="http://webengine-test.azurewebsites.net/home-insurance">http://webengine-test.azurewebsites.net/home-insurance</a></p>
+<h2 id="étape-1--analyse-et-modélisation">Étape 1 : Analyse et modélisation</h2>
+<p>Dans cette étape, nous analysons l'application testée, créons des cas d'utilisation et des actions de haut niveau (mots-clés), en gardant à l'esprit que ces actions peuvent être réutilisées dans différents cas de test.</p>
+<p>Par exemple, nous pouvons décomposer le scénario de souscription d'assurance en plusieurs mots-clés d'actions de haut niveau :</p>
+<ul>
+<li>Login</li>
+<li>Search Prospect</li>
+<li>Underwriting</li>
+<li>Choose offer and options</li>
+<li>Validate contract</li>
+<li>Logout</li>
+</ul>
+<p>Pour l'action Underwriting, il y a 3 étapes :</p>
+<ul>
+<li>Localisation du logement</li>
+<li>Détails selon le type de logement : <strong>Appartement</strong> ou <strong>Maison</strong>.</li>
+<li>Et les antécédents s'il y en a</li>
+</ul>
+<p>La modélisation de l'application de souscription d'assurance habitation peut ressembler au schéma suivant :</p>
+<p><img src="../images/kd-schemas.png" alt="Schemas"></p>
+<p>Avec la modélisation, il est également nécessaire de définir les données de test à utiliser pour chaque mot-clé. Ces données de test sont manipulées dans l'application testée et permettent également de vérifier les résultats attendus.</p>
+<h2 id="étape-2--initialiser-le-projet-de-test-avec-le-framework-webengine">Étape 2 : Initialiser le projet de test avec le framework WebEngine</h2>
+<h3 id="21-créer-un-projet-de-bibliothèque-de-classes">2.1 Créer un projet de bibliothèque de classes</h3>
+<p>Créez une nouvelle bibliothèque de classes avec Visual Studio.</p>
+<p><img src="../images/kd-classlibrary.png" alt="Kd Classlibrary"></p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Le type de projet peut être <code>Class Library (.NET Framework)</code> basé sur .NET 4.8 ou <code>Class Library</code> basé sur .NET Core</p>
+</div>
+<h3 id="22-installer-les-packages-nuget-requis">2.2 Installer les packages NuGet requis</h3>
+<p>Pour construire une solution d'automatisation de tests avec l'approche pilotée par mots-clés, vous avez besoin des composants suivants :</p>
+<ul>
+<li><code>AxaFrance.WebEngine</code> - Requis</li>
+<li><code>AxaFrance.WebEngine.Web</code> - Requis</li>
+<li><code>AxaFrance.WebEngine.Runner</code> - Requis</li>
+<li><code>AxaFrance.WebEngine.MobileApp</code> - Facultatif, uniquement pour les applications natives Android et iOS</li>
+<li><code>AxaFrance.WebEngine.ReportViewer</code> - Facultatif, permet de consulter le rapport localement.</li>
+</ul>
+<h3 id="23-initialiser-la-structure-du-projet">2.3 Initialiser la structure du projet</h3>
+<p>Un projet de test WebEngine typique présente la structure suivante :</p>
+<table>
+<tr>
+<td width="40%" style="text-align:center">
+<p><img src="../images/tc-projectstructure.png" alt="Project Structure"></p>
+</td>
+<td>
+<h4 id="actions">Actions</h4>
+<p>Ce dossier contient tous les mots-clés d'action.</p>
+<h4 id="page-models">Page Models</h4>
+<p>Ce dossier contient tous les page models.
+Il est recommandé de créer un page model par page Web (ou écran).
+Si une page Web contient trop d'éléments d'interface à manipuler pendant le test, vous pouvez également les répartir dans différents page models.</p>
+<h4 id="test-cases">Test Cases</h4>
+<p>Définit les cas de test en réutilisant les mots-clés d'action.
+Un cas de test peut être réutilisé plusieurs fois avec des données de test différentes (combinaison avec l'approche pilotée par les données)</p>
+<h4 id="test-suite">Test Suite</h4>
+<p>Le point d'entrée du projet de test. Il liste les cas de test à exécuter.</p>
+</td>
+</tr>
+</table>
+<h3 id="24-définir-les-page-models">2.4 Définir les page models</h3>
+<p>Comme pour les autres méthodes, il est recommandé d'utiliser un page model pour séparer l'identification des objets du script de test.</p>
+<p>Veuillez consulter <a href="page-model.html">Organiser les éléments d'interface avec un Page Model</a></p>
+<ul>
+<li>Pour une application Web, utilisez <a href="web-elements.html">WebElementDescription</a></li>
+<li>Pour une application mobile native, utilisez <a href="app-elements.html">AppElementDescription</a></li>
+</ul>
+<p>Dans cet exemple, nous définirons un model par page.</p>
+<ul>
+<li>Veuillez consulter la section <a href="#impl%C3%A9mentation-du-mot-cl%C3%A9-login">Implémentation du mot-clé Login</a></li>
+</ul>
+<h3 id="25-définir-les-cas-de-test">2.5 Définir les cas de test</h3>
+<p>Le cas de test hérite de <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.TestCaseWeb.html">TestCaseWeb</a> pour disposer des comportements courants des tests Web, tels que : la vérification du WebDriver, l'ouverture du navigateur avant le test et sa fermeture après le test.
+Il définit également quels mots-clés seront exécutés les uns après les autres. Selon la modélisation, le cas de test ressemblera à l'extrait de code suivant :</p>
+<div class="WARNING">
+Warning
+<p>It looks like the sample you are looking for does not exist.</p>
+</div><h2 id="étape-3--développer-les-scripts-de-test">Étape 3 : Développer les scripts de test</h2>
+<p>Nous entrons maintenant dans la partie la plus intéressante : développer les scripts de test. Cela consiste à implémenter chaque mot-clé d'action par un script de test. Dans cet article, nous présenterons l'implémentation de 2 mots-clés :
+<code>Login</code> et <code>Underwriting</code></p>
+<p><code>Login</code> est un mot-clé normal qui effectue les actions suivantes :</p>
+<ul>
+<li>Se connecter à l'application.</li>
+<li>Remplir le nom d'utilisateur dans la zone de texte</li>
+<li>Remplir le mot de passe dans la zone de texte</li>
+<li>Cliquer sur le bouton &quot;Login&quot;</li>
+<li>Vérifier que la connexion a réussi</li>
+</ul>
+<p>Cette action nécessite 3 paramètres : l'<code>URL</code> de l'application, <code>Username</code> et <code>Password</code></p>
+<p><code>Underwriting</code> est un mot-clé complexe. Pour améliorer la lisibilité et la maintenabilité de la solution, ce mot-clé sera divisé en 3 sous-actions.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Dans ce tutoriel, nous utiliserons des données de test codées en dur à des fins de démonstration.</p>
+<p>Les données de test externalisées et la suite de tests dynamique seront abordées dans <a href="data-driven-cs.html">l'approche de test pilotée par les données</a></p>
+</div>
+<h3 id="implémentation-du-mot-clé-login">Implémentation du mot-clé <code>Login</code></h3>
+<p>Pour implémenter le mot-clé Login, nous devons analyser la page de connexion.</p>
+<div class="tabGroup" id="tabgroup_1">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_1_webpage-login" role="tab" aria-controls="tabpanel_1_webpage-login" data-tab="webpage-login" tabindex="0" aria-selected="true">Page Web</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_1_model-login" role="tab" aria-controls="tabpanel_1_model-login" data-tab="model-login" tabindex="-1">Page Model</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_1_action-login" role="tab" aria-controls="tabpanel_1_action-login" data-tab="action-login" tabindex="-1">Mot-clé d'action</a>
+</li>
+</ul>
+<section id="tabpanel_1_webpage-login" role="tabpanel" data-tab="webpage-login">
+
+<p>Dans ce mot-clé, le script doit accéder à 3 éléments Web : le nom d'utilisateur, le mot de passe et le bouton de connexion, et <strong>important</strong> le quatrième : le message d'erreur.</p>
+<p>Utilisez les <code>Developer Tools</code> du navigateur ; créons un page model <code>PageLogin.cs</code></p>
+<p><img src="../images/kd-login-web.png" alt="Login Web page"></p>
+</section>
+<section id="tabpanel_1_model-login" role="tabpanel" data-tab="model-login" aria-hidden="true" hidden="hidden">
+
+<p>Voici l'extrait de code de <code>PageLogin.cs</code>. Comme nous pouvons le voir, grâce aux descriptions d'éléments, il est moins nécessaire de commenter chaque chose si le nom du page model et celui des éléments Web sont bien choisis.</p>
+<div class="WARNING">
+Warning
+<p>It looks like the sample you are looking for does not exist.</p>
+</div>
+<p>Le page model sera utilisé dans le mot-clé <code>Login.cs</code></p>
+</section>
+<section id="tabpanel_1_action-login" role="tabpanel" data-tab="action-login" aria-hidden="true" hidden="hidden">
+
+<p>Dans le script du mot-clé d'action, nous naviguons vers l'URL de l'application.
+Puis nous initialisons une nouvelle instance du page model en lui passant l'objet WebDriver actif.
+Ensuite, nous remplissons le login et le mot de passe, cliquons sur le bouton de connexion et vérifions qu'aucun message d'erreur n'est affiché.</p>
+<p>Tous les mots-clés d'action doivent hériter de <a class="xref" href="../api_net/AxaFrance.WebEngine.SharedActionBase.html">SharedActionBase</a>. Pour un mot-clé Web, héritez de <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.SharedActionWeb.html">SharedActionWeb</a>, puis implémentez les méthodes <code>DoAction</code> et <code>DoCheckpoint</code>.</p>
+<div class="WARNING">
+Warning
+<p>It looks like the sample you are looking for does not exist.</p>
+</div></section>
+</div>
+<h3 id="implémentation-du-mot-clé-underwriting">Implémentation du mot-clé <code>Underwriting</code></h3>
+<p>Le mot-clé Underwriting est complexe, car nous devons saisir de nombreuses données dans le formulaire pour obtenir un devis d'assurance. Nous simplifierons donc le sujet en divisant ce mot-clé en plusieurs mots-clés de niveau inférieur :</p>
+<ul>
+<li>Préciser la localisation du logement</li>
+<li>Remplir les détails du logement selon son type (Maison ou Appartement)</li>
+<li>Remplir les antécédents (accidents précédemment déclarés)</li>
+</ul>
+<div class="tabGroup" id="tabgroup_2">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_2_action-underwriting" role="tab" aria-controls="tabpanel_2_action-underwriting" data-tab="action-underwriting" tabindex="0" aria-selected="true">Action Underwriting</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_2_home-location" role="tab" aria-controls="tabpanel_2_home-location" data-tab="home-location" tabindex="-1">Action HomeLocation</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_2_home-details" role="tab" aria-controls="tabpanel_2_home-details" data-tab="home-details" tabindex="-1">Action HomeDetails</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_2_antecedentes" role="tab" aria-controls="tabpanel_2_antecedentes" data-tab="antecedentes" tabindex="-1">Action Antecedentes</a>
+</li>
+</ul>
+<section id="tabpanel_2_action-underwriting" role="tabpanel" data-tab="action-underwriting">
+
+<p>Comme nous pouvons le voir, l'implémentation de l'action Underwriting consiste simplement à dispatcher vers les sous-actions. Vous pouvez maintenant implémenter chacune des sous-actions, ce qui est beaucoup plus facile à faire.</p>
+<div class="WARNING">
+Warning
+<p>It looks like the sample you are looking for does not exist.</p>
+</div></section>
+<section id="tabpanel_2_home-location" role="tabpanel" data-tab="home-location" aria-hidden="true" hidden="hidden">
+
+<p>La sous-action Home location est appelée par l'action Underwriting. Une sous-action peut être utilisée lorsque le mot-clé d'action est trop complexe.</p>
+<div class="WARNING">
+Warning
+<p>It looks like the sample you are looking for does not exist.</p>
+</div></section>
+<section id="tabpanel_2_home-details" role="tabpanel" data-tab="home-details" aria-hidden="true" hidden="hidden">
+
+<p>La sous-action Home Details est appelée par l'action Underwriting. Une sous-action peut être utilisée lorsque le mot-clé d'action est trop complexe. Comme vous pouvez le voir, cette action appelle une autre sous-action selon le type de logement (Appartement ou Maison)</p>
+<div class="WARNING">
+Warning
+<p>It looks like the sample you are looking for does not exist.</p>
+</div></section>
+<section id="tabpanel_2_antecedentes" role="tabpanel" data-tab="antecedentes" aria-hidden="true" hidden="hidden">
+<div class="WARNING">
+Warning
+<p>It looks like the sample you are looking for does not exist.</p>
+</div></section>
+</div>
+
+<p>Nous pouvons maintenant utiliser cette technique pour implémenter d'autres mots-clés d'action et créer des page models si nécessaire.</p>
+<h2 id="étape-4--définir-la-suite-de-tests">Étape 4 : Définir la suite de tests</h2>
+<p>Une suite de tests définit une liste de cas de test à exécuter.
+Un cas de test peut être utilisé plusieurs fois avec des données de test différentes.
+Un seul <code>TestSuite</code> est autorisé par projet.</p>
+<p>Dans cet exemple, nous n'utilisons pas de données de test externalisées ; toutes les données de test sont codées en dur dans le mot-clé d'action.
+Dans ce cas, nous fournirons une liste codée en dur de cas de test avec le nom :</p>
+<div class="WARNING">
+Warning
+<p>It looks like the sample you are looking for does not exist.</p>
+</div>
+<div class="NOTE">
+<h5>Note</h5>
+<p>L'utilisation de données de test codées en dur et d'une liste de cas de test codée en dur est uniquement destinée à la démonstration.
+Dans un projet réel, il est fortement recommandé d'utiliser des variables dans chaque mot-clé et d'exécuter les tests de manière dynamique pilotée par des données externes.
+Veuillez consulter <a href="data-driven-cs.html">l'approche de test pilotée par les données</a> une fois ce tutoriel terminé.</p>
+</div>
+<h2 id="étape-5--déboguer-et-exécuter">Étape 5 : Déboguer et exécuter</h2>
+<p>Pour lancer ou déboguer votre solution, vous devez configurer les propriétés du projet afin de lancer <code>WebRunner</code> avec les paramètres appropriés.</p>
+<p><img src="../images/kd-launch-webrunner.png" alt="Launch Webrunner"></p>
+<p>Vous pouvez ensuite définir des points d'arrêt dans le code pour déboguer pas à pas.
+Pour plus d'informations sur <code>WebRunner</code>, veuillez consulter <a href="../articles/webrunner.html">WebRunner</a></p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Lorsque les données de test sont externalisées, vous pouvez exécuter les cas de test dynamiquement depuis Excel via le complément WebEngine pour Excel.
+Pour plus d'informations sur l'ancien complément Excel, veuillez consulter <a href="../articles/excel-addin.html">Utilisation du complément WebEngine pour Excel</a></p>
+</div>
+<h2 id="visualiser-les-rapports">Visualiser les rapports</h2>
+<p>Après l'exécution, le journal est généré dans le dossier indiqué. Vous pouvez l'ouvrir avec <code>ReportViewer</code> pour voir la structure, les détails et même les captures d'écran :</p>
+<p><img src="../images/kd-viewreport.png" alt="Viewreport"></p>
+<p>Lors de l'exécution des tests avec <code>WebRunner</code>, vous pouvez ajouter <code>-showReport</code> pour démarrer ReportViewer après l'exécution des tests.</p>
+<h2 id="résumé">Résumé</h2>
+<p>Comme vous pouvez le voir, cette méthode prend plus de temps pour automatiser le premier cas de test. Mais à long terme, vous disposez d'un projet de test bien structuré et modélisé, plus facile à améliorer et à maintenir. Nous recommandons cette approche pour les scénarios de bout en bout complexes.</p>
+<p>MAIS ce n'est pas terminé. Dans ce tutoriel, tout est codé en dur :</p>
+<ul>
+<li>L'URL est codée en dur ; vous souhaiterez peut-être tester dans plusieurs environnements de test</li>
+<li>Les données de test sont codées en dur ; vous souhaiterez peut-être exécuter le cas de test avec d'autres combinaisons de données de test</li>
+<li>La suite de tests est codée en dur ; vous souhaiterez peut-être exécuter un, plusieurs ou tous les cas de test selon les besoins.</li>
+<li>La logique est codée en dur ; vous souhaiterez peut-être modifier une partie de la logique du script selon les données de test.
+Dans l'article suivant <a href="data-driven-cs.html">Approche pilotée par les données</a>, nous convertirons toutes ces parties codées en dur en éléments dynamiques.</li>
+</ul>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Le projet d'exemple de cet article se trouve dans Samples.KeywordDriven</p>
+</div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/tutorials/keyword-driven-cs.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

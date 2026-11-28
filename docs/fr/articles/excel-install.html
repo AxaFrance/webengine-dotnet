@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Installer le compl&#233;ment WebEngine pour Excel | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Installer le compl&#233;ment WebEngine pour Excel | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="installer-le-complément-webengine-pour-excel">Installer le complément WebEngine pour Excel</h1>
+
+<p>Le complément est un fichier <code>.xll</code> Excel-DNA. Il n'utilise ni VSTO, ni d'enregistrement COM, ni d'installateur.</p>
+<h2 id="prérequis">Prérequis</h2>
+<ul>
+<li><strong>Excel 64 bits</strong> (Excel 2013 ou version ultérieure). Le complément cible uniquement Office 64 bits.</li>
+<li><strong>.NET 8 Desktop Runtime (x64)</strong> : <a href="https://dotnet.microsoft.com/download/dotnet/8.0">télécharger</a>.</li>
+</ul>
+<h2 id="installation">Installation</h2>
+<ol>
+<li>Téléchargez <code>AxaFrance.WebEngine.ExcelAddin-AddIn64-packed.xll</code> depuis la <a href="https://github.com/AxaFrance/webengine-dotnet/releases">page des versions GitHub</a>.</li>
+</ol>
+<div class="TIP">
+<h5>Tip</h5>
+<p>Les versions de développement sont également publiées par le workflow GitHub Actions <strong>Build Excel add-in</strong>.
+Ouvrez la dernière exécution réussie et téléchargez l'artefact <code>webengine-excel-addin-x64-*</code>.</p>
+</div>
+<ol start="2">
+<li>Si le fichier a été téléchargé depuis Internet, faites un clic droit dessus, ouvrez <strong>Propriétés</strong>, puis sélectionnez <strong>Débloquer</strong>.</li>
+<li>Dans Excel, ouvrez <strong>Fichier &gt; Options &gt; Compléments</strong>.</li>
+<li>En bas, sélectionnez <strong>Compléments Excel</strong> dans la liste <strong>Gérer</strong>, puis cliquez sur <strong>Atteindre...</strong>.</li>
+<li>Cliquez sur <strong>Parcourir...</strong>, sélectionnez le fichier <code>.xll</code>, puis confirmez.</li>
+<li>L'onglet <strong>WebEngine</strong> apparaît dans le ruban.</li>
+</ol>
+<h2 id="vérifier-linstallation">Vérifier l'installation</h2>
+<p>Saisissez la formule suivante dans une cellule quelconque :</p>
+<pre><code class="lang-text">=WEBENGINE_ADDIN_VERSION()
+</code></pre>
+<p>Elle renvoie la version du complément installé. Si la formule n'est pas reconnue, vérifiez les prérequis et assurez-vous que le complément est activé dans la boîte de dialogue des compléments Excel.</p>
+<h2 id="déploiement-en-entreprise">Déploiement en entreprise</h2>
+<p>Pour les environnements gérés :</p>
+<ul>
+<li>Signez le fichier XLL avec le certificat de signature de code de votre organisation.</li>
+<li>Distribuez-le avec votre outil de déploiement logiciel habituel (Intune, SCCM, wrapper MSI, etc.).</li>
+<li>Ajoutez le chemin du fichier XLL à la liste des compléments Excel de l'utilisateur, ou laissez les utilisateurs l'ajouter une fois via les options d'Excel.</li>
+</ul>
+<h2 id="dépannage">Dépannage</h2>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause / correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L'onglet WebEngine n'apparaît pas</td>
+<td>Le fichier XLL est désactivé dans <strong>Fichier &gt; Options &gt; Compléments &gt; Gérer : Éléments désactivés</strong>. Réactivez-le.</td>
+</tr>
+<tr>
+<td>« Ce fichier est bloqué »</td>
+<td>Débloquez le fichier XLL dans ses propriétés.</td>
+</tr>
+<tr>
+<td>Erreur du runtime .NET au démarrage d'Excel</td>
+<td>Installez le .NET 8 Desktop Runtime (x64).</td>
+</tr>
+<tr>
+<td>Le complément ne se charge pas</td>
+<td>Vérifiez qu'Excel est en 64 bits ; le fichier XLL 32 bits n'est pas fourni.</td>
+</tr>
+</tbody>
+</table>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/excel-install.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

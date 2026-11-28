@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Approche de test pilot&#233;e par les donn&#233;es (Java/Spring boot) | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Approche de test pilot&#233;e par les donn&#233;es (Java/Spring boot) | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="approche-de-test-pilotée-par-les-données-javaspring-boot">Approche de test pilotée par les données (Java/Spring boot)</h1>
+
+<p>Cet article présente les étapes permettant de construire une solution d'automatisation basée sur une approche de test pilotée par les données, avec des <code>données de test externalisées</code> et une <code>exécution dynamique basée sur les données de test</code>.
+Nous poursuivons à partir du projet de test précédent pour l'application <a href="http://webengine-test.azurewebsites.net/home-insurance">http://webengine-test.azurewebsites.net/home-insurance</a>.</p>
+<h1 id="prérequis-">Prérequis :</h1>
+<ul>
+<li>Connaître l'<a href="keyworddriven.html">approche de test pilotée par mots-clés</a></li>
+<li>Avoir déjà suivi le tutoriel <a href="keyword-driven-java.html">Approche de test pilotée par mots-clés (Java/Spring boot)</a> et disposer d'un projet fonctionnel.</li>
+</ul>
+<h1 id="étape-1--revoir-la-modularisation-la-structure-du-projet-et-les-mots-clés">Étape 1 : Revoir la modularisation, la structure du projet et les mots-clés</h1>
+<p>La modélisation de l'application de souscription d'assurance habitation peut ressembler au schéma suivant :</p>
+<p><img src="../images/kd-schemas.png" alt="Schemas"></p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Ce tutoriel repose sur le résultat de l'<a href="keyword-driven-java.html">approche de test pilotée par mots-clés (Java/Spring boot)</a>. Si vous ne disposez pas encore d'un projet de test piloté par mots-clés fonctionnel, veuillez d'abord suivre cet article.</p>
+<p>Le flux de travail basé sur Excel décrit ci-dessous repose sur le complément WebEngine pour Excel, désormais retiré. Les fichiers XML générés peuvent également être rédigés ou produits par un autre outil.</p>
+</div>
+<h1 id="étape-2--identifier-les-variables">Étape 2 : Identifier les variables</h1>
+<p>Dans cette étape, nous devons identifier les variables utilisées dans la solution d'automatisation des tests.
+Pour enregistrer et gérer les données de test, le moyen le plus pratique est d'utiliser une feuille de calcul Excel au format WebEngine.
+Vous pouvez ainsi exécuter tous vos tests directement depuis Excel avec le complément WebEngine pour Excel.</p>
+<p>Pour plus d'informations sur les données de test Excel :</p>
+<ul>
+<li><a href="../articles/excel-addin.html">Complément Excel</a></li>
+<li><a href="../files/Data-HomeInsurance.xlsx">Télécharger les données de test Excel pour ce tutoriel</a></li>
+</ul>
+<p>Les données de test comporteront 3 feuilles :</p>
+<ul>
+<li><code>PARAMS</code> : tous les paramètres possibles d'un cas de test et leur description.</li>
+<li><code>ENV</code> : les variables dépendantes de l'environnement de test, telles que l'URL du site ou le nom du serveur.</li>
+<li><code>TEST_SUITE</code> : représente la suite de tests (y compris la liste des cas de test).</li>
+</ul>
+<p>Pour ce test, nous avons élaboré les données de test suivantes</p>
+<div class="tabGroup" id="tabgroup_1">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_1_param" role="tab" aria-controls="tabpanel_1_param" data-tab="param" tabindex="0" aria-selected="true">PARAMS</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_1_env" role="tab" aria-controls="tabpanel_1_env" data-tab="env" tabindex="-1">ENV</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_1_testsuite" role="tab" aria-controls="tabpanel_1_testsuite" data-tab="testsuite" tabindex="-1">TEST_SUITE</a>
+</li>
+</ul>
+<section id="tabpanel_1_param" role="tabpanel" data-tab="param">
+
+<p>Décrit tous les paramètres de test</p>
+<p><img src="../images/dd-excel-param-java.png" alt=""></p>
+</section>
+<section id="tabpanel_1_env" role="tabpanel" data-tab="env" aria-hidden="true" hidden="hidden">
+
+<p>Ici, nous listons toutes les variables dépendantes de l'environnement de test, telles que les URL.</p>
+<p>Si vous avez plusieurs environnements de test, vous pouvez lister toutes les données avec un préfixe ou un suffixe</p>
+<p><img src="../images/dd-excelenv-java.png" alt=""></p>
+</section>
+<section id="tabpanel_1_testsuite" role="tabpanel" data-tab="testsuite" aria-hidden="true" hidden="hidden">
+
+<p>Dans les données de test, nous spécifierons les cas de test et les données utilisées pour chaque cas de test.</p>
+<p>Par exemple : notre suite de tests comportera 3 cas de test, couvrant Appartement, Maison et Appartement avec antécédent d'accident.
+À partir de la feuille de calcul, nous voyons clairement comment les paramètres sont utilisés et nous avons une idée de la couverture de test de chaque paramètre.
+Pour augmenter la couverture de test, il suffit de créer de nouvelles colonnes sans avoir à modifier le script de test.</p>
+<p><img src="../images/dd-exceldata-java.png" alt=""></p>
+</section>
+</div>
+
+<div class="NOTE">
+<h5>Note</h5>
+<p>Il n'est pas nécessaire de développer tous les paramètres et variables pour chaque cas de test.
+La solution peut être améliorée au fil du temps en augmentant la couverture de test en largeur (en augmentant le nombre de cas de test) et en profondeur (en augmentant le nombre de paramètres de test).</p>
+</div>
+<h1 id="étape-3--utiliser-les-paramètres-de-test-dans-le-script">Étape 3 : Utiliser les paramètres de test dans le script</h1>
+<h2 id="31--importer-les-paramètres-de-test-depuis-excel">3.1 : Importer les paramètres de test depuis EXCEL</h2>
+<p>La fonction du complément WebEngine -&gt; Tools -&gt; Code Generation peut générer pour vous une classe Java <code>ParameterList</code> contenant tous les paramètres de test avec leurs descriptions sous forme de commentaires</p>
+<p><img src="../images/excel-code-generation.png" alt="Excel Code Generation"></p>
+<div class="tabGroup" id="tabgroup_2">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_2_why-parameter-list" role="tab" aria-controls="tabpanel_2_why-parameter-list" data-tab="why-parameter-list" tabindex="0" aria-selected="true">Pourquoi utiliser ParameterList</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_2_content-parameter-list" role="tab" aria-controls="tabpanel_2_content-parameter-list" data-tab="content-parameter-list" tabindex="-1">Contenu de ParameterList</a>
+</li>
+</ul>
+<section id="tabpanel_2_why-parameter-list" role="tabpanel" data-tab="why-parameter-list">
+
+<p>L'utilisation de la liste de paramètres présente les avantages suivants :</p>
+<ul>
+<li>Bénéficier de la complétion automatique du code proposée par les outils de développement.</li>
+<li>Comprendre la signification d'un paramètre grâce aux commentaires.</li>
+<li>Éviter les erreurs de type dans le script de test.</li>
+</ul>
+</section>
+<section id="tabpanel_2_content-parameter-list" role="tabpanel" data-tab="content-parameter-list" aria-hidden="true" hidden="hidden">
+
+<p>Vous devez ensuite répartir le code en deux classes pour des raisons de maintenabilité</p>
+<pre><code class="lang-java">package fr.axa.automation.parameter;
+
+public class EnvironnementVariable {
+    public static final String  URL = &quot;URL&quot;;
+    public static final String  LOGIN = &quot;LOGIN&quot;;
+    public static final String  PASSWORD = &quot;PASSWORD&quot;;
+}
+</code></pre>
+<pre><code class="lang-java">package fr.axa.automation.parameter;
+
+public class DataVariable {
+    public static final String  PROSPECT_NAME = &quot;Nicolas&quot;;
+}
+</code></pre>
+</section>
+</div>
+<h2 id="32--utiliser-les-variables-dans-le-script">3.2 : Utiliser les variables dans le script</h2>
+<p>Dans les actions, vous pouvez utiliser la constante <code>EnvironnementVariable.URL</code> pour récupérer la valeur URL d'une variable d'environnement et la constante <code>DataVariable.PROSPECT_NAME</code> pour récupérer les données de test.</p>
+<p>Par exemple, par rapport à l'action de connexion codée en dur, le mot-clé <code>Login</code> ressemble maintenant à l'extrait de code suivant :</p>
+<ul>
+<li>Nous récupérons le paramètre <code>Environment</code> depuis les données de test</li>
+<li>Nous récupérons <code>URL</code> depuis les variables d'environnement.</li>
+<li>Nous remplissons <code>username</code> et <code>password</code> avec les valeurs des paramètres <code>Username</code> et <code>Password</code>
+Cette action peut effectuer toutes les opérations nécessaires selon les données de test fournies.</li>
+</ul>
+<div class="tabGroup" id="tabgroup_3">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_3_login-hc" role="tab" aria-controls="tabpanel_3_login-hc" data-tab="login-hc" tabindex="0" aria-selected="true">Login.java (codé en dur)</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_3_login-dd" role="tab" aria-controls="tabpanel_3_login-dd" data-tab="login-dd" tabindex="-1">Login.java (piloté par les données)</a>
+</li>
+</ul>
+<section id="tabpanel_3_login-hc" role="tabpanel" data-tab="login-hc">
+
+<pre><code class="lang-java">package fr.axa.automation.action;
+
+import fr.axa.automation.model.LoginModel;
+import fr.axa.automation.parameter.EnvironnementVariable;
+import fr.axa.automation.webengine.core.AbstractActionWebBase;
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
+
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class LoginAction extends AbstractActionWebBase {
+  LoginModel loginModel;
+
+  public LoginAction() {
+  }
+
+  @Override
+  public void doAction() throws Exception {   
+    loginModel = new LoginModel(getWebDriver());
+    getWebDriver().get(&quot;http://webengine-test.azurewebsites.net/home-insurance/&quot;);
+    loginModel.getLogin().sendKeys(&quot;login&quot;);
+    loginModel.getPassword().sendKeys(&quot;pwd&quot;);
+    screenShot();
+    loginModel.getButton().click();
+    addInformation(&quot;First step succeed&quot;);
+  }
+
+  @Override
+  public boolean doCheckpoint() throws Exception {
+    return true;
+  }
+}
+</code></pre>
+</section>
+<section id="tabpanel_3_login-dd" role="tabpanel" data-tab="login-dd" aria-hidden="true" hidden="hidden">
+
+<pre><code class="lang-java">package fr.axa.automation.action;
+
+import fr.axa.automation.model.LoginModel;
+import fr.axa.automation.parameter.EnvironnementVariable;
+import fr.axa.automation.webengine.core.AbstractActionWebBase;
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
+
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class LoginAction extends AbstractActionWebBase {
+  LoginModel loginModel;
+
+  public LoginAction() {
+  }
+
+  @Override
+  public void doAction() throws Exception {
+
+    String url = getEnvironnementValueWithException(EnvironnementVariable.URL); // URL Define in env.xml file
+    String login = getEnvironnementValueWithException(EnvironnementVariable.LOGIN); // URL Define in env.xml file
+    String pwd = getEnvironnementValueWithException(EnvironnementVariable.PASSWORD); // URL Define in env.xml file
+    loginModel = new LoginModel(getWebDriver());
+    getWebDriver().get(url);
+    loginModel.getLogin().sendKeys(login);
+    loginModel.getPassword().sendKeys(pwd);
+    screenShot();
+    loginModel.getButton().click();
+    addInformation(&quot;First step succeed&quot;);
+  }
+
+  @Override
+  public boolean doCheckpoint() throws Exception {
+    return true;
+  }
+}
+</code></pre>
+</section>
+</div>
+<h1 id="étape-4--script-de-test-piloté-par-les-données">Étape 4 : Script de test piloté par les données</h1>
+<p>En répétant l'étape 3.2 sur chaque mot-clé, vous pouvez éliminer complètement les données de test codées en dur.
+Mais cela ne suffit parfois pas, car la procédure de test peut changer en fonction des données de test.</p>
+<h2 id="41-gérer-le-déroulement-du-test-piloté-par-les-données">4.1 Gérer le déroulement du test piloté par les données</h2>
+<p>Dans notre application, <code>home type</code> peut valoir <code>apartment</code> ou <code>house</code> ; selon sa valeur,
+les formulaires seront différents.</p>
+<p>Notre script doit implémenter cette logique pilotée par les données de test : lorsque le type est <code>apartment</code>, le script remplit le formulaire pour un appartement ; sinon, il remplit le formulaire pour une maison.</p>
+<p>Cette logique est implémentée dans le mot-clé <code>HomeAction</code> : selon la valeur du type de logement, une sous-action différente est exécutée.
+package fr.axa.automation.action;</p>
+<pre><code class="lang-java">package fr.axa.automation.action;
+
+import fr.axa.automation.model.HomeDetailModel;
+import fr.axa.automation.parameter.DataVariable;
+import fr.axa.automation.webengine.core.AbstractActionWebBase;
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
+
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class homeDetailTypeAppartmentAction extends AbstractActionWebBase {
+  HomeDetailModel homeDetailModel;
+
+  public homeDetailTypeAppartmentAction() {
+  }
+
+  @Override
+  public void doAction() throws Exception {
+    String totalFloor = getParameterWithException(DataVariable.TOTAL_FLOOR);
+    String floorNumber = getParameterWithException(DataVariable.FLOOR_NUMBER);
+    homeDetailModel = new HomeDetailModel(getWebDriver());
+    homeDetailModel.getTypeHomeAppartment().click();
+    homeDetailModel.getTotalFloor().selectByValue(totalFloor);
+    homeDetailModel.getFloorNumber().sendKeys(floorNumber);
+    screenShot();
+    addInformation(&quot;Home subscription step succeed&quot;);
+  }
+
+  @Override
+  public boolean doCheckpoint() throws Exception {
+    return true;
+  }
+}
+</code></pre>
+<h2 id="43-résumé">4.3 Résumé</h2>
+<p>Grâce aux techniques ci-dessus, vous pouvez contrôler le déroulement du test ou les actions facultatives à l'aide de données externes.
+Cela signifie que si chaque mot-clé est implémenté comme dans les exemples ci-dessus,
+vous pouvez exécuter les tests avec n'importe quelle combinaison de données sans avoir à modifier et mettre à jour le code.</p>
+<p>En général, les contrôles simples peuvent être implémentés avec une instruction <code>if</code>. Mais lorsque le contrôle de flux devient complexe, il est recommandé de séparer ces logiques en sous-actions afin de maintenir une complexité raisonnable pour chaque action.</p>
+<h1 id="étape-5--suite-de-tests-pilotée-par-les-données">Étape 5 : Suite de tests pilotée par les données</h1>
+<p>Nous avons amélioré chaque mot-clé et, techniquement, nous pouvons exécuter un cas de test avec n'importe quelle combinaison de données de test.</p>
+<div class="tabGroup" id="tabgroup_4">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_4_ts-code" role="tab" aria-controls="tabpanel_4_ts-code" data-tab="ts-code" tabindex="0" aria-selected="true">Suite de tests</a>
+</li>
+</ul>
+<section id="tabpanel_4_ts-code" role="tabpanel" data-tab="ts-code">
+
+<pre><code class="lang-java">package fr.axa.automation.testsuite;
+
+import fr.axa.automation.testcase.SubscriptionTypeAppartmentTestCase;
+import fr.axa.automation.webengine.core.AbstractTestSuite;
+import fr.axa.automation.webengine.core.ITestCase;
+
+import java.util.AbstractMap;
+import java.util.ArrayList;
+import java.util.List;
+
+public class TestSuite extends AbstractTestSuite {
+
+    public static final String SUBSCRIPTION_HOME = &quot;SUBSCRIPTION_HOME&quot;; //Test case defined in data.xml
+
+    @Override
+    public List&lt;AbstractMap.SimpleEntry&lt;String, ? extends ITestCase&gt;&gt; getTestCaseList() {
+        List&lt;AbstractMap.SimpleEntry&lt;String, ? extends ITestCase&gt;&gt; testCaseList = new ArrayList();
+        testCaseList.add(new AbstractMap.SimpleEntry&lt;String, ITestCase&gt;(SUBSCRIPTION_HOME,new SubscriptionTypeAppartmentTestCase()));
+        return testCaseList;
+    }
+}
+</code></pre>
+</section>
+</div>
+<h1 id="étape-6--exporter-les-données-de-test">Étape 6 : Exporter les données de test</h1>
+<p>Revenez maintenant aux données de test Excel et exportez les données de test et les variables d'environnement.
+Enregistrez-les dans le répertoire des ressources.</p>
+<p><img src="../images/export-test-data-and-env.png" alt=""></p>
+<p><img src="../images/java/data-driven/test-suite-and-env.png" alt=""></p>
+<h1 id="étape-7--déboguer-et-exécuter-les-cas-de-test">Étape 7 : Déboguer et exécuter les cas de test</h1>
+<p>Comme dans l'article précédent, vous devez configurer les propriétés du projet pour lancer la classe Application avec les paramètres appropriés.</p>
+<p><img src="../images/java/data-driven/run-data-driven.png" alt=""></p>
+<p>Cette fois, nous fournirons 2 paramètres supplémentaires :</p>
+<ul>
+<li><code>-data:</code> pour fournir les données de test</li>
+<li><code>-env:</code> pour fournir les variables d'environnement</li>
+</ul>
+<p>Nous sommes maintenant prêts.</p>
+<p>Lancez votre projet ; nous pouvons voir le test s'exécuter jusqu'à l'affichage du rapport de test :</p>
+<p><img src="../images/java/data-driven/result-data-driven.png" alt=""></p>
+<p>Si une erreur survient dans le script de test, vous pouvez définir un point d'arrêt dans le code et déboguer le script ligne par ligne.</p>
+<h1 id="étape-8--exécuter-les-tests-directement-depuis-excel">Étape 8 : Exécuter les tests directement depuis EXCEL</h1>
+<p>Il est également possible d'exécuter les tests directement depuis EXCEL. L'avantage est que vous pouvez exécuter un ou plusieurs tests par sélection.
+Mais avant de lancer les tests via EXCEL, vous devez indiquer au complément WebEngine où se trouve votre solution d'automatisation.</p>
+<p>Cela peut être configuré dans les paramètres :
+<code>WebEngine</code> -&gt; <code>Settings</code></p>
+<p><img src="../images/java/data-driven/run-data-driven-from-excel.png" alt=""></p>
+<ul>
+<li><strong>Export Directory</strong> : le dossier où les données de test et les variables d'environnement doivent être exportées.</li>
+<li><strong>WebRunner Directory</strong> : le dossier où <code>webrunner.exe</code> ou <code>webrunner.jar</code> se trouve avec votre solution de test.
+En général, le dossier de sortie de votre projet de test dans <code>bin\\debug</code></li>
+<li><strong>Test Assembly</strong> : la bibliothèque compilée contenant votre script de test. Par défaut, son nom est <code>&lt;project_name&gt;.dll</code> pour un projet C# et <code>&lt;project_name&gt;.jar</code> pour Java.</li>
+</ul>
+<p>Une fois les paramètres définis, nous pouvons exécuter directement un nombre quelconque de tests :
+Par exemple : exécuter <code>TEST_02</code> :</p>
+<div class="tabGroup" id="tabgroup_5">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_5_run-step-1" role="tab" aria-controls="tabpanel_5_run-step-1" data-tab="run-step-1" tabindex="0" aria-selected="true">Sélectionner un test</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_5_run-step-2" role="tab" aria-controls="tabpanel_5_run-step-2" data-tab="run-step-2" tabindex="-1">Lancer le test</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_5_run-step-3" role="tab" aria-controls="tabpanel_5_run-step-3" data-tab="run-step-3" tabindex="-1">Sélectionner le navigateur</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_5_run-step-4" role="tab" aria-controls="tabpanel_5_run-step-4" data-tab="run-step-4" tabindex="-1">Observer l'exécution du test</a>
+</li>
+</ul>
+<section id="tabpanel_5_run-step-1" role="tabpanel" data-tab="run-step-1">
+
+<p>Sélectionnez la cellule <code>SUBSCRIPTION_HOME</code></p>
+<p><img src="../images/dd-step1-java.png" alt=""></p>
+</section>
+<section id="tabpanel_5_run-step-2" role="tabpanel" data-tab="run-step-2" aria-hidden="true" hidden="hidden">
+
+<p>Cliquez sur <code>Launch Test</code>
+<img src="../images/dd-step2.png" alt="Dd Step2"></p>
+</section>
+<section id="tabpanel_5_run-step-3" role="tabpanel" data-tab="run-step-3" aria-hidden="true" hidden="hidden">
+
+<p>Choisissez un navigateur de bureau, par exemple <code>Firefox</code>. Cliquez ensuite sur <code>Start</code>
+<img src="../images/dd-step3.png" alt="Dd Step3"></p>
+</section>
+<section id="tabpanel_5_run-step-4" role="tabpanel" data-tab="run-step-4" aria-hidden="true" hidden="hidden">
+
+<p>Vous pouvez voir le framework exécuter Test_02 sur Firefox :
+<img src="../images/dd-step4-java.png" alt=""></p>
+</section>
+</div>
+
+<div class="NOTE">
+<h5>Note</h5>
+<p>Lorsque les tests sont exécutés directement depuis Excel, WebRunner n'est pas associé au débogueur de Visual Studio. Il n'est donc pas possible de déboguer le code ligne par ligne.
+Si vous souhaitez déboguer un cas de test ou une action particulière, vous pouvez utiliser le complément Excel pour exporter ce cas de test spécifique, puis lancer le projet dans Visual Studio.</p>
+</div>
+<h1 id="conclusion">Conclusion</h1>
+<p>Félicitations ! Vous êtes arrivé jusqu'ici et disposez d'une solution de test dynamique pilotée par les données pour votre application.</p>
+<p>Vous pouvez désormais étudier la couverture de test et développer d'autres cas de test, si nécessaire, dans deux directions :</p>
+<ul>
+<li>En largeur : développer des cas de test supplémentaires avec de nouvelles combinaisons de données de test.
+Cela peut être fait exclusivement dans Excel, sans avoir à modifier le code ni le projet de test.</li>
+<li>En profondeur : si nous souhaitons effectuer davantage de vérifications ou couvrir plus de fonctionnalités, nous devrons mettre à jour les mots-clés concernés ou ajouter un nouveau mot-clé, puis externaliser les données de test pour ces nouveaux codes.</li>
+</ul>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/tutorials/data-driven-java.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

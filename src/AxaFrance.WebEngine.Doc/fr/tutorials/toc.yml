@@ -1,0 +1,44 @@
+- name: Tutoriels et exemples
+  href: intro.md
+- name: Concepts de base
+  href: toc-concepts.md
+  items:
+    - name: Identifier les éléments Web
+      href: web-elements.md
+    - name: Identifier les éléments d'applications mobiles
+      href: app-elements.md
+    - name: Organiser les éléments d'interface avec PageModel
+      href: page-model.md
+    - name: WebDriver pour les tests Web
+      href: web-driver.md
+    - name: WebDriver pour les tests d'applications mobiles
+      href: appium-driver.md
+    - name: Configurer un émulateur Android local
+      href: android-emulator-setup.md
+    - name: Mots de passe sécurisés
+      href: secure-password.md
+- name: Approche de test pilotée par mots-clés
+  href: keyworddriven.md
+- name: Contournements
+  href: toc-workaround.md
+  items:
+    - name: Approche de scripting linéaire (C#)
+      href: linear-script-cs.md
+    - name: Approche de scripting linéaire (Java)
+      href: linear-script-java.md
+    - name: Approche Gherkin (C#)
+      href: gherkin-cs.md
+    - name: Approche Gherkin (JAVA)
+      href: gherkin-java.md
+    - name: Approche pilotée par mots-clés (C#)
+      href: keyword-driven-cs.md
+    - name: Approche pilotée par mots-clés (Java)
+      href: keyword-driven-java.md
+    - name: Approche pilotée par les données (C#)
+      href: data-driven-cs.md
+    - name: Approche pilotée par les données (Java)
+      href: data-driven-java.md
+- name: Intégration continue
+  href: ci-cd.md
+- name: Projets d'exemples
+  href: toc-sample.md

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Approche de test pilot&#233;e par mots-cl&#233;s | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Approche de test pilot&#233;e par mots-cl&#233;s | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="approche-de-test-pilotée-par-mots-clés">Approche de test pilotée par mots-clés</h1>
+
+<p>Le <strong>test piloté par mots-clés</strong>, ou <strong>test basé sur les mots-clés d'action</strong>, est une méthodologie de test qui sépare la documentation des cas de test en différents mots-clés d'action.</p>
+<p>Le processus de conception des cas de test est également divisé en 2 étapes distinctes :</p>
+<ul>
+<li>Modélisation du processus de test</li>
+<li>Développement du script de test</li>
+</ul>
+<h2 id="modélisation-du-processus-de-test">Modélisation du processus de test</h2>
+<p>Dans cette étape, vous devez analyser le système testé (<em>SUT</em>), définir les cas de test possibles et identifier les étapes de test de haut niveau qui peuvent être réutilisées dans différents cas de test.</p>
+<p>Associez à chaque étape de test de haut niveau un <strong>mot-clé d'action</strong>, également appelé <strong>mot-clé</strong>. Chaque mot-clé représente une série d'opérations sur le <em>SUT</em> ainsi que les opérations nécessaires pour vérifier les résultats. Chaque mot-clé possède ses propres prérequis, sa logique et ses données de test (pour l'action et la vérification), et est implémenté avec du code (script).</p>
+<p>Le cas de test complet est finalement représenté par la suite des mots-clés d'action et des données de test associées. Si un mot-clé reste trop complexe à implémenter, vous pouvez également diviser un mot-clé complexe en plusieurs mots-clés moins complexes.</p>
+<p>La modélisation du processus de test est importante. Si la plupart des mots-clés sont réutilisables et compréhensibles, cela réduit l'effort nécessaire à la maintenance et à l'évolution de la solution d'automatisation des tests.</p>
+<h2 id="développement-du-script-de-test">Développement du script de test</h2>
+<p>Dans l'approche pilotée par mots-clés, le développement du script de test consiste à créer chaque mot-clé d'action pour un cas de test donné :</p>
+<ul>
+<li>Vérifie ses préconditions</li>
+<li>Contrôle le <em>SUT</em></li>
+<li>Vérifie le résultat attendu du mot-clé d'action.
+Puis assemblez ces mots-clés pour former un cas de test, avec les données de test associées.</li>
+</ul>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Comme les mots-clés sont réutilisés dans différents cas de test, les données de test sont souvent paramétrées ou externalisées. Cette approche est généralement associée à une approche de test pilotée par les données.</p>
+</div>
+<div class="TIP">
+<h5>Tip</h5>
+<p>Lorsque vous implémentez des mots-clés avec WebEngine, vous bénéficiez de la <strong>reprise et de la synchronisation intégrées</strong> sur chaque action sur un élément. Il n'est pas nécessaire d'ajouter des attentes explicites ou des blocs try/catch pour <code>StaleElementReferenceException</code> — le framework le gère de manière transparente. Consultez <a href="../articles/best-practices.html#3-nouvelle-tentative-et-synchronisation-int%C3%A9gr%C3%A9es">Bonnes pratiques — Reprise et synchronisation intégrées</a> pour plus de détails.</p>
+</div>
+<h2 id="exécution-des-tests">Exécution des tests</h2>
+<p>L'approche de test pilotée par mots-clés est souvent combinée à l'approche pilotée par les données, car les mots-clés sont conçus pour être réutilisés dans différents scénarios.
+Pendant l'exécution des tests, vous devez fournir les données de test du cas de test (ou, pour ainsi dire, les données de test de chaque mot-clé utilisé dans le cas de test).</p>
+<p><img src="../images/kd-asso-tcdata.png" alt="Association avec les données de test"></p>
+<p>Les données de test sont souvent externalisées et associées à chaque cas de test.
+Les frameworks de test pilotés par mots-clés chargent les données de test du cas de test, puis exécutent chaque mot-clé les uns après les autres.</p>
+<p>Dans l'exemple ci-dessus, nous pouvons voir quelles données de test sont nécessaires pour chaque mot-clé et comment les données de test sont fournies pour chaque cas de test.</p>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/tutorials/keyworddriven.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

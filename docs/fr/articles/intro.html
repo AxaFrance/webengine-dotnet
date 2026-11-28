@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Introduction au framework WebEngine | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Introduction au framework WebEngine | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="introduction-au-framework-webengine">Introduction au framework WebEngine</h1>
+
+<p>WebEngine est un framework d'automatisation de tests (TAF) qui facilite la création de solutions d'automatisation de tests fiables et maintenables pour les tests <strong>Web</strong>, <strong>Mobile Web</strong> et <strong>Mobile App</strong>.
+Le framework est construit sur Selenium et Appium, qu'il étend avec des approches standardisées, des bonnes pratiques intégrées et des outils prêts à l'emploi, afin que votre équipe puisse se concentrer sur la logique des tests plutôt que sur les aspects techniques du framework.</p>
+<p>Les tests créés avec WebEngine peuvent s'exécuter localement, sur un Selenium Grid distant, ou être intégrés dans tout pipeline d'intégration continue / livraison continue.</p>
+<h2 id="pourquoi-webengine-plutôt-que-selenium-seul-">Pourquoi WebEngine plutôt que Selenium seul ?</h2>
+<p>Selenium et Appium sont d'excellentes bibliothèques de bas niveau, mais les utiliser seuls signifie que chaque équipe doit résoudre les mêmes problèmes d'infrastructure à partir de zéro.
+WebEngine résout ces problèmes une fois pour toutes :</p>
+<table>
+<thead>
+<tr>
+<th>Problème avec Selenium / Appium seuls</th>
+<th>Solution WebEngine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Téléchargement manuel du WebDriver et alignement des versions</td>
+<td><code>BrowserFactory</code> détecte la version du navigateur et récupère automatiquement le driver correspondant</td>
+</tr>
+<tr>
+<td><code>StaleElementReferenceException</code> / problèmes de synchronisation</td>
+<td>Chaque action sur un élément intègre une <strong>boucle de nouvelle tentative synchronisée</strong></td>
+</tr>
+<tr>
+<td>Identification fragile des éléments avec un seul localisateur</td>
+<td><code>WebElementDescription</code> prend en charge <strong>plusieurs localisateurs combinés</strong></td>
+</tr>
+<tr>
+<td>Mots de passe en texte clair dans les scripts ou les fichiers de données</td>
+<td><code>SetSecure</code> + <code>Encrypter</code> — texte chiffré stocké, déchiffré à la volée</td>
+</tr>
+<tr>
+<td>Données de test dupliquées dans les scripts de test</td>
+<td>Externalisation dans Excel, changement d'environnement sans modifier le code</td>
+</tr>
+<tr>
+<td>Aucune convention de structure — intégration difficile des nouveaux venus</td>
+<td>Structure de projet recommandée appliquée par les instructions Copilot</td>
+</tr>
+<tr>
+<td>Selenium / Appium inaccessibles aux outils d'IA</td>
+<td>Le <strong>serveur MCP</strong> expose le contrôle du navigateur en direct à GitHub Copilot et à d'autres assistants IA</td>
+</tr>
+</tbody>
+</table>
+<p>Pour une explication détaillée de chaque pratique, consultez <a href="best-practices.html">Bonnes pratiques du framework WebEngine</a>.</p>
+<h2 id="composants-du-framework">Composants du framework</h2>
+<p>WebEngine se compose de <strong>7 composants</strong>. N'installez que ce dont vous avez besoin.</p>
+<ul>
+<li><code>WebEngine Base Library</code> (<code>AxaFrance.WebEngine</code>) : structures de données essentielles — suites de tests, cas de test, étapes de test, données de test, variables d'environnement et rapports de test. Requis par tous les autres composants.</li>
+<li><code>WebEngine Web</code> (<code>AxaFrance.WebEngine.Web</code>) : gestion du WebDriver Selenium, identification des éléments Web, modèles de page (Page Models) et utilitaires de navigateur pour les navigateurs de bureau et mobiles.</li>
+<li><code>WebEngine MobileApp</code> (<code>AxaFrance.WebEngine.MobileApp</code>) : gestion du WebDriver Appium, identification des éléments d'application (App Element) et connexion aux appareils pour les applications natives Android et iOS.</li>
+<li><code>WebEngine MCP</code> (<code>AxaFrance.WebEngine.Mcp</code>) : un serveur MCP (Model Context Protocol) qui expose les fonctionnalités de Selenium et Appium en direct aux assistants IA tels que GitHub Copilot, permettant une automatisation des navigateurs et des appareils pilotée par l'IA.</li>
+<li><code>Excel Add-in</code> (<code>AxaFrance.WebEngine.ExcelAddin</code>) : un complément Excel-DNA permettant de gérer les données de test et de lancer des exécutions de tests pilotées par les données directement depuis les feuilles de calcul Excel.</li>
+<li><code>Test Runner</code> (<code>WebRunner</code>) : l'exécutable en ligne de commande permettant d'exécuter des tests automatisés avec une configuration donnée. Il produit un rapport XML structuré exploitable par Report Viewer.</li>
+<li><code>Report Viewer</code> : une visionneuse graphique des rapports de test — vue synthétique et trace détaillée par étape dans un seul outil.</li>
+</ul>
+<p><img src="../images/webengine-architecture.png" alt="Webengine Architecture"></p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>L'état de développement actuel et les actions prises en charge par composant sont listés dans <a href="dev-status.html">État de développement</a>.</p>
+</div>
+<h2 id="installation">Installation</h2>
+<p>Choisissez les packages correspondant à votre scénario. Tous les packages sont disponibles sur NuGet (.NET) et Maven (Java).</p>
+<table>
+<thead>
+<tr>
+<th>Scénario</th>
+<th>Packages requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests Web — toutes approches</td>
+<td><code>AxaFrance.WebEngine</code> + <code>AxaFrance.WebEngine.Web</code></td>
+</tr>
+<tr>
+<td>Tests sur navigateur mobile</td>
+<td>ci-dessus + serveur Appium ou Selenium Grid</td>
+</tr>
+<tr>
+<td>Tests d'applications natives Android / iOS</td>
+<td><code>AxaFrance.WebEngine</code> + <code>AxaFrance.WebEngine.MobileApp</code></td>
+</tr>
+<tr>
+<td>Exécution Keyword-Driven ou Data-Driven</td>
+<td>ci-dessus + <code>AxaFrance.WebEngine.Runner</code> (WebRunner)</td>
+</tr>
+<tr>
+<td>Consultation locale des rapports</td>
+<td>+ <code>AxaFrance.WebEngine.ReportViewer</code></td>
+</tr>
+<tr>
+<td>Automatisation assistée par IA via MCP</td>
+<td>+ <code>AxaFrance.WebEngine.Mcp</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="exemple--approche-keyword-driven-pour-une-application-web">Exemple : approche Keyword-Driven pour une application Web</h3>
+<pre><code>AxaFrance.WebEngine
+AxaFrance.WebEngine.Web
+AxaFrance.WebEngine.Runner   ← for test execution via WebRunner
+</code></pre>
+<h3 id="exemple--tests-unitaires-pour-une-application-native-ios">Exemple : tests unitaires pour une application native iOS</h3>
+<pre><code>AxaFrance.WebEngine
+AxaFrance.WebEngine.MobileApp
+</code></pre>
+<p>Le lanceur de tests est fourni par le framework de tests unitaires que vous choisissez (NUnit, MSTest, XUnit, JUnit).</p>
+<h3 id="exemple--gherkin--bdd-pour-une-application-web">Exemple : Gherkin / BDD pour une application Web</h3>
+<pre><code>AxaFrance.WebEngine
+AxaFrance.WebEngine.Web
+</code></pre>
+<p>Le lanceur est fourni par votre framework Gherkin (SpecFlow, Cucumber).</p>
+<h2 id="extension">Extension</h2>
+<p>Si vous devez automatiser une application à laquelle Selenium ne peut pas accéder, vous pouvez créer une extension sur la base de <code>WebEngine Base Library</code>.
+Votre extension hérite de la même structure de tests, de la même gestion des données et des mêmes rapports, tout en utilisant un driver sous-jacent différent.</p>
+<p>Par exemple, certaines équipes d'AXA utilisent <em>MicroFocus UFT Developer</em> aux côtés de WebEngine.</p>
+<h2 id="pour-aller-plus-loin">Pour aller plus loin</h2>
+<table>
+<thead>
+<tr>
+<th>Sujet</th>
+<th>Où</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Explication des bonnes pratiques intégrées</td>
+<td><a href="best-practices.html">Bonnes pratiques</a></td>
+</tr>
+<tr>
+<td>Navigateurs, plateformes et actions pris en charge</td>
+<td><a href="dev-status.html">État de développement</a></td>
+</tr>
+<tr>
+<td>Référence du fichier de configuration</td>
+<td><a href="appsettings.html">Configuration des tests (appsettings.json)</a></td>
+</tr>
+<tr>
+<td>Intégration de GitHub Copilot</td>
+<td><a href="github-copilot.html">Utiliser GitHub Copilot avec WebEngine</a></td>
+</tr>
+<tr>
+<td>Intégration CI/CD</td>
+<td><a href="../tutorials/ci-cd.html">Tutoriels → CI/CD</a></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/intro.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

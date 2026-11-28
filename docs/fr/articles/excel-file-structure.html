@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Structure du fichier Excel | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Structure du fichier Excel | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="structure-du-fichier-excel">Structure du fichier Excel</h1>
+
+<p>Cet article explique la structure du classeur Excel avec lequel le complément WebEngine peut travailler.</p>
+<h2 id="structure-du-fichier">Structure du fichier</h2>
+<p>Un classeur de données de test contient au moins 3 feuilles, comme indiqué ci-dessous.
+Vous pouvez télécharger le fichier Excel d'exemple et vous en servir comme point de départ pour le vôtre.</p>
+<h3 id="params">PARAMS</h3>
+<p>Référence tous les paramètres de test qui peuvent être utilisés dans la solution d'automatisation.
+Les commentaires associés à un paramètre peuvent être utilisés lors de la génération de code, afin que les ingénieurs en automatisation comprennent chaque paramètre lorsqu'il est utilisé dans le script.</p>
+<p>La feuille Excel doit être nommée <code>PARAMS</code>. Les noms de paramètres doivent être des identifiants de code valides et <strong>ne peuvent pas</strong> contenir d'espace.</p>
+<p>Par exemple : voici les paramètres d'un système de recherche de personnes dans une entreprise.
+<img src="../images/excel-structure-params.png" alt="Structure Excel - Paramètres"></p>
+<h3 id="env">ENV</h3>
+<p>Permet de stocker les paramètres techniques liés à l'environnement de test, tels que l'URL de l'application, les mots de passe ou les données de test dépendantes de l'environnement.</p>
+<p>La feuille Excel doit être nommée <code>ENV</code></p>
+<p><img src="../images/excel-structure-env.png" alt="Structure Excel - Environnement"></p>
+<p>L'exemple ci-dessus illustre l'utilisation de données de test dépendantes de l'environnement, telles que <code>URL</code> et <code>AGENTID</code>, qui peuvent être sélectionnées en fonction de l'environnement de test indiqué dans les données de test.</p>
+<h3 id="données-de-test">Données de test</h3>
+<p>Le fichier peut contenir une ou plusieurs feuilles de données de test. En général, chaque feuille représente une suite de tests ou des tests partageant le même objectif.</p>
+<p><img src="../images/excel-structure-testdata.png" alt="Structure Excel - Données de test"></p>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/excel-file-structure.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

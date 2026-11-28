@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Probl&#232;mes connus et contournements possibles | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Probl&#232;mes connus et contournements possibles | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="problèmes-connus-et-contournements-possibles">Problèmes connus et contournements possibles</h1>
+
+<p>Cette page récapitule certains problèmes connus qui ne peuvent pas être résolus au niveau du framework, ou pour lesquels vous devez peut-être modifier les paramètres système afin d'exécuter des tests automatisés.</p>
+<h2 id="getattribute-getinnerhtml-getouterhtml-value-renvoient-null">GetAttribute, GetInnerHtml, GetOuterHtml, Value renvoient <code>null</code></h2>
+<p>Ce problème est dû à un bug du driver Chrome antérieur à la version 92.0. Pour tester votre application, vous pouvez mettre à jour Chrome installé sur votre appareil afin d'utiliser une version récente du driver Chrome.</p>
+<h2 id="isvisibleinviewport-lève-une-exception">IsVisibleInViewPort lève une exception</h2>
+<p>Ce problème peut survenir sur les anciens appareils mobiles équipés d'une ancienne version de navigateur, comme Chrome 69. Pour déterminer si un élément se trouve dans la zone d'affichage (viewport), le framework utilise la fonction JavaScript <code>getBoundingClientRect()</code>, qui n'est pas disponible dans les anciennes versions de navigateurs (comme Chrome 69 installé avec Android 9.0).</p>
+<h2 id="le-glisser-déposer-ne-fonctionne-pas-sur-les-navigateurs-mobiles">Le glisser-déposer ne fonctionne pas sur les navigateurs mobiles</h2>
+<p>Ce problème est connu : les appareils mobiles n'ayant pas de souris, l'opération de glisser est souvent initiée par un appui long.</p>
+<h2 id="edge-affiche-une-fenêtre-de-connexion-lors-de-linitialisation-de-webdriver">Edge affiche une fenêtre de connexion lors de l'initialisation de WebDriver</h2>
+<p><img src="../images/forced-signin-edge.png" alt="Connexion forcée à Edge"></p>
+<p>Ce problème survient lorsque votre administrateur d'entreprise impose la connexion des utilisateurs lors de l'utilisation du navigateur Edge basé sur Chromium. Vous pouvez demander à l'administrateur d'exclure vos machines de test de la connexion obligatoire en modifiant les GPO (stratégies de groupe) ou le registre Windows de vos machines de test :</p>
+<ul>
+<li>Clé : <code>HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge</code></li>
+<li>Valeur : <code>BrowserSignin</code>, Type : <code>DWORD</code></li>
+<li>Données :
+<ul>
+<li><code>Disabled</code> = 0</li>
+<li><code>Enabled</code> = (supprimer la valeur)</li>
+<li><code>Force</code> = 2</li>
+</ul>
+</li>
+</ul>
+<p>Supprimer la valeur ou modifier les données à 0 désactive la connexion forcée</p>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/known-issues.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

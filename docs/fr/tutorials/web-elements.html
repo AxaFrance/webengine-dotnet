@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Identifier les &#233;l&#233;ments Web | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Identifier les &#233;l&#233;ments Web | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="identifier-les-éléments-web">Identifier les éléments Web</h1>
+
+<p>Pour identifier des éléments Web sur une page Web, vous pouvez utiliser toute combinaison de localisateurs fournis par le framework, et celui-ci trouvera l'élément Web adéquat.</p>
+<h2 id="utiliser-webelementdescription">Utiliser WebElementDescription</h2>
+<p>Utiliser <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.WebElementDescription.html">WebElementDescription</a> est la façon la plus simple de localiser les éléments Web et d'interagir avec eux.
+Pour identifier un élément, vous pouvez utiliser les stratégies d'identification suivantes :</p>
+<ul>
+<li><code>ClassName</code> : équivalent à l'attribut HTML <strong>class</strong>. Le nom de classe peut contenir des espaces.</li>
+<li><code>CssSelector</code> : utilise un sélecteur CSS pour localiser l'élément Web.</li>
+<li><code>Id</code> : équivalent à l'attribut HTML <strong>id</strong></li>
+<li><code>InnerText</code> : Le texte contenu dans la balise HTML.</li>
+<li><code>LinkText</code> : Le texte contenu dans un hyperlien HTML (généralement dans la balise <strong>a</strong>).</li>
+<li><code>Name</code> : équivalent à l'attribut HTML <strong>name</strong></li>
+<li><code>TagName</code> : le nom de la balise HTML. ex. : <em>div</em>, <em>a</em>, <em>input</em>, ...</li>
+<li><code>XPath</code> : utilise XPath pour localiser l'élément Web/</li>
+<li><code>Attributes</code> : tous les attributs HTML, standard ou non.</li>
+</ul>
+<h2 id="identifier-un-seul-élément-web">Identifier un seul élément Web</h2>
+<p>La première étape pour identifier un élément Web sur une page HTML consiste à utiliser les <code>Developer Tools</code> intégrés au navigateur.
+Pour ouvrir les Developer Tools dans le navigateur, vous pouvez faire un clic droit sur la page Web et sélectionner <code>Inspect</code>, ou appuyer sur <code>F12</code> pour les activer.</p>
+<p>Activez ensuite la fonction Inspect et déplacez-vous vers l'élément à manipuler par le script de test.</p>
+<p>Par exemple : une liste déroulante comme illustrée ci-dessous :
+<img src="../images/web-element-id.png" alt="Identifiant d'un élément Web"></p>
+<h3 id="identifier-les-éléments-correctement-balisés">Identifier les éléments correctement balisés</h3>
+<p>Dans le code HTML affiché, on voit qu'il s'agit d'un élément avec la balise <code>select</code> et quelques attributs comme <code>id</code> et <code>name</code>.
+Pour identifier cet élément, le localisateur <code>Id</code> suffit :</p>
+<pre><code class="lang-csharp">//Identify element with Id
+var SelectLanguage = new WebElementDescription(driver)
+{
+    Id = &quot;language&quot;
+};
+
+//Select an option by value attribute
+SelectLanguage.SelectByValue(&quot;fr&quot;);
+//Or Select an option by displayed text
+SelectLanguage.SelectByText(&quot;Français&quot;);
+</code></pre>
+<h3 id="identifier-les-éléments-avec-plusieurs-localisateurs">Identifier les éléments avec plusieurs localisateurs</h3>
+<p>Il est fortement recommandé que les équipes de développement et de test travaillent ensemble pour améliorer la testabilité de l'application testée. Cela consiste à baliser les éléments d'interface afin qu'ils puissent être facilement identifiés par le script de test.
+Mais il n'est pas toujours facile, pour les testeurs, de disposer d'éléments correctement balisés. Pour résoudre ce problème, le framework WebEngine simplifie l'identification des éléments Web à l'aide de plusieurs localisateurs :</p>
+<p>Par exemple, pour identifier l'élément <code>div</code> suivant, il n'y a ni <code>id</code> ni <code>name</code>. Mais nous pouvons identifier cet élément par son TagName et sa Class.
+<img src="../images/web-element-multiple.png" alt="Élément Web avec plusieurs localisateurs"></p>
+<pre><code class="lang-csharp">//Identify element with multiple locators
+var SelectLanguage = new WebElementDescription(driver)
+{
+    TagName = &quot;div&quot;,
+    ClassName = &quot;class1 class2&quot;
+};
+</code></pre>
+<p>Le framework WebEngine filtrera les éléments du DOM, d'abord par nom de balise, puis par nom de classe.
+Si nécessaire, vous pouvez utiliser toute combinaison de localisateurs fournis par le framework pour identifier les éléments.</p>
+<h3 id="identifier-les-éléments-avec-des-attributs-html-non-standard">Identifier les éléments avec des attributs HTML non standard</h3>
+<p>Parfois (notamment lorsque l'interface Web est composée par des frameworks JavaScript), un élément ne possède aucun localisateur exploitable pris en charge nativement.
+Par exemple : l'élément <code>button</code> suivant n'a ni <code>id</code>, ni <code>name</code>, ni <code>class</code>, ni aucun autre attribut HTML standard.
+<img src="../images/web-element-attribute.png" alt="Attribut d'un élément Web"></p>
+<p>Pour identifier cet élément, nous pouvons utiliser le localisateur <code>HtmlAttribute</code>.</p>
+<pre><code class="lang-csharp">var customDiv = new WebElementDescription(driver)
+{
+    Attributes = new HtmlAttribute[]
+    {
+        new HtmlAttribute(&quot;custom_name&quot;, &quot;scroll_intoview&quot;),
+    }
+};
+</code></pre>
+<p>Avec le localisateur d'attributs HTML, vous pouvez littéralement identifier n'importe quel élément en HTML. Choisir la combinaison de localisateurs la plus simple et la plus stable est essentiel pour maintenir votre script.</p>
+<h2 id="identifier-plusieurs-éléments-web">Identifier plusieurs éléments Web</h2>
+<p>Avec les localisateurs ci-dessus, vous pouvez identifier un élément Web unique avec lequel interagir.</p>
+<p>Mais vous aurez parfois besoin d'identifier plusieurs éléments, par exemple pour parcourir les éléments d'une liste ou récupérer toutes les options d'un groupe de boutons radio. Pour identifier plusieurs éléments Web, vous utiliserez exactement la même méthode.</p>
+<p>Dans l'exemple ci-dessous, nous voulons identifier les options disponibles du groupe de boutons radio (dont toutes les options partagent le même <code>name</code>).
+<img src="../images/web-element-multielements.png" alt="Plusieurs éléments Web"></p>
+<p>Nous pouvons utiliser la méthode suivante pour identifier ce groupe de boutons radio et effectuer <code>CheckByValue</code> afin de sélectionner l'option CSS.</p>
+<pre><code class="lang-csharp">var radioGroup = new WebElementDescription(driver)
+{
+    Name = &quot;fav_language&quot;
+};
+
+//Checks the option where value=&quot;CSS&quot;
+var check = radioGroup.CheckByValue(&quot;CSS&quot;);  
+
+//Find all elements matches the current description (populates IWebElement of 3 options)
+var elements = radioGroup.FindElements(); 
+</code></pre>
+<div class="WARNING">
+<h5>Warning</h5>
+<p>Lorsque la description d'un élément correspond à plusieurs éléments,
+l'appel de méthodes prévues pour un seul élément, comme <code>Click()</code> ou <code>SetValue()</code>, lèvera une exception InvalidSelectorException.</p>
+</div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/tutorials/web-elements.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

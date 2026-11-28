@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Utilisation du compl&#233;ment WebEngine pour Excel | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Utilisation du compl&#233;ment WebEngine pour Excel | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="utilisation-du-complément-webengine-pour-excel">Utilisation du complément WebEngine pour Excel</h1>
+
+<div class="NOTE">
+<h5>Note</h5>
+<p>Le complément Excel est désormais développé avec <strong>Excel-DNA</strong> et cible Excel 64 bits sur Windows.
+Il remplace l'ancien complément VSTO tout en conservant le même format de feuille de calcul et le même fichier de paramètres.</p>
+</div>
+<p>Dans de nombreuses entreprises, Excel est largement utilisé pour traiter des données. De nombreuses équipes de test l'utilisent pour gérer les données de test des tests manuels ou automatisés.
+Le complément Excel de Web Engine a été conçu pour gérer facilement les données de test et exécuter des tests sur l'ordinateur local.</p>
+<p>Le complément peut être utilisé par tous les membres de l'équipe :</p>
+<ul>
+<li>Les testeurs et les Product Owners peuvent définir et maintenir les données de test, lancer des tests automatisés et observer leur exécution.</li>
+<li>Les ingénieurs en automatisation de tests et les développeurs peuvent développer et déboguer la solution de test.</li>
+</ul>
+<h2 id="vue-densemble">Vue d'ensemble</h2>
+<p><img src="../images/excel-addin.png" alt="Complément Excel"></p>
+<p>Le complément Excel vous permet de :</p>
+<ul>
+<li>Exporter les données de test d'Excel vers des fichiers xml.</li>
+<li>Lancer des exécutions de tests.</li>
+<li>Définir les options de génération et d'exécution.</li>
+<li>Générer des extraits de code pour faciliter la maintenance.</li>
+</ul>
+<div class="IMPORTANT">
+<h5>Important</h5>
+<p>La solution d'automatisation de tests ne consomme PAS le format Excel comme données de test.
+Les données de test et les variables d'environnement sont toujours fournies au format XML, exportées via le complément.</p>
+</div>
+<h2 id="installer-le-complément-excel-de-webengine">Installer le complément Excel de WebEngine</h2>
+<p>La dernière version du complément Excel est disponible sur la page des versions GitHub : <a href="https://github.com/AxaFrance/webengine-dotnet/releases">https://github.com/AxaFrance/webengine-dotnet/releases</a></p>
+<p>Consultez <a href="excel-install.html">Installer le complément</a> pour les étapes d'installation du fichier XLL et le prérequis relatif au .NET 8 Desktop Runtime.</p>
+<h2 id="exemple-de-fichier-de-données-de-test">Exemple de fichier de données de test</h2>
+<p>Vous pouvez télécharger un exemple de fichier de données de test ici : <a href="../files/WebEngine-TestData.xlsx">WebEngine-TestData.xlsx</a>, puis suivre les articles listés dans ce chapitre pour comprendre la structure du fichier de données de test.</p>
+<p>Dans ce chapitre, vous trouverez également des détails sur :</p>
+<ul>
+<li><a href="excel-addin-export.html">Exporter les données de test</a></li>
+<li><a href="excel-addin-settings.html">Paramètres</a></li>
+<li><a href="excel-addin-launch.html">Lancer un test depuis Excel</a></li>
+<li><a href="excel-addin-tools.html">Outils intégrés</a></li>
+</ul>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/excel-addin.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

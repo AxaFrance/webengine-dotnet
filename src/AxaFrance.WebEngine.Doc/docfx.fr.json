@@ -1,0 +1,64 @@
+{
+  "build": {
+    "globalMetadata": {
+      "_appTitle": "AXA - WebEngine Test Framework (Français)",
+      "_appFooter": "Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href=\"https://axafrance.github.io/webengine-dotnet/\">English</a> &nbsp;|&nbsp; <a href=\"https://axafrance.github.io/webengine-dotnet/fr/\">Français</a>",
+      "_lang": "fr-FR"
+    },
+    "content": [
+      {
+        "files": [
+          "api_net/**.yml",
+          "api_net/index.md"
+        ]
+      },
+      {
+        "files": [
+          "api_java/**.yml",
+          "api_java/index.md"
+        ]
+      },
+      {
+        "files": [
+          "**/*.md",
+          "**/toc.yml"
+        ],
+        "src": "fr",
+        "dest": "."
+      }
+    ],
+    "resource": [
+      {
+        "files": [
+          "images/**",
+          "files/**",
+          "demo/**"
+        ]
+      }
+    ],
+    "overwrite": [
+      {
+        "files": [
+          "api_net/**.md",
+          "api_java/**.md",
+          "namespaces/**.md"
+        ],
+        "exclude": [
+          "obj/**",
+          "docs/**"
+        ]
+      }
+    ],
+    "dest": "../../docs/fr",
+    "globalMetadataFiles": [],
+    "fileMetadataFiles": [],
+    "template": [
+      "default",
+      "templates/material"
+    ],
+    "postProcessors": [],
+    "noLangKeyword": false,
+    "keepFileLink": false,
+    "cleanupCacheHistory": false
+  }
+}

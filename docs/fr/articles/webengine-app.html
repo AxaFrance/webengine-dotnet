@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Tester des applications mobiles | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Tester des applications mobiles | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="tester-des-applications-mobiles">Tester des applications mobiles</h1>
+
+<p>Si vous êtes déjà familiarisé avec l'automatisation des applications Web,
+il n'est pas difficile de créer des solutions d'automatisation de tests pour les applications natives ou hybrides.
+À l'instar des fonctionnalités fournies dans <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.html">AxaFrance.WebEngine.Web</a>,
+le framework WebEngine expose une API similaire dans l'espace de noms <a class="xref" href="../api_net/AxaFrance.WebEngine.MobileApp.html">AxaFrance.WebEngine.MobileApp</a>.</p>
+<p>L'API fournie dans l'espace de noms MobileApp est basée sur Appium 5.0.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>La bibliothèque MobileApp permet de tester des applications mobiles natives. Les applications sont fournies sous forme de paquet APK ou IPA.
+Pour tester des applications Web dans un navigateur Web, veuillez utiliser la bibliothèque <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.html">AxaFrance.WebEngine.Web</a>.</p>
+</div>
+<p>Pour tester des applications mobiles avec le framework WebEngine, vous devez disposer des connaissances préalables suivantes :</p>
+<ul>
+<li>Des connaissances de base sur les appareils Android et iOS.</li>
+<li>Être capable d'utiliser <a href="https://github.com/appium/appium-inspector">Appium Inspector</a> pour identifier les éléments de l'interface utilisateur.</li>
+<li>Avoir des connaissances de base sur Selenium WebDriver, en C# ou en Java.</li>
+</ul>
+<h2 id="utiliser-appfactory-pour-gérer-le-paquet-dapplication-et-la-connexion-à-lappareil">Utiliser AppFactory pour gérer le paquet d'application et la connexion à l'appareil</h2>
+<p><a class="xref" href="../api_net/AxaFrance.WebEngine.MobileApp.AppFactory.html">AppFactory</a> permet d'initialiser la connexion au device cloud et le téléversement du paquet d'application.</p>
+<p>Avant de lancer les tests automatisés sur des appareils mobiles, vous devez indiquer au serveur Appium de démarrer l'application à tester.
+Ou, si l'application n'est pas encore installée, de l'installer.
+Le framework WebEngine peut téléverser le paquet de l'application vers les plateformes compatibles ; cette action est automatique selon le fournisseur de la plateforme et renvoie le véritable <code>AppId</code> à utiliser pour se connecter aux appareils distants.</p>
+<p>Vous pouvez ensuite utiliser <a class="xref" href="../api_net/AxaFrance.WebEngine.MobileApp.AppFactory.html#AxaFrance_WebEngine_MobileApp_AppFactory_GetDriver_AxaFrance_WebEngine_Platform_">GetDriver(Platform)</a> pour obtenir un AppiumDriver afin d'interagir avec les scripts de test.
+Selon vos paramètres de test, l'AppiumDriver peut être :</p>
+<ul>
+<li>&lt;xref:OpenQA.Selenium.Appium.iOS.IOSDriver&gt; si vous testez sur des appareils iOS. Dans ce cas, WebEngine utilise XCUITest comme moteur d'automatisation natif.</li>
+<li>&lt;xref:OpenQA.Selenium.Appium.Android.AndroidDriver&gt; si vous testez sur des appareils Android. Dans ce cas, WebEngine utilise UIAutomator2 comme moteur d'automatisation natif.</li>
+</ul>
+<h2 id="utiliser-elementdescription-pour-gérer-lidentification-des-objets-dapplication">Utiliser ElementDescription pour gérer l'identification des objets d'application</h2>
+<p><a class="xref" href="../api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html">AppElementDescription</a>, qui hérite de <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.ElementDescription.html">ElementDescription</a>, permet d'identifier facilement et efficacement les objets de test d'une application (bouton, zone de texte, libellé ou autres éléments).</p>
+<p>Prenons l'exemple suivant : nous voulons identifier le bouton situé en bas de l'écran, tel que nous l'avons obtenu depuis Appium Inspector
+<img src="../images/app-element.png" alt="App Element"></p>
+<p>Cet élément peut être identifié comme suit :</p>
+<div class="tabGroup" id="tabgroup_1">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_1_ednet" role="tab" aria-controls="tabpanel_1_ednet" data-tab="ednet" tabindex="0" aria-selected="true">.NET</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_1_edjava" role="tab" aria-controls="tabpanel_1_edjava" data-tab="edjava" tabindex="-1">JAVA</a>
+</li>
+</ul>
+<section id="tabpanel_1_ednet" role="tabpanel" data-tab="ednet">
+
+<pre><code class="lang-csharp">//In C#, you can declare the app element with any combination of properties
+var btnCity = new AppElementDescription(driver)
+{
+    Id = &quot;com.google.Android.deskclock:id/fab&quot;
+};
+
+//then perform any actions on this object.
+btnCity.Click();
+</code></pre>
+</section>
+<section id="tabpanel_1_edjava" role="tabpanel" data-tab="edjava" aria-hidden="true" hidden="hidden">
+
+<pre><code class="lang-java">/* In Java you can declare the Web Element by using a builder. */
+AppElementDescription btnCity = new AppElementDescription.builder()
+    .useDriver(driver)
+    .id(&quot;com.google.Android.deskclock:id/fab&quot;)
+    .build();
+
+/* then perform any actions on this object. */
+btnCity.click();
+</code></pre>
+</section>
+</div>
+<h2 id="utiliser-pagemodel-pour-stocker-les-objets-de-test">Utiliser PageModel pour stocker les objets de test</h2>
+<p>Comme pour les tests d'applications Web, vous pouvez stocker tous les <a class="xref" href="../api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html">AppElementDescription</a> utilisés dans un script dans des <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.PageModel.html">PageModel</a>.</p>
+<p>Si vous travaillez sur des applications hybrides, vous pouvez même mixer <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.WebElementDescription.html">WebElementDescription</a> et <a class="xref" href="../api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html">AppElementDescription</a> dans le même PageModel.</p>
+<h2 id="applications-hybrides">Applications hybrides</h2>
+<p>Une application hybride est une application qui contient des WebViews. Pendant le test, vous pouvez avoir besoin de basculer vers les vues Web, d'effectuer une action, puis de revenir en arrière.
+Pour changer de contexte, utilisez <a class="xref" href="../api_net/AxaFrance.WebEngine.MobileApp.AppFactory.html#AxaFrance_WebEngine_MobileApp_AppFactory_SwitchContext_OpenQA_Selenium_Appium_AppiumDriver_System_String_System_Int32_">SwitchContext(AppiumDriver, string, int)</a>.</p>
+<h2 id="projet-dexemple">Projet d'exemple</h2>
+<p>Des projets d'exemple sont disponibles dans différents langages et avec différentes approches de test, veuillez suivre ce lien :
+<a href="../tutorials/toc-sample.html">Sample Projects</a></p>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/webengine-app.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

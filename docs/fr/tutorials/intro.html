@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Tutoriels et exemples | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Tutoriels et exemples | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="tutoriels-et-exemples">Tutoriels et exemples</h1>
+
+<p>Dans cette série de documentation, nous verrons comment développer des solutions d'automatisation de tests avec le framework WebEngine, et comment ce framework peut vous aider à construire ces solutions plus facilement et plus rapidement.</p>
+<h2 id="selenium-webdriver">Selenium WebDriver</h2>
+<p>Le framework AxaFrance WebEngine repose sur Selenium WebDriver. Dans ce document, nous partons du principe que vous connaissez déjà les concepts de base de Selenium suivants :</p>
+<ul>
+<li>Stratégies de localisation : utiliser le nom de classe, le sélecteur CSS, l'Id, le Name, le XPath ou d'autres localisateurs pour identifier un ou plusieurs éléments spécifiques dans le DOM.</li>
+<li>Recherche d'éléments Web : via les fonctions FindElement (by id, by name, by xpath, etc.)</li>
+<li>Interactions : comme cliquer sur un bouton, remplir une zone de texte, sélectionner une option dans un groupe de boutons radio...</li>
+</ul>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Dans ces tutoriels, nous ne traiterons pas les concepts de base de Selenium et Selenium WebDriver. Pour ces sujets, veuillez consulter la <a href="https://www.selenium.dev/documentation/">documentation de Selenium</a></p>
+<p>Pour les concepts liés au mobile, veuillez consulter la <a href="https://appium.io/docs/en/about-appium/intro/">documentation d'Appium</a></p>
+</div>
+<h2 id="concepts-de-base">Concepts de base</h2>
+<p>Comprenez les concepts de base concernant :</p>
+<ul>
+<li><a href="web-elements.html">Comment identifier les éléments d'interface d'une application Web</a></li>
+<li><a href="app-elements.html">Comment identifier les éléments d'interface d'une application mobile</a></li>
+<li><a href="page-model.html">Comment organiser les éléments d'interface dans un page model</a></li>
+<li>Comment initialiser le Web Driver pour les <a href="web-driver.html">tests Web</a> et les <a href="appium-driver.html">tests d'applications mobiles</a></li>
+<li><a href="secure-password.html">Gérer les mots de passe sensibles dans les données de test</a></li>
+<li><a href="../articles/github-copilot.html">Utiliser le serveur MCP pour l'automatisation de navigateur assistée par l'IA</a></li>
+</ul>
+<h2 id="approches-de-test-et-projets-dexemple">Approches de test et projets d'exemple</h2>
+<p>Vous ne savez pas quelle approche choisir ? Voici un guide rapide :</p>
+<table>
+<thead>
+<tr>
+<th>Approche</th>
+<th>Idéal pour</th>
+<th>Réutilisabilité</th>
+<th>Données de test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Script linéaire</strong></td>
+<td>Scripts rapides, tests de style unitaire</td>
+<td>Faible</td>
+<td>Codées en dur</td>
+</tr>
+<tr>
+<td><strong>Gherkin / BDD</strong></td>
+<td>Tests d'acceptation de fonctionnalités dans les équipes BDD</td>
+<td>Moyenne</td>
+<td>Dans le scénario</td>
+</tr>
+<tr>
+<td><strong>Piloté par mots-clés</strong></td>
+<td>Tests de bout en bout complexes</td>
+<td>Élevée</td>
+<td>Facultatives</td>
+</tr>
+<tr>
+<td><strong>Mots-clés + piloté par les données</strong></td>
+<td>Grandes suites de régression, multi-environnements</td>
+<td>La plus élevée</td>
+<td>Excel / externes</td>
+</tr>
+</tbody>
+</table>
+<div class="TIP">
+<h5>Tip</h5>
+<p>Pour la plupart des projets de test professionnels de bout en bout, la combinaison <strong>Piloté par mots-clés + piloté par les données</strong> est recommandée. Elle offre la plus grande réutilisabilité et le coût de maintenance à long terme le plus faible.</p>
+</div>
+<ul>
+<li><a href="keyworddriven.html">Introduction à la méthode de test pilotée par mots-clés</a></li>
+<li>Solutions de contournement en utilisant différentes approches comme suit</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Approche de test</th>
+<th>Exemple .NET</th>
+<th>Exemple Java</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Approche de script linéaire</td>
+<td><a href="linear-script-cs.html">Script linéaire .NET</a></td>
+<td><a href="linear-script-java.html">Script linéaire JAVA</a></td>
+</tr>
+<tr>
+<td>Approche structurée (Gherkin)</td>
+<td><a href="gherkin-cs.html">Specflow</a></td>
+<td><a href="gherkin-java.html">JUnit</a></td>
+</tr>
+<tr>
+<td>Approche pilotée par mots-clés</td>
+<td><a href="keyword-driven-cs.html">Piloté par mots-clés</a></td>
+<td><a href="keyword-driven-java.html">Piloté par mots-clés</a></td>
+</tr>
+<tr>
+<td>Approche pilotée par les données</td>
+<td><a href="data-driven-cs.html">Piloté par les données</a></td>
+<td><a href="data-driven-java.html">Piloté par les données</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="pour-aller-plus-loin">Pour aller plus loin</h2>
+<p>Une fois que vous disposez d'un projet d'automatisation de tests fonctionnel, explorez ces sujets pour rendre votre solution prête pour la production :</p>
+<ul>
+<li><a href="../articles/appsettings.html">Configuration des tests (appsettings.json)</a> — options de navigateur, connexion au grid, clé de chiffrement</li>
+<li><a href="ci-cd.html">Intégration avec les pipelines CI/CD</a> — exécutez vos tests automatiquement à chaque build</li>
+<li><a href="../articles/best-practices.html">Bonnes pratiques intégrées</a> — aperçu de toutes les pratiques implémentées par le framework pour vous</li>
+<li><a href="../articles/github-copilot.html">Intégration de GitHub Copilot</a> — laissez l'IA générer des PageModels et des Actions conformes aux conventions WebEngine</li>
+</ul>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/tutorials/intro.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

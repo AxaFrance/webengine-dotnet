@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Approche de test pilot&#233;e par mots-cl&#233;s (Java/Spring boot) | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Approche de test pilot&#233;e par mots-cl&#233;s (Java/Spring boot) | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="approche-de-test-pilotée-par-mots-clés-javaspring-boot">Approche de test pilotée par mots-clés (Java/Spring boot)</h1>
+
+<p>Cet article présente les étapes permettant de construire une solution d'automatisation basée sur l'approche de test pilotée par mots-clés avec le framework WebEngine.
+Veuillez consulter <a href="keyworddriven.html">l'approche de test pilotée par mots-clés</a> pour plus d'informations sur cette approche.</p>
+<p>Considérons que nous construisons une solution d'automatisation de tests pour l'application de souscription d'assurance habitation : <a href="http://webengine-test.azurewebsites.net/home-insurance">http://webengine-test.azurewebsites.net/home-insurance</a></p>
+<h2 id="étape-1--analyse-et-modélisation">Étape 1 : Analyse et modélisation</h2>
+<p>Dans cette étape, nous analysons l'application testée, créons des cas d'utilisation et des actions de haut niveau (mots-clés), en gardant à l'esprit que ces actions peuvent être réutilisées dans différents cas de test.</p>
+<p>Par exemple, nous pouvons décomposer le scénario de souscription d'assurance en plusieurs mots-clés d'actions de haut niveau :</p>
+<ul>
+<li>Login</li>
+<li>Search Prospect</li>
+<li>Underwriting</li>
+<li>Choose offer and options</li>
+<li>Validate contract</li>
+<li>Logout</li>
+</ul>
+<p>Pour l'action Underwriting, il y a 3 étapes :</p>
+<ul>
+<li>Localisation du logement</li>
+<li>Détails selon le type de logement : <strong>Appartement</strong> ou <strong>Maison</strong>.</li>
+<li>Et les antécédents s'il y en a</li>
+</ul>
+<p>La modélisation de l'application de souscription d'assurance habitation peut ressembler au schéma suivant :</p>
+<p><img src="../images/kd-schemas.png" alt="Schemas"></p>
+<p>Avec la modélisation, il est également nécessaire de définir les données de test à utiliser pour chaque mot-clé. Ces données de test sont manipulées dans l'application testée et permettent également de vérifier les résultats attendus.</p>
+<h2 id="étape-2--prérequis-pour-lapproche-pilotée-par-mots-clés">Étape 2 : Prérequis pour l'approche pilotée par mots-clés</h2>
+<p>JDK 8, maven et lombok</p>
+<h2 id="étape-3--créer-un-simple-projet-maven">Étape 3 : Créer un simple projet maven</h2>
+<p>Ouvrez pom.xml et collez le code ci-dessous</p>
+<pre><code class="lang-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd&quot;&gt;
+
+&lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+&lt;groupId&gt;fr.axa.automation&lt;/groupId&gt;
+&lt;artifactId&gt;sample-keyword-driven-webengine-java&lt;/artifactId&gt;
+&lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
+&lt;packaging&gt;jar&lt;/packaging&gt;
+&lt;name&gt;sample-keyword-driven-webengine-java&lt;/name&gt;
+
+  &lt;properties&gt;
+    &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;
+    &lt;start-class&gt;fr.axa.automation.Application&lt;/start-class&gt;
+
+    &lt;spring-boot-starter.version&gt;2.2.0.RELEASE&lt;/spring-boot-starter.version&gt;
+
+    &lt;spring-boot-maven-plugin.version&gt;2.5.4&lt;/spring-boot-maven-plugin.version&gt;
+    &lt;maven-compiler-plugin.version&gt;3.10.1&lt;/maven-compiler-plugin.version&gt;
+    &lt;maven-surefire-plugin.version&gt;3.0.0-M7&lt;/maven-surefire-plugin.version&gt;
+    &lt;webengine-boot-keyword-driven.version&gt;2.2.0&lt;/webengine-boot-keyword-driven.version&gt;
+  &lt;/properties&gt;
+
+  &lt;dependencies&gt;
+
+    &lt;dependency&gt;
+      &lt;groupId&gt;fr.axa.automation.webengine&lt;/groupId&gt;
+      &lt;artifactId&gt;webengine-boot-keyword-driven&lt;/artifactId&gt;
+      &lt;version&gt;${webengine-boot-keyword-driven.version}&lt;/version&gt;
+    &lt;/dependency&gt;
+
+  &lt;/dependencies&gt;
+
+  &lt;dependencyManagement&gt;
+    &lt;dependencies&gt;
+      &lt;dependency&gt;
+        &lt;!-- Import dependency management from Spring Boot --&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+        &lt;version&gt;${spring-boot-starter.version}&lt;/version&gt;
+        &lt;type&gt;pom&lt;/type&gt;
+        &lt;scope&gt;import&lt;/scope&gt;
+      &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+  &lt;/dependencyManagement&gt;
+
+  &lt;build&gt;
+    &lt;plugins&gt;
+
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+        &lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;
+        &lt;version&gt;${maven-compiler-plugin.version}&lt;/version&gt;
+      &lt;/plugin&gt;
+
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+        &lt;version&gt;${spring-boot-maven-plugin.version}&lt;/version&gt;
+        &lt;configuration&gt;
+          &lt;mainClass&gt;${start-class}&lt;/mainClass&gt;
+          &lt;classifier&gt;exec&lt;/classifier&gt;
+          &lt;excludeDevtools&gt;true&lt;/excludeDevtools&gt;
+        &lt;/configuration&gt;
+        &lt;executions&gt;
+          &lt;execution&gt;
+            &lt;goals&gt;
+              &lt;goal&gt;repackage&lt;/goal&gt;
+            &lt;/goals&gt;
+          &lt;/execution&gt;
+        &lt;/executions&gt;
+      &lt;/plugin&gt;
+
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+        &lt;artifactId&gt;maven-surefire-plugin&lt;/artifactId&gt;
+        &lt;version&gt;${maven-surefire-plugin.version}&lt;/version&gt;
+        &lt;configuration&gt;
+          &lt;useSystemClassLoader&gt;false&lt;/useSystemClassLoader&gt;
+        &lt;/configuration&gt;
+      &lt;/plugin&gt;
+
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+        &lt;artifactId&gt;maven-dependency-plugin&lt;/artifactId&gt;
+        &lt;executions&gt;
+          &lt;execution&gt;
+            &lt;id&gt;unpack&lt;/id&gt;
+            &lt;phase&gt;generate-resources&lt;/phase&gt;
+            &lt;goals&gt;
+              &lt;goal&gt;unpack&lt;/goal&gt;
+            &lt;/goals&gt;
+            &lt;configuration&gt;
+              &lt;artifactItems&gt;
+                &lt;artifactItem&gt;
+                  &lt;groupId&gt;fr.axa.automation.webengine&lt;/groupId&gt;
+                  &lt;artifactId&gt;webengine-report&lt;/artifactId&gt;
+                  &lt;version&gt;3.0.0-SNAPSHOT&lt;/version&gt;
+                  &lt;type&gt;jar&lt;/type&gt;
+                  &lt;includes&gt;html-report/**&lt;/includes&gt;
+                  &lt;outputDirectory&gt;${basedir}/src/main/resources/&lt;/outputDirectory&gt;
+                &lt;/artifactItem&gt;
+              &lt;/artifactItems&gt;
+            &lt;/configuration&gt;
+          &lt;/execution&gt;
+        &lt;/executions&gt;
+      &lt;/plugin&gt;
+
+    &lt;/plugins&gt;
+    &lt;pluginManagement&gt;
+      &lt;plugins /&gt;
+    &lt;/pluginManagement&gt;
+  &lt;/build&gt;
+&lt;/project&gt;
+</code></pre>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Exécutez la commande « mvn clean install -U »</p>
+</div>
+<h2 id="étape-3--initialiser-la-structure-du-projet">Étape 3 : Initialiser la structure du projet</h2>
+<p>Un projet de test WebEngine typique présente la structure suivante :</p>
+<table>
+<tr>
+<td width="40%" style="text-align:center">
+<p><img src="../images/java/keyword-driven/keyword-driven-project-structure.png" alt=""></p>
+</td>
+<td>
+<h4 id="model">model</h4>
+<p>Ce dossier contient tous les page models.
+Il est recommandé de créer un page model par page Web (ou écran).
+Si une page Web contient trop d'éléments d'interface à manipuler pendant le test, vous pouvez également les répartir dans différents page models.</p>
+<h4 id="action">action</h4>
+<p>Ce dossier contient tous les mots-clés d'action.</p>
+<h4 id="teststep">teststep</h4>
+<p>Étape de test associée à une action.</p>
+<h4 id="testcase">testcase</h4>
+<p>Définit les cas de test en réutilisant les mots-clés d'action.
+Un cas de test peut être réutilisé plusieurs fois avec des données de test différentes (combinaison avec l'approche pilotée par les données)</p>
+<h4 id="testsuite">Testsuite</h4>
+<p>Le point d'entrée du projet de test. Il liste les cas de test à exécuter.</p>
+</td>
+</tr>
+</table>
+<h2 id="étape-4--définir-les-page-models">Étape 4 : Définir les page models</h2>
+<p>Comme pour les autres méthodes, il est recommandé d'utiliser un page model pour séparer l'identification des objets du script de test.</p>
+<p>Veuillez consulter <a href="page-model.html">Organiser les éléments d'interface avec un Page Model</a></p>
+<ul>
+<li>Pour une application Web, utilisez <a href="web-elements.html">WebElementDescription</a></li>
+</ul>
+<p>Dans cet exemple, nous définirons un model par page.</p>
+<ul>
+<li>Veuillez consulter la section <a href="#impl%C3%A9mentation-du-mot-cl%C3%A9-login">Implémentation du mot-clé Login</a></li>
+</ul>
+<div class="tabGroup" id="tabgroup_1">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_1_login-page-model" role="tab" aria-controls="tabpanel_1_login-page-model" data-tab="login-page-model" tabindex="0" aria-selected="true">Page model de connexion</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_1_search-prospect-page-model" role="tab" aria-controls="tabpanel_1_search-prospect-page-model" data-tab="search-prospect-page-model" tabindex="-1">Page model de recherche de prospect</a>
+</li>
+</ul>
+<section id="tabpanel_1_login-page-model" role="tabpanel" data-tab="login-page-model">
+
+<pre><code class="lang-java">package fr.axa.automation.model;
+
+import fr.axa.automation.webengine.core.AbstractPageModel;
+import fr.axa.automation.webengine.core.WebElementDescription;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.FieldDefaults;
+import org.openqa.selenium.WebDriver;
+
+
+@FieldDefaults(level = AccessLevel.PUBLIC)
+public class LoginModel extends AbstractPageModel {
+
+    @Getter
+    WebElementDescription login = WebElementDescription.builder().tagName(&quot;input&quot;).name(&quot;login&quot;).build();
+
+    @Getter
+    WebElementDescription password = WebElementDescription.builder().tagName(&quot;input&quot;).name(&quot;password&quot;).build();
+
+    @Getter
+    WebElementDescription button = WebElementDescription.builder().tagName(&quot;button&quot;).innerText(&quot;Login&quot;).build();
+
+    public LoginModel(WebDriver webDriver) throws Exception {
+        populateDriver(webDriver);
+    }
+}
+</code></pre>
+</section>
+<section id="tabpanel_1_search-prospect-page-model" role="tabpanel" data-tab="search-prospect-page-model" aria-hidden="true" hidden="hidden">
+
+<pre><code class="lang-java">package fr.axa.automation.model;
+
+import fr.axa.automation.webengine.core.AbstractPageModel;
+import fr.axa.automation.webengine.core.WebElementDescription;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.FieldDefaults;
+import org.openqa.selenium.WebDriver;
+
+
+@FieldDefaults(level = AccessLevel.PUBLIC)
+public class ProspectModel extends AbstractPageModel {
+
+    @Getter
+    WebElementDescription customerId = WebElementDescription.builder().tagName(&quot;input&quot;).id(&quot;prospectId&quot;).build();
+
+    @Getter
+    WebElementDescription customerName = WebElementDescription.builder().tagName(&quot;input&quot;).name(&quot;prospectName&quot;).build();
+
+    @Getter
+    WebElementDescription searchName = WebElementDescription.builder().xPath(&quot;/html/body/div/div[2]/button&quot;).build();
+
+    public ProspectModel(WebDriver webDriver) throws Exception {
+        populateDriver(webDriver);
+    }
+}
+</code></pre>
+</section>
+</div>
+<h2 id="étape-5--développer-les-scripts-de-test">Étape 5 : Développer les scripts de test</h2>
+<p>Nous entrons maintenant dans la partie la plus intéressante : développer les scripts de test.
+Cela consiste à implémenter chaque mot-clé d'action par un script de test. Dans cet article, nous présenterons l'implémentation de 2 mots-clés :
+<code>Login</code> et <code>searching module</code></p>
+<p><code>Login</code> est un mot-clé normal qui effectue les actions suivantes :</p>
+<ul>
+<li>Se connecter à l'application.</li>
+<li>Remplir le nom d'utilisateur dans la zone de texte</li>
+<li>Remplir le mot de passe dans la zone de texte</li>
+<li>Cliquer sur le bouton &quot;Login&quot;</li>
+<li>Vérifier que la connexion a réussi</li>
+</ul>
+<p>Cette action nécessite 3 paramètres : l'<code>URL</code> de l'application, <code>Username</code> et <code>Password</code></p>
+<p><code>searching module</code> est une page de recherche de client :
+Saisissez le nom ou l'identifiant du client
+Cliquez sur le bouton &quot;search&quot;</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Dans ce tutoriel, nous utiliserons des données de test codées en dur à des fins de démonstration.</p>
+<p>Les données de test externalisées et la suite de tests dynamique seront abordées dans <a href="data-driven-cs.html">l'approche de test pilotée par les données</a></p>
+</div>
+<h3 id="implémentation-du-mot-clé-login">Implémentation du mot-clé <code>Login</code></h3>
+<div class="tabGroup" id="tabgroup_2">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_2_login-page" role="tab" aria-controls="tabpanel_2_login-page" data-tab="login-page" tabindex="0" aria-selected="true">Page de connexion</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_2_login-action" role="tab" aria-controls="tabpanel_2_login-action" data-tab="login-action" tabindex="-1">Action de connexion</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_2_login-step" role="tab" aria-controls="tabpanel_2_login-step" data-tab="login-step" tabindex="-1">Étape de connexion</a>
+</li>
+</ul>
+<section id="tabpanel_2_login-page" role="tabpanel" data-tab="login-page">
+
+<p><img src="../images/kd-login-web.png" alt="Login Web page"></p>
+</section>
+<section id="tabpanel_2_login-action" role="tabpanel" data-tab="login-action" aria-hidden="true" hidden="hidden">
+
+<pre><code class="lang-java">package fr.axa.automation.action;
+
+import fr.axa.automation.model.LoginModel;
+import fr.axa.automation.webengine.core.AbstractActionWebBase;
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
+
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class LoginAction extends AbstractActionWebBase {
+    LoginModel loginModel;
+
+    public LoginAction() {
+    }
+
+    @Override
+    public void doAction() throws Exception {
+        loginModel = new LoginModel(getWebDriver());
+        getWebDriver().get(&quot;http://webengine-test.azurewebsites.net/home-insurance/&quot;);
+        loginModel.getLogin().sendKeys(&quot;test&quot;);
+        loginModel.getPassword().sendKeys(&quot;test&quot;);
+        screenShot();
+        loginModel.getButton().click();
+        addInformation(&quot;First step succeed&quot;);
+    }
+
+    @Override
+    public boolean doCheckpoint() throws Exception {
+        return true;
+    }
+}
+</code></pre>
+</section>
+<section id="tabpanel_2_login-step" role="tabpanel" data-tab="login-step" aria-hidden="true" hidden="hidden">
+
+<pre><code class="lang-java">package fr.axa.automation.teststep;
+
+import fr.axa.automation.action.LoginAction;
+import fr.axa.automation.webengine.core.IAction;
+import fr.axa.automation.webengine.core.ITestStep;
+
+public class LoginStep implements ITestStep {
+  @Override
+  public Class&lt;? extends IAction&gt; getAction() {
+      return LoginAction.class;   
+  }
+}
+</code></pre>
+</section>
+</div>
+<h3 id="implémentation-du-mot-clé-searching-module">Implémentation du mot-clé <code>searching module</code></h3>
+<div class="tabGroup" id="tabgroup_3">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_3_searching-module-page" role="tab" aria-controls="tabpanel_3_searching-module-page" data-tab="searching-module-page" tabindex="0" aria-selected="true">Page du module de recherche</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_3_searching-module-action" role="tab" aria-controls="tabpanel_3_searching-module-action" data-tab="searching-module-action" tabindex="-1">Action du module de recherche</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_3_searching-module-step" role="tab" aria-controls="tabpanel_3_searching-module-step" data-tab="searching-module-step" tabindex="-1">Étape du module de recherche</a>
+</li>
+</ul>
+<section id="tabpanel_3_searching-module-page" role="tabpanel" data-tab="searching-module-page">
+
+<p><img src="../images/search-prospect.png" alt=""></p>
+</section>
+<section id="tabpanel_3_searching-module-action" role="tabpanel" data-tab="searching-module-action" aria-hidden="true" hidden="hidden">
+
+<pre><code class="lang-java">package fr.axa.automation.action;
+
+import fr.axa.automation.model.ProspectModel;
+import fr.axa.automation.webengine.core.AbstractActionWebBase;
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
+
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class ProspectAction extends AbstractActionWebBase {
+  ProspectModel prospectModel;
+
+  public ProspectAction() {
+  }
+
+  @Override
+  public void doAction() throws Exception {
+    prospectModel = new ProspectModel(getWebDriver());
+    prospectModel.getCustomerName().sendKeys(&quot;Nicolas&quot;);
+    prospectModel.getSearchName().click();
+    screenShot();
+    addInformation(&quot;Prospect step succeed&quot;);
+  }
+
+  @Override
+  public boolean doCheckpoint() throws Exception {
+    return true;
+  }
+}
+</code></pre>
+</section>
+<section id="tabpanel_3_searching-module-step" role="tabpanel" data-tab="searching-module-step" aria-hidden="true" hidden="hidden">
+
+<pre><code class="lang-java">package fr.axa.automation.teststep;
+
+
+import fr.axa.automation.action.ProspectAction;
+import fr.axa.automation.webengine.core.IAction;
+import fr.axa.automation.webengine.core.ITestStep;
+
+public class ProspectStep implements ITestStep {
+    @Override
+    public Class&lt;? extends IAction&gt; getAction() {        
+        return ProspectAction.class;
+    }
+}
+</code></pre>
+</section>
+</div>
+<h2 id="étape-6--définir-les-cas-de-test">Étape 6 : Définir les cas de test</h2>
+<p>Le cas de test hérite de &quot;fr.axa.automation.webengine.core.ITestCase&quot; pour disposer des comportements courants des tests Web, tels que : la vérification du WebDriver, l'ouverture du navigateur avant le test et sa fermeture après le test.
+Il définit également quels mots-clés seront exécutés les uns après les autres. Selon la modélisation, le cas de test ressemblera à l'extrait de code suivant :</p>
+<pre><code class="lang-java">package fr.axa.automation.testcase;
+
+import fr.axa.automation.teststep.LoginStep;
+import fr.axa.automation.teststep.ProspectStep;
+import fr.axa.automation.webengine.core.ITestCase;
+import fr.axa.automation.webengine.core.ITestStep;
+
+import java.util.Arrays;
+import java.util.List;
+
+public class FindProspectTestCase implements ITestCase {
+
+    @Override
+    public List&lt;? extends ITestStep&gt; getTestStepList() {
+        return Arrays.asList(   new LoginStep(),
+                                new ProspectStep());
+    }
+}
+</code></pre>
+<h2 id="étape-7--définir-la-suite-de-tests">Étape 7 : Définir la suite de tests</h2>
+<p>Une suite de tests définit une liste de cas de test à exécuter.
+Un cas de test peut être utilisé plusieurs fois avec des données de test différentes.
+Un seul <code>TestSuite</code> est autorisé par projet.</p>
+<p>Dans cet exemple, nous n'utilisons pas de données de test externalisées ; toutes les données de test sont codées en dur dans le mot-clé d'action.
+Dans ce cas, nous fournirons une liste codée en dur de cas de test avec le nom :</p>
+<pre><code class="lang-java">package fr.axa.automation.testsuite;
+
+import fr.axa.automation.testcase.FindProspectTestCase;
+import fr.axa.automation.webengine.core.AbstractTestSuite;
+import fr.axa.automation.webengine.core.ITestCase;
+
+import java.util.AbstractMap;
+import java.util.ArrayList;
+import java.util.List;
+
+public class TestSuite extends AbstractTestSuite {
+
+    public static final String FIND_PROSPECT_TEST_CASE = &quot;FIND_PROSPECT&quot;; //Test case defined in data.xml
+
+    @Override
+    public List&lt;AbstractMap.SimpleEntry&lt;String, ? extends ITestCase&gt;&gt; getTestCaseList() {
+        List&lt;AbstractMap.SimpleEntry&lt;String, ? extends ITestCase&gt;&gt; testCaseList = new ArrayList();
+        testCaseList.add(new AbstractMap.SimpleEntry&lt;String, ITestCase&gt;(FIND_PROSPECT_TEST_CASE,new FindProspectTestCase()));
+        return testCaseList;
+    }
+}
+</code></pre>
+<div class="NOTE">
+<h5>Note</h5>
+<p>L'utilisation de données de test codées en dur et d'une liste de cas de test codée en dur est uniquement destinée à la démonstration.
+Dans un projet réel, il est fortement recommandé d'utiliser des variables dans chaque mot-clé et d'exécuter les tests de manière dynamique pilotée par des données externes.
+Veuillez consulter <a href="data-driven-cs.html">l'approche de test pilotée par les données</a> une fois ce tutoriel terminé.</p>
+</div>
+<h2 id="étape-8--définir-le-démarrage-de-lapplication">Étape 8 : Définir le démarrage de l'application</h2>
+<p>C'est la classe principale permettant d'exécuter votre solution.
+Vous n'avez qu'à copier et coller le code ci-dessous.</p>
+<pre><code class="lang-java">package fr.axa.automation;
+
+import fr.axa.automation.webengine.boot.BootProject;
+import fr.axa.automation.webengine.logger.LoggerService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+
+@SpringBootApplication
+public class Application implements CommandLineRunner {
+
+    final LoggerService loggerService;
+
+    final BootProject bootProject;
+
+    @Autowired
+    public Application(LoggerService loggerService, BootProject bootProject) {
+        this.loggerService = loggerService;
+        this.bootProject = bootProject;
+    }
+
+    public static void main(String[] args) {
+        new SpringApplicationBuilder(Application.class).web(WebApplicationType.NONE).run(args);
+    }
+
+    @Override
+    public void run(String... args) throws Exception {
+        loggerService.info(&quot;Temporary directory application: &quot;+System.getProperty(&quot;java.io.tmpdir&quot;));
+        bootProject.runFromProject(args);
+    }
+}
+</code></pre>
+<h2 id="étape-9--exécuter-la-solution">Étape 9 : Exécuter la solution</h2>
+<p>Exécutez la classe Application</p>
+<p>Vous pouvez ensuite définir des points d'arrêt dans le code pour déboguer pas à pas.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Lorsque les données de test sont externalisées, vous pouvez exécuter les cas de test dynamiquement depuis Excel via le complément WebEngine pour Excel.
+Pour plus d'informations sur l'ancien complément Excel, veuillez consulter <a href="../articles/excel-addin.html">Utilisation du complément WebEngine pour Excel</a></p>
+</div>
+<h2 id="étape-10--visualiser-les-rapports">Étape 10 : Visualiser les rapports</h2>
+<p>Après l'exécution, le journal est généré dans le dossier indiqué. Vous pouvez l'ouvrir avec Edge pour voir les détails et même les captures d'écran :</p>
+<p><img src="../images/java/keyword-driven/result-keyword-driven-test.png" alt=""></p>
+<p>Lors de l'exécution, vous pouvez ajouter <code>-showReport</code> pour ouvrir le rapport HTML après l'exécution des tests.</p>
+<h2 id="résumé">Résumé</h2>
+<p>Comme vous pouvez le voir, cette méthode prend plus de temps pour automatiser le premier cas de test. Mais à long terme, vous disposez d'un projet de test bien structuré et modélisé, plus facile à améliorer et à maintenir. Nous recommandons cette approche pour les scénarios de bout en bout complexes.</p>
+<p>MAIS ce n'est pas terminé. Dans ce tutoriel, tout est codé en dur :</p>
+<ul>
+<li>L'URL est codée en dur ; vous souhaiterez peut-être tester dans plusieurs environnements de test</li>
+<li>Les données de test sont codées en dur ; vous souhaiterez peut-être exécuter le cas de test avec d'autres combinaisons de données de test</li>
+<li>La suite de tests est codée en dur ; vous souhaiterez peut-être exécuter un, plusieurs ou tous les cas de test selon les besoins.</li>
+<li>La logique est codée en dur ; vous souhaiterez peut-être modifier une partie de la logique du script selon les données de test.
+Dans l'article suivant <a href="data-driven-cs.html">Approche pilotée par les données</a>, nous convertirons toutes ces parties codées en dur en éléments dynamiques.</li>
+</ul>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Le projet d'exemple de cet article se trouve dans sample-keyword-driven</p>
+</div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/tutorials/keyword-driven-java.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

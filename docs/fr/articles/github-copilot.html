@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Utiliser GitHub Copilot avec le framework WebEngine | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Utiliser GitHub Copilot avec le framework WebEngine | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="utiliser-github-copilot-avec-le-framework-webengine">Utiliser GitHub Copilot avec le framework WebEngine</h1>
+
+<p>Cette documentation explique comment tirer parti de GitHub Copilot pour la complétion de code et l'assistance à la rédaction de scripts d'automatisation de tests avec le framework WebEngine. Elle garantit également que tous les scripts générés sont conformes aux bonnes pratiques de l'automatisation des tests. Nous détaillons ci-dessous la configuration, la structure et les directives permettant d'optimiser la compréhension contextuelle de Copilot pour l'automatisation des tests.</p>
+<h2 id="ajouter-les-instructions-github-à-votre-dépôt">Ajouter les instructions GitHub à votre dépôt</h2>
+<p>Dans votre projet d'automatisation de tests, créez un nouveau dossier nommé <code>.github</code> à la racine de votre dépôt.
+Dans ce dossier, copiez <code>copilot-instructions.md</code> depuis le dépôt WebEngine vers votre projet.
+Après avoir redémarré Visual Studio ou Visual Studio Code, Copilot utilisera les instructions de ce fichier pour vous aider à rédiger vos scripts d'automatisation de tests.</p>
+<h2 id="quels-sont-les-changements-apportés-par-ce-fichier-dinstructions-">Quels sont les changements apportés par ce fichier d'instructions ?</h2>
+<p>Le fichier instructions.md a été ajouté au projet pour fournir à Copilot un contexte détaillé sur WebEngine. Cela garantit que les suggestions de code sont adaptées au framework et conformes aux bonnes pratiques.</p>
+<h3 id="points-clés-du-fichier-instructionsmd">Points clés du fichier instructions.md</h3>
+<ul>
+<li>Contexte : décrit l'utilisation de WebEngine avec Selenium WebDriver pour l'automatisation des tests.</li>
+<li>Approches de test : met l'accent sur les tests Keyword-Driven et BDD, avec une préférence pour la première.</li>
+<li>Bonnes pratiques :
+<ul>
+<li>Utiliser le motif de conception Page Object Model (POM).</li>
+<li>Éviter les localisateurs codés en dur ; utiliser ElementDescription ou AppElementDescription.</li>
+<li>Externaliser les données de test et y accéder via le paramétrage.</li>
+<li>Tirer parti des fonctions natives de WebEngine autant que possible.</li>
+<li>Organiser les fichiers du projet dans des dossiers prédéfinis pour une meilleure maintenabilité.</li>
+</ul>
+</li>
+</ul>
+<h3 id="exemple-de-requête">Exemple de requête</h3>
+<p>Vous pouvez demander à Copilot de générer des scripts d'automatisation de tests en fournissant une brève description des actions ; vous pouvez même copier-coller le code HTML dans la fenêtre de conversation.
+Copilot suivra les directives spécifiées dans le fichier d'instructions pour générer du code conforme aux bonnes pratiques :</p>
+<ul>
+<li>Générer des Page Object Models pour les pages Web et définir les éléments avec ElementDescription.</li>
+<li>Générer des SharedActions pour les actions réutilisables dans les cas de test.</li>
+<li>etc.</li>
+</ul>
+<p>Tout le code généré sera placé dans les dossiers appropriés selon la structure de projet définie dans les instructions.</p>
+<pre><code class="lang-text">&lt;ProjectFolder&gt;
+│
+├── PageModels      # Stores all Page Object Model classes
+├── Actions         # Contains reusable SharedAction classes
+├── TestCases       # Stores all test scenario classes
+├── TestData        # Contains test data files (e.g., XML, Excel)
+│
+└── &lt;OtherFiles&gt;
+</code></pre>
+<p>Voici un exemple de requête que nous adressons à Copilot pour générer un script de test, avec le fragment HTML du conteneur collé :</p>
+<p><img src="../images/copilot-prompt.png" alt="Copilot Prompt"></p>
+<p>Nous pouvons voir que GitHub Copilot génère le code étape par étape :</p>
+<ol>
+<li>Il génère d'abord le Page Object Model du conteneur.</li>
+<li>Puis il génère le SharedAction permettant de cliquer sur le conteneur.</li>
+<li>Il génère les paramètres de test utilisés dans le SharedAction.</li>
+</ol>
+<p><img src="../images/copilot-output.png" alt="Copilot output"></p>
+<h2 id="conclusion">Conclusion</h2>
+<p>Comme nous le voyons, l'utilisation de GitHub Copilot avec le fichier d'instructions fourni améliore nettement l'expérience de développement des scripts d'automatisation de tests dans WebEngine. Elle garantit que le code généré est cohérent, maintenable et conforme aux bonnes pratiques, permettant aux développeurs de se concentrer sur l'écriture de tests efficaces plutôt que sur du code répétitif.</p>
+<h2 id="étape-suivante--laisser-lagent-piloter-le-navigateur-lui-même">Étape suivante : laisser l'agent piloter le navigateur lui-même</h2>
+<p>Les instructions statiques ne font que décrire le framework. Avec les plugins MCP de WebEngine, Copilot (ainsi que Codex, Claude Code et OpenCode) peut observer votre application en direct, interagir avec elle et générer du code à partir de ce qu'il voit réellement. Consultez <a href="mcp-plugins.html">Plugins MCP pour les agents de codage</a>.</p>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/github-copilot.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

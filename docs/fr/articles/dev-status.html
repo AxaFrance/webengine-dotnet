@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>&#201;tat de d&#233;veloppement du framework | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="&#201;tat de d&#233;veloppement du framework | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="état-de-développement-du-framework">État de développement du framework</h1>
+
+<h2 id="composants-du-framework-webengine">Composants du framework WebEngine</h2>
+<table>
+<thead>
+<tr>
+<th>Composant</th>
+<th>.NET</th>
+<th>Java</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AxaFrance.WebEngine</td>
+<td>🟢</td>
+<td>🟢</td>
+<td>Fournit les structures de données de base utilisées dans un projet d'automatisation</td>
+</tr>
+<tr>
+<td>AxaFrance.WebEngine.Web</td>
+<td>🟢</td>
+<td>🟢</td>
+<td>Fournit des fonctionnalités pour tester les applications Web sur navigateurs de bureau et mobiles (basé sur Selenium 4)</td>
+</tr>
+<tr>
+<td>AxaFrance.WebEngine.MobileApp</td>
+<td>🟢</td>
+<td>🔘</td>
+<td>Fournit des fonctionnalités pour tester les applications mobiles natives et hybrides sur Android et iOS (basé sur Appium)</td>
+</tr>
+<tr>
+<td>AxaFrance.WebEngine.Mcp</td>
+<td>🟢</td>
+<td>🔘</td>
+<td>Serveur MCP exposant les capacités de Selenium et Appium aux assistants IA (par exemple GitHub Copilot)</td>
+</tr>
+<tr>
+<td>AxaFrance.WebEngine.ExcelAddin</td>
+<td>??</td>
+<td>??</td>
+<td>Complément Excel-DNA permettant de gérer les données de test et de lancer des exécutions WebRunner pilotées par les données</td>
+</tr>
+<tr>
+<td>AxaFrance.WebEngine.Runner (WebRunner)</td>
+<td>🟢</td>
+<td>🟢</td>
+<td>Exécute des tests automatisés selon une approche pilotée par mots-clés</td>
+</tr>
+<tr>
+<td>AxaFrance.WebEngine.ReportViewer</td>
+<td>🟢</td>
+<td>🟢</td>
+<td>Permet de consulter les rapports de test (version unique pour les versions .NET et Java du framework)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="actions-sur-les-éléments-web-via-">Actions sur les éléments Web (Via <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.WebElementDescription.html">WebElementDescription</a>)</h2>
+<p>Ces actions sont disponibles pour WebElementDescription. Veuillez noter que certaines actions ont une signification différente sur les navigateurs de bureau et mobiles.</p>
+<p>La mention <code>Synchronized</code> signifie que l'action est sécurisée par le framework. Si l'action échoue en raison d'un rechargement de la page ou d'une mise à jour du DOM par des scripts JavaScript, les actions sont automatiquement retentées. Cette fonctionnalité améliore nettement la lisibilité du script de test (code) et réduit les efforts de maintenance.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>.NET</th>
+<th>Java</th>
+<th>Description</th>
+<th>Synchronized</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FindElement()</td>
+<td>✔</td>
+<td>✔</td>
+<td>Recherche un élément Web unique correspondant à la description actuelle.</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>FindElement(By)</td>
+<td>✔</td>
+<td>✔</td>
+<td>Recherche un sous-élément de l'élément Web actuel</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>FindElements()</td>
+<td>✔</td>
+<td>✔</td>
+<td>Recherche un ou plusieurs éléments Web correspondant à la description actuelle (par exemple les options d'un élément <code>select</code> ou les boutons d'un même <code>radio button group</code>)</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>FindElements(By)</td>
+<td>✔</td>
+<td>✔</td>
+<td>Recherche un ou plusieurs sous-éléments de l'élément Web unique actuel</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Exists()</td>
+<td>✔</td>
+<td>✔</td>
+<td>Vérifie si un élément Web existe dans le DOM</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Clear()</td>
+<td>✔</td>
+<td>✔</td>
+<td>Efface la valeur de l'élément (pour les champs de texte, les zones de texte et les champs de mot de passe)</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Click()</td>
+<td>✔</td>
+<td>✔</td>
+<td>Clique sur l'élément Web</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>CheckByValue(String)</td>
+<td>✔</td>
+<td>✔</td>
+<td>Sélectionne une option d'un groupe de boutons radio selon l'attribut HTML <code>value</code>. La description actuelle correspond à tous les boutons radio du même groupe</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>DragAndDropTo(ElementDescription)</td>
+<td>✔</td>
+<td>✔</td>
+<td>Glisse l'élément actuel et le dépose sur un autre élément (fonctionne uniquement sur navigateur de bureau)</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>GetAttribute(string)</td>
+<td>✔</td>
+<td>✔</td>
+<td>Obtient la valeur de l'attribut HTML indiqué</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>GetInnerHtml()</td>
+<td>✔</td>
+<td>✔</td>
+<td>Obtient la valeur de l'attribut HTML <code>innerHTML</code></td>
+<td>✔</td>
+</tr>
+<tr>
+<td>GetOuterHtml()</td>
+<td>✔</td>
+<td>✔</td>
+<td>Obtient la valeur de l'attribut HTML <code>outerHTML</code></td>
+<td>✔</td>
+</tr>
+<tr>
+<td>GetScreenshot()</td>
+<td>✔</td>
+<td>✔</td>
+<td>Génère une screenshot de la page Web actuelle</td>
+<td></td>
+</tr>
+<tr>
+<td>MouseHover()</td>
+<td>✔</td>
+<td>✔</td>
+<td>Place la souris sur un élément donné (bureau uniquement ; sur les appareils mobiles, un clic est effectué à la place.)</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>RightClick()</td>
+<td>✔</td>
+<td>✔</td>
+<td>Effectue un clic droit sur un élément. Sur les appareils mobiles, un appui long est effectué</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>ScrollIntoView()</td>
+<td>✔</td>
+<td>✔</td>
+<td>Fait défiler l'écran jusqu'à ce que l'élément soit visible dans la zone d'affichage actuelle</td>
+<td></td>
+</tr>
+<tr>
+<td>SendKeys(string)</td>
+<td>✔</td>
+<td>✔</td>
+<td>Envoie le texte à un élément de type champ de texte (champ de texte, zone de texte ou champ de mot de passe)</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>SetSecure(String)</td>
+<td>✔</td>
+<td>✔</td>
+<td>Prend des données chiffrées et définit la valeur d'un champ de mot de passe (fonctionne uniquement sur les champs de mot de passe)</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>SetValue(string)</td>
+<td>✔</td>
+<td>✔</td>
+<td>Efface la valeur actuelle d'un élément de type champ de texte et la remplace par la valeur fournie (pour les champs de texte, les zones de texte et les champs de mot de passe)</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>GetText()</td>
+<td>✔</td>
+<td>✔</td>
+<td>Obtient la propriété de texte de l'élément (pour les champs de texte et les zones de texte)</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Value</td>
+<td>✔</td>
+<td>✔</td>
+<td>Obtient l'attribut <code>value</code> de l'élément (généralement dans les formulaires HTML)</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>IsSelected</td>
+<td>✔</td>
+<td>✔</td>
+<td>Vérifie si l'élément Web est sélectionné. S'applique uniquement aux cases à cocher, aux options d'un élément select et aux boutons radio</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>IsEnabled</td>
+<td>✔</td>
+<td>✔</td>
+<td>Vérifie si l'élément Web est activé</td>
+<td></td>
+</tr>
+<tr>
+<td>IsDisplayed</td>
+<td>✔</td>
+<td>✔</td>
+<td>Vérifie si l'élément Web est visible (dans la zone d'affichage ou non sur les appareils mobiles)</td>
+<td></td>
+</tr>
+<tr>
+<td>IsVisibleInViewPort</td>
+<td>✔</td>
+<td>✔</td>
+<td>Vérifie si l'élément Web est visible dans la zone d'affichage actuelle</td>
+<td></td>
+</tr>
+<tr>
+<td>AsSelect()</td>
+<td>✔</td>
+<td>✔</td>
+<td>Convertit l'élément Web en <code>SelectElement</code></td>
+<td></td>
+</tr>
+<tr>
+<td>SelectByIndex(Int32)</td>
+<td>✔</td>
+<td>✔</td>
+<td>Considère que l'élément Web actuel est un <code>select</code> et choisit une option selon son index</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>SelectByText(String)</td>
+<td>✔</td>
+<td>✔</td>
+<td>Considère que l'élément Web actuel est un <code>select</code> et choisit une option selon le texte affiché</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>SelectByValue(String)</td>
+<td>✔</td>
+<td>✔</td>
+<td>Considère que l'élément Web actuel est un <code>select</code> et choisit une option selon l'attribut <code>value</code></td>
+<td>✔</td>
+</tr>
+</tbody>
+</table>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/dev-status.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

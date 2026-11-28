@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Approche de scripting lin&#233;aire (C#/.NET) | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Approche de scripting lin&#233;aire (C#/.NET) | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="approche-de-scripting-linéaire-cnet">Approche de scripting linéaire (C#/.NET)</h1>
+
+<p>Dans cet article, nous vous montrerons comment écrire des cas de test en utilisant l'approche de scripting linéaire.
+L'approche de scripting linéaire est l'approche la plus utilisée dans les tests unitaires et pour les scénarios de test simples.
+Dans cette approche, les cas de test sont traduits directement en scripts de test. Cette méthode est rapide pour écrire des cas de test simples, mais ne garantit pas la réutilisation des fonctionnalités et de parties du script de test entre différents projets de test.</p>
+<p>Ce tutoriel est basé sur le framework de tests unitaires MsTest sous Visual Studio 2022. Si vous utilisez NUnit, XUnit ou un autre outil de développement, la solution sera similaire.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>L'approche de scripting linéaire est facile et rapide à implémenter.</p>
+<p>L'approche de scripting linéaire ne garantit ni la modélisation ni la réutilisation. Évitez cette approche pour les tests de bout en bout, car elle peut devenir trop complexe à faire évoluer et à maintenir.</p>
+</div>
+<h2 id="composants-du-framework-requis">Composants du framework requis</h2>
+<ul>
+<li><code>AxaFrance.WebEngine</code> : pour les structures de données de base.</li>
+<li><code>AxaFrance.WebEngine.Web</code> : pour les applications Web exécutées sur ordinateurs de bureau et appareils mobiles.</li>
+<li><code>AxaFrance.WebEngine.MobileApp</code> : Requis uniquement si vous testez des applications mobiles natives ou hybrides.</li>
+</ul>
+<p>Les autres composants du framework WebEngine ne sont pas utilisés.</p>
+<h2 id="étapes-pour-construire-une-solution-dautomatisation-des-tests-avec-le-scripting-linéaire">Étapes pour construire une solution d'automatisation des tests avec le scripting linéaire</h2>
+<h3 id="étape-1--créer-un-projet-de-test">Étape 1 : Créer un projet de test</h3>
+<p>Avec Visual Studio, créez un projet MSTest et nommez-le <code>Samples.LinearScripting</code>.
+Vous pouvez utiliser toute version prise en charge de .NET (<code>.NET 8</code> ou ultérieur est recommandé ; <code>.NET Framework 4.8</code> est également pris en charge)</p>
+<p><img src="../images/ls-step1-createproject.png" alt="Étape 1 : Création du projet"></p>
+<p>Un projet de test vide est alors créé, avec une classe nommée <code>UnitTest1</code></p>
+<pre><code class="lang-csharp">namespace Samples.LinearScripting
+{
+    [TestClass]
+    public class UnitTest1
+    {
+        [TestMethod]
+        public void TestMethod1()
+        {
+        }
+    }
+}
+</code></pre>
+<p>Nous pouvons maintenant écrire nos scripts de test basés sur Selenium. Notre système testé est l'application : <a href="http://webengine-test.azurewebsites.net/Step1.html">http://webengine-test.azurewebsites.net/Step1.html</a></p>
+<p>Après l'initialisation du projet, vous devez installer les packages NuGet :</p>
+<ul>
+<li>AxaFrance.WebEngine</li>
+<li>AxaFrance.WebEngine.Web</li>
+<li>Selenium WebDriver (&gt;= 4.1.0)</li>
+<li>Appium.WebDriver (&gt;= 5.0.0-beta01) (pour la version bêta d'Appium, vous devez cocher « inclure les préversions » dans le gestionnaire de packages NuGet)</li>
+</ul>
+<h3 id="étape-2--écrire-les-fonctions-setup-et-teardown">Étape 2 : Écrire les fonctions Setup et Teardown</h3>
+<p>Dans cette étape, nous écrirons les fonctions <code>Setup</code> et <code>Teardown</code> pour initialiser l'environnement de test avant chaque cas de test et nettoyer les résultats après chaque cas de test.</p>
+<ul>
+<li>Setup : Initialise l'objet WebDriver.</li>
+<li>Teardown : Ferme le driver et le navigateur.</li>
+</ul>
+<p>Pour cela, insérez le code suivant dans <code>UnitTest.cs</code></p>
+<pre><code class="lang-csharp">using OpenQA.Selenium;
+
+namespace Samples.LinearScripting
+{
+    [TestClass]
+    public class UnitTest1
+    {
+        //WebDriver object will be used for each test case.
+        WebDriver? driver = null;
+
+        [TestInitialize]
+        public void Setup()
+        {
+            //Initialize the driver by platform and browser type, then open test application
+            driver = AxaFrance.WebEngine.Web.BrowserFactory.GetDriver(AxaFrance.WebEngine.Platform.Windows, AxaFrance.WebEngine.BrowserType.Chrome);
+            driver.Navigate().GoToUrl(&quot;https://webengine-test.azurewebsites.net/Step1.html&quot;);
+        }
+
+        [TestCleanup]
+        public void Teardown()
+        {
+            //Close the driver (and browser) after each test case.
+            driver?.Close();
+            driver?.Dispose();
+        }
+
+        [TestMethod]
+        public void TestMethod1()
+        {
+            //Here will be the test script.
+        }
+    }
+}
+</code></pre>
+<h3 id="étape-3--observer-le-sut-et-identifier-les-éléments-dinterface">Étape 3 : Observer le SUT et identifier les éléments d'interface</h3>
+<p>Observez le système testé à l'aide des outils de développement fournis par le navigateur. Dans ce tutoriel, nous allons manipuler 3 éléments. Pour tirer parti des avantages du framework, nous placerons ces 3 éléments dans un <code>PageModel</code>.</p>
+<p><img src="../images/ls-step3-uielements.png" alt="Étape 3 : Éléments d'interface"></p>
+<p>Lors de l'identification d'un élément d'interface, nous pouvons combiner plusieurs localisateurs afin de garantir qu'ils ne sélectionnent que l'élément souhaité :</p>
+<ul>
+<li>La liste déroulante « Choose Language » peut être identifiée par <code>TagName = &quot;select&quot;</code> et <code>id=&quot;language&quot;</code>.</li>
+<li>Le groupe de boutons radio « Choose to buy » peut être identifié par <code>name=&quot;fav_language&quot;</code>, qui correspond aux 3 boutons radio du même groupe.</li>
+<li>Le bouton « Next » peut être identifié par <code>TagName=&quot;button&quot;</code> et <code>onclick attribute=&quot;testSleep()&quot;</code></li>
+</ul>
+<p>Le PageModel de cette page Web peut être codé comme dans l'extrait suivant :</p>
+<div class="WARNING">
+Warning
+<p>It looks like the sample you are looking for does not exist.</p>
+</div><h3 id="étape-4--écrire-le-script-de-test">Étape 4 : Écrire le script de test.</h3>
+<p>Nous sommes maintenant prêts à écrire le script de test automatisé pour cette page Web :</p>
+<ul>
+<li>Initialiser l'objet PageModel</li>
+<li>Utiliser le PageModel pour interagir avec les éléments d'interface</li>
+</ul>
+<p>Au lieu d'utiliser les commandes Selenium natives, il est recommandé d'utiliser les actions implémentées dans <code>WebElementDescription</code>. Le script sera plus facile à lire, à comprendre et à maintenir, car la plupart des actions sont protégées contre les modifications de la page Web, telles qu'un rechargement de page ou un JavaScript asynchrone. Sans ce motif, le script peut rencontrer <code>NoSuchElementException</code> et <code>StaleElementReferenceException</code>.</p>
+<p>Avec le PageModel, vous pouvez remplir la fonction TestMethod1 avec l'extrait de code suivant</p>
+<pre><code class="lang-csharp">//initialize the page model with current driver
+MyPageModel page = new MyPageModel(driver);
+
+//choose the option by value=&quot;fr&quot; in the select
+page.SelectLanguage.SelectByValue(&quot;fr&quot;);
+//choose the radiobutton where the value is &quot;Coffee&quot;
+page.RadioChooseToBuy.CheckByValue(&quot;Coffee&quot;);
+//click on the Next button
+page.NextButton.Click();
+
+//Verify if the current page title is page 2 
+Assert.IsTrue(page.Page2Title.Exists());
+//The above assertion will not fail because exists will wait until the second page has loaded within the timeout
+
+</code></pre>
+<h3 id="exécuter-les-tests">Exécuter les tests</h3>
+<p>Pour exécuter le cas de test, ouvrez Test -&gt; Test Explorer et sélectionnez le cas de test que nous venons de coder :</p>
+<p><img src="../images/ls-run-test.png" alt="Exécuter le test"></p>
+<h3 id="améliorer-les-cas-de-test">Améliorer les cas de test</h3>
+<p>Vous pouvez maintenant poursuivre l'automatisation de ce scénario jusqu'à son terme en :</p>
+<ul>
+<li>Ajoutant de nouveaux éléments d'interface dans le <code>PageModel</code></li>
+<li>Manipulant ces éléments d'interface</li>
+<li>Récupérant les informations de ces éléments d'interface afin de les comparer aux valeurs attendues</li>
+</ul>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Le code source de cet exercice se trouve dans notre dépôt GitHub.
+Nom du projet : Samples.LinearScripting</p>
+</div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/tutorials/linear-script-cs.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

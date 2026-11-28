@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Lancer une ex&#233;cution de test | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Lancer une ex&#233;cution de test | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="lancer-une-exécution-de-test">Lancer une exécution de test</h1>
+
+<p>Vous pouvez lancer un test directement depuis Excel, une fois les <a href="excel-addin-settings.html">paramètres</a> configurés. Pour lancer un test, suivez les instructions ci-dessous :</p>
+<h2 id="1-sélectionner-les-tests-à-exécuter">1. Sélectionner les tests à exécuter</h2>
+<p>Sélectionnez une ou plusieurs colonnes de cas de test (colonne C ou suivante) dans la feuille de données de test active.
+Vous pouvez sélectionner n'importe quelle plage à l'intérieur de ces colonnes ; le complément utilise les colonnes sélectionnées pour déterminer les cas de test à exporter.
+La sélection de toute la feuille est prise en charge, mais plus lente, car chaque colonne est inspectée.</p>
+<p><img src="../images/excel-launch-select.png" alt="Sélection pour le lancement dans Excel"></p>
+<h2 id="2-cliquer-sur--launch-test-">2. Cliquer sur « Launch Test »</h2>
+<p>Cliquez ensuite sur le bouton <code>Launch Test</code> disponible dans l'onglet du complément WebEngine :
+<img src="../images/excel-addin-clickrun.png" alt="Clic sur Exécuter dans le complément Excel"></p>
+<h2 id="3-choisir-le-navigateur-et-profiter-de-lexécution">3. Choisir le navigateur et profiter de l'exécution</h2>
+<p>Dans la boîte de dialogue <code>Run selected test</code>, vous pouvez voir la liste des cas de test sélectionnés à exécuter.
+Selon vos besoins, choisissez un navigateur de bureau ou une plateforme mobile.</p>
+<p><img src="../images/excel-addin-rundialog.png" alt="Boîte de dialogue d'exécution du complément Excel"></p>
+<h3 id="navigateurs-de-bureau">Navigateurs de bureau</h3>
+<p>Le framework WebEngine prend en charge ces 4 navigateurs de bureau :</p>
+<ul>
+<li>Internet Explorer <code>deprecated</code></li>
+<li>Mozilla Firefox</li>
+<li>Google Chrome</li>
+<li>Microsoft Edge (basé sur Chromium)</li>
+</ul>
+<h3 id="appareils-mobiles">Appareils mobiles</h3>
+<p>Vous pouvez également lancer directement des tests d'applications Web ou natives sur mobile.</p>
+<ul>
+<li>Appareil Android (pour les applications Android, fournies sous forme de paquet APK)</li>
+<li>Appareil iOS (pour les applications iOS, fournies sous forme de paquet IPA)</li>
+<li>Google Chrome Mobile (pour tester les applications Web sur un appareil Android)</li>
+<li>Safari (pour tester les applications Web sur un appareil iOS)</li>
+</ul>
+<p>Pour lancer des tests sur des appareils mobiles, vous devez spécifier les paramètres suivants :</p>
+<ul>
+<li><code>Device</code>, utilisé aussi bien pour les tests Web mobile que pour les tests d'application mobile, afin de sélectionner un appareil dans un cloud d'appareils compatible Selenium Grid ou un serveur Appium local selon les paramètres.</li>
+<li><code>App Package</code>, utilisé uniquement pour les tests d'application mobile, indique le chemin du paquet APK ou IPA à téléverser et installer sur l'appareil de test.</li>
+</ul>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/excel-addin-launch.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

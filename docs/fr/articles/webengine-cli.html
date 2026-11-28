@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>CLI WebEngine et daemon local | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="CLI WebEngine et daemon local | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="cli-webengine-et-daemon-local">CLI WebEngine et daemon local</h1>
+
+<p>La CLI WebEngine offre une voie d'intégration sans MCP pour les organisations dans lesquelles les serveurs MCP ne sont pas autorisés. Un agent appelle l'outil .NET <code>webengine</code> via un skill. Chaque commande est un processus client de courte durée, tandis qu'un daemon local gère les drivers des navigateurs et maintient les sessions actives entre les commandes.</p>
+<h2 id="architecture">Architecture</h2>
+<pre><code class="lang-text">Agent skill
+  -&gt; webengine CLI process
+  -&gt; local named-pipe protocol
+  -&gt; webengine daemon process
+  -&gt; Selenium WebDriver
+  -&gt; browser
+</code></pre>
+<p>Le package de la CLI est <code>AxaFrance.WebEngine.Cli</code> et expose la commande <code>webengine</code>. Le même exécutable sert de client et de <code>webengine daemon run</code>, ce qui garantit l'alignement des versions du protocole entre le client et le daemon. Le daemon est strictement local et utilise un canal nommé (named pipe) propre à l'utilisateur par défaut. Utilisez <code>--pipe</code> pour isoler les instances de développement ou de test.</p>
+<p>La CLI ne contient pas de manifeste MCP. Le serveur MCP existant reste une voie de distribution distincte.</p>
+<h2 id="installation">Installation</h2>
+<p>Le package d'outil standard cible <code>net10.0</code> et nécessite le <strong>SDK .NET 10 version 10.0.100 ou ultérieure</strong>. Les installations modernes de Windows n'incluent pas ce SDK par défaut.</p>
+<pre><code class="lang-powershell">dotnet tool install --global AxaFrance.WebEngine.Cli
+</code></pre>
+<p>N'ajoutez <code>--prerelease</code> que lorsque le package stable est absent des flux NuGet configurés. Le skill de l'agent nécessite la CLI version 3.26.282 ou ultérieure (le package utilise des builds <code>major.YY.dayOfYear.revision</code> ; les builds ultérieurs du même jour de l'année répondent donc également à cette exigence) : il réutilise une installation conforme, ou exécute sinon <code>dotnet tool update --global AxaFrance.WebEngine.Cli</code> avant de vérifier la version signalée.</p>
+<p>Les sessions de navigateur utilisent Edge par défaut et prennent également en charge Chrome et Firefox. Selenium Manager résout le WebDriver correspondant lors de l'ouverture du navigateur. Le premier lancement du navigateur peut donc nécessiter un accès réseau pour obtenir un driver.</p>
+<h2 id="cycle-de-vie-du-daemon">Cycle de vie du daemon</h2>
+<p>Le daemon gère les sessions de navigateur. Une commande web démarre automatiquement le daemon s'il n'est pas déjà en cours d'exécution, et toutes les commandes suivantes le réutilisent : un flux de travail n'a donc jamais besoin d'une étape de démarrage explicite :</p>
+<pre><code class="lang-text">webengine -c &quot;web session open&quot;
+</code></pre>
+<p>Le daemon s'arrête de lui-même après une période d'inactivité (15 minutes par défaut) sans session ouverte. Définissez la variable d'environnement <code>WEBENGINE_DAEMON_IDLE_MINUTES</code> pour ajuster le délai, ou <code>0</code> pour le désactiver. <code>daemon start</code>, <code>daemon status</code> et <code>daemon stop</code> restent disponibles pour le contrôler explicitement :</p>
+<pre><code class="lang-text">webengine -c &quot;daemon status&quot;
+webengine -c &quot;daemon start&quot;
+webengine -c &quot;daemon stop&quot;
+</code></pre>
+<p>Chaque commande est un processus de courte durée. Exécutez une commande par appel de shell avec <code>-c</code> (les sous-commandes directes équivalentes fonctionnent également) :</p>
+<pre><code class="lang-text">webengine -c &quot;web session open&quot;
+webengine -c &quot;web navigate --session &lt;id&gt; --url https://example.test&quot;
+webengine -c &quot;web wait --session &lt;id&gt; --text &quot;Ready&quot;&quot;
+webengine -c &quot;web inspect --session &lt;id&gt;&quot;
+webengine -c &quot;web click --session &lt;id&gt; --ref ref=3&quot;
+webengine -c &quot;web session close --session &lt;id&gt;&quot;
+</code></pre>
+<p>Un échec de commande est renvoyé sous forme d'erreur structurée avec un code de sortie non nul. Aucune commande ne maintenant un processus ouvert, une commande ayant expiré ne met jamais fin au navigateur : le daemon conserve la session et la commande suivante reprend.</p>
+<p>La commande <code>webengine</code> par défaut démarre un shell interactif et <code>webengine --json</code> un shell JSON-lines sans invite. Envoyez une commande par ligne d'entrée et lisez une ligne de réponse JSON avant d'envoyer la suivante. Ces shells sont utiles pour le débogage interactif, mais les environnements d'agent qui ne peuvent pas conserver un handle de processus entre les appels d'outils doivent utiliser <code>-c</code> à la place. Les sous-commandes directes restent disponibles pour compatibilité. Les diagnostics sont écrits dans <code>stderr</code>, et une déconnexion brutale du client ne met pas fin au daemon.</p>
+<h2 id="sessions-web">Sessions Web</h2>
+<p>Ouvrez une session explicite et conservez l'ID renvoyé pour les commandes suivantes :</p>
+<pre><code class="lang-text">web session open
+web session list
+</code></pre>
+<p>Naviguer et inspecter :</p>
+<pre><code class="lang-text">web navigate --session &lt;id&gt; --url https://example.test
+web inspect --session &lt;id&gt;
+web html --session &lt;id&gt;
+</code></pre>
+<p><code>web inspect</code> renvoie les contrôles de formulaire visibles, les liens, les boutons, les rôles ARIA et des références telles que <code>ref=3</code>. Les références ne sont valables que pour l'état du DOM inspecté et sont invalidées après une navigation ou une action.</p>
+<p>Agir sur la dernière inspection :</p>
+<pre><code class="lang-text">web click --session &lt;id&gt; --ref ref=3
+web type --session &lt;id&gt; --selector '#query' --text 'example'
+web type --session &lt;id&gt; --selector '#notes' --text-file .\notes.txt
+web key --session &lt;id&gt; --selector '#query' --key Enter
+web select --session &lt;id&gt; --selector '#country' --text 'France'
+web actions --session &lt;id&gt;
+</code></pre>
+<p>La session de navigateur par défaut est visible, pour l'observation, la création de tests et le débogage des locateurs. Ajoutez <code>--headless</code> pour les sessions CI/CD ou cloud/distantes sans affichage de bureau. Ne basculez pas silencieusement un flux d'observation en mode headless.</p>
+<p>Utilisez <code>web wait</code> pour les routes SPA, le texte visible ou les sélecteurs CSS qui prouvent qu'un état asynchrone de la page est prêt. Cela évite les attentes arbitraires :</p>
+<pre><code class="lang-text">web wait --session &lt;id&gt; --url /userstory/TQSI-3457
+web wait --session &lt;id&gt; --text &quot;Test Cases&quot;
+web wait --session &lt;id&gt; --selector &quot;[role='alert']&quot;
+</code></pre>
+<p>Chaque action réussie enregistre la balise réelle de l'élément et les attributs stables disponibles dans le journal d'actions de la session. Il est ainsi possible de vérifier quels contrôles ont été sollicités sans s'appuyer sur des locateurs supposés.</p>
+<p>Les métadonnées d'inspection sont collectées en une seule snapshot côté navigateur, plutôt que par des appels WebDriver distincts pour chaque attribut de chaque candidat. Les actions utilisant une référence réutilisent les métadonnées de la dernière inspection. Utilisez <code>--limit</code> lorsqu'une page contient de nombreux contrôles et que le flux de travail ne nécessite que la première partie pertinente de l'inspection.</p>
+<p>Les actions sur les éléments utilisent les mêmes concepts de locateur natifs que WebEngine : <code>--ref</code>, <code>--id</code>, <code>--name</code>, <code>--tag</code>, <code>--element-text</code>, <code>--link-text</code>, <code>--class</code>, <code>--aria-label</code>, <code>--xpath</code>, <code>--selector</code>, et <code>--index</code>.
+Les cases à cocher et les boutons radio utilisent <code>web check</code> et <code>web uncheck</code> ; les contrôles <code>&lt;select&gt;</code> natifs utilisent <code>web select</code> avec le texte visible ou la valeur de l'option.</p>
+<p><code>web type</code> nécessite exactement l'une des options <code>--text</code>, <code>--text-file</code> ou <code>--stdin</code>. <code>--text-file</code> lit du texte UTF-8 ; le contenu du fichier et celui de l'entrée standard sont envoyés comme une seule valeur, en préservant les caractères CR/LF intégrés sans placer le contenu dans la ligne de commande du daemon. Ces modes ne contournent pas le journal d'actions : seuls les champs de mot de passe reconnus sont masqués. Utilisez <code>web key --key Enter</code> ou une autre touche nommée prise en charge lorsqu'un formulaire nécessite une frappe de touche intentionnelle ; un saut de ligne dans un champ monoligne n'est pas une commande équivalente.
+Dans le shell persistant, utilisez <code>--text-file</code> pour les valeurs multilignes, car l'entrée standard est le canal de commande. Réservez <code>--stdin</code> aux commandes directes ponctuelles et à la forme <code>-c</code>, où l'entrée standard est dédiée au texte.</p>
+<p>Fermez les sessions explicitement :</p>
+<pre><code class="lang-text">web session close --session &lt;id&gt;
+</code></pre>
+<h2 id="protocole-et-limites-opérationnelles">Protocole et limites opérationnelles</h2>
+<p>La CLI et le daemon échangent du JSON délimité par des retours à la ligne via le canal nommé local. Le protocole comprend actuellement :</p>
+<table>
+<thead>
+<tr>
+<th>Commande</th>
+<th>Objectif</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>daemon.ping</code></td>
+<td>Renvoyer l'état du protocole et du processus</td>
+</tr>
+<tr>
+<td><code>daemon.shutdown</code></td>
+<td>Arrêter le daemon</td>
+</tr>
+<tr>
+<td><code>web.session.open</code></td>
+<td>Créer une session Edge, Chrome ou Firefox</td>
+</tr>
+<tr>
+<td><code>web.session.list</code></td>
+<td>Lister les sessions actives</td>
+</tr>
+<tr>
+<td><code>web.session.close</code></td>
+<td>Terminer une session de navigateur</td>
+</tr>
+<tr>
+<td><code>web.navigate</code></td>
+<td>Naviguer dans une session existante</td>
+</tr>
+<tr>
+<td><code>web.inspect</code></td>
+<td>Renvoyer les éléments visibles sur lesquels il est possible d'agir</td>
+</tr>
+<tr>
+<td><code>web.html</code></td>
+<td>Renvoyer le code source de la page de façon limitée</td>
+</tr>
+<tr>
+<td><code>web.click</code></td>
+<td>Cliquer sur une référence inspectée ou un sélecteur CSS</td>
+</tr>
+<tr>
+<td><code>web.type</code></td>
+<td>Saisir du texte dans une référence inspectée ou un sélecteur CSS</td>
+</tr>
+<tr>
+<td><code>web.key</code></td>
+<td>Envoyer une touche nommée prise en charge à une référence inspectée ou un sélecteur CSS</td>
+</tr>
+<tr>
+<td><code>web.select</code></td>
+<td>Sélectionner une option <code>&lt;select&gt;</code> native</td>
+</tr>
+<tr>
+<td><code>web.check</code></td>
+<td>Cocher une case à cocher ou un bouton radio</td>
+</tr>
+<tr>
+<td><code>web.uncheck</code></td>
+<td>Décocher une case à cocher</td>
+</tr>
+<tr>
+<td><code>web.wait</code></td>
+<td>Attendre une URL, un texte visible ou une condition de sélecteur CSS</td>
+</tr>
+<tr>
+<td><code>web.actions</code></td>
+<td>Renvoyer le journal d'actions de la session</td>
+</tr>
+<tr>
+<td><code>mobile.session.open</code> / <code>list</code> / <code>close</code></td>
+<td>Gérer les sessions Appium</td>
+</tr>
+<tr>
+<td><code>mobile.inspect</code> / <code>mobile.source</code></td>
+<td>Renvoyer une snapshot compacte ou le XML brut</td>
+</tr>
+<tr>
+<td><code>mobile.tap</code> / <code>type</code> / <code>clear</code> / <code>long-press</code> / <code>wait</code> / <code>text</code></td>
+<td>Actions sur les éléments</td>
+</tr>
+<tr>
+<td><code>mobile.swipe</code> / <code>hide-keyboard</code> / <code>back</code></td>
+<td>Gestes et navigation</td>
+</tr>
+<tr>
+<td><code>mobile.lock</code> / <code>unlock</code> / <code>is-locked</code> / <code>orientation</code> / <code>rotate</code></td>
+<td>État de l'appareil</td>
+</tr>
+<tr>
+<td><code>mobile.screenshot</code></td>
+<td>Enregistrer une screenshot et renvoyer les métadonnées de dimensions</td>
+</tr>
+</tbody>
+</table>
+<p>Les erreurs utilisent des codes stables lisibles par machine, tels que <code>daemon_not_running</code>, <code>session_not_found</code>, <code>inspection_required</code>, <code>element_not_found</code> et <code>web_driver_error</code>.</p>
+<p>Le daemon est volontairement limité au local. Maintenez les sessions de navigateur et l'accès au canal nommé dans le périmètre de l'utilisateur courant. Ne placez pas de mots de passe, jetons, clés de chiffrement, données de paiement ou données personnelles réelles dans les arguments de ligne de commande ni dans les journaux d'actions. Les flux exploratoires doivent s'arrêter avant toute soumission irréversible.</p>
+<h2 id="sessions-mobiles">Sessions mobiles</h2>
+<p>Le même daemon pilote également Appium. Installez le serveur Appium 2/3 avec le driver UiAutomator2 (Android) ou XCUITest (iOS) avant d'ouvrir une session :</p>
+<pre><code class="lang-text">webengine -c &quot;mobile session open --platform Android --device emulator-5554 --app C:\path\app.apk&quot;
+webengine -c &quot;mobile inspect --session &lt;id&gt;&quot;
+webengine -c &quot;mobile tap --session &lt;id&gt; --accessibility-id login_button&quot;
+webengine -c &quot;mobile screenshot --session &lt;id&gt; --output screen.png&quot;
+webengine -c &quot;mobile session close --session &lt;id&gt;&quot;
+</code></pre>
+<p>Les commandes d'état de l'appareil incluent <code>mobile lock</code>, <code>mobile unlock</code>, <code>mobile is-locked</code>, <code>mobile orientation</code> et <code>mobile rotate --orientation Portrait|Landscape</code>. Le déverrouillage Android accepte un code PIN chiffré via <code>--pin-secure &lt;encrypted&gt;</code> (produit par <code>Encrypter.Encrypt</code>, selon le même modèle que <code>SetSecure</code> pour le Web), ou lit <code>WEBENGINE_DEVICE_PIN</code> dans l'environnement. Si la valeur chiffrée a été produite avec la clé de chiffrement du framework, définissez <code>WEBENGINE_ENCRYPTION_KEY</code> sur cette clé dans l'environnement afin que l'outil puisse la déchiffrer. Ne transmettez jamais un code PIN en clair ; l'agent doit demander à l'utilisateur de le chiffrer ou de le définir plutôt que de le deviner.</p>
+<h3 id="fournisseurs-cloud">Fournisseurs cloud</h3>
+<p><code>mobile session open --cloud-provider browserstack|perfecto</code> ajoute les capacités propres au fournisseur. La détection du fournisseur à partir de <code>--appium-url</code> fonctionne également. Des capacités supplémentaires non secrètes peuvent être fournies au format JSON :</p>
+<pre><code class="lang-text">webengine -c &quot;mobile session open --platform Android --device 'Google Pixel 7' --app bs://abc123 --cloud-provider browserstack --appium-url https://hub.browserstack.com/wd/hub --capabilities '{\&quot;projectName\&quot;:\&quot;WebEngine\&quot;,\&quot;buildName\&quot;:\&quot;Smoke\&quot;}'&quot;
+</code></pre>
+<p>Les identifiants sont lus <strong>uniquement</strong> depuis les variables d'environnement, jamais depuis les arguments de la CLI ni depuis <code>--capabilities</code> :</p>
+<table>
+<thead>
+<tr>
+<th>Fournisseur</th>
+<th>Variables d'environnement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BrowserStack</td>
+<td><code>BROWSERSTACK_USERNAME</code>, <code>BROWSERSTACK_ACCESS_KEY</code> (fallback : <code>WEBENGINE_CLOUD_USERNAME</code>, <code>WEBENGINE_CLOUD_ACCESS_KEY</code>)</td>
+</tr>
+<tr>
+<td>Perfecto</td>
+<td><code>PERFECTO_TOKEN</code> (fallback : <code>WEBENGINE_CLOUD_TOKEN</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Si une variable est absente, la CLI renvoie <code>cloud_credentials_missing</code>. Un agent doit demander à l'utilisateur de définir la variable plutôt que de lui demander de coller un secret dans la conversation.</p>
+<h2 id="vérification-avant-la-mise-en-paquet">Vérification avant la mise en paquet</h2>
+<p>Exécutez les tests de fumée sur émulateur local avec une CLI et un serveur MCP compilés :</p>
+<pre><code class="lang-powershell">pwsh -File scripts/smoke-cli-mobile.ps1
+pwsh -File scripts/smoke-mcp-mobile.ps1
+</code></pre>
+<p>Ils couvrent le cycle de vie des sessions, les locateurs, les gestes, les screenshots et les outils MCP via JSON-RPC sur stdio, en utilisant <code>src/WebEngine.Test/TestData/ApiDemos-debug.apk</code>.</p>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/articles/webengine-cli.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

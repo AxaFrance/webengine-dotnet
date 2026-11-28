@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>AxaFrance WebEngine Framework | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="AxaFrance WebEngine Framework | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="images/logo_small.svg">
+    <link rel="stylesheet" href="styles/docfx.vendor.css">
+    <link rel="stylesheet" href="styles/docfx.css">
+    <link rel="stylesheet" href="styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="index.html">
+                <img id="logo" class="svg" src="logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+        <div class="article row grid">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="axafrance-webengine-framework">AxaFrance WebEngine Framework</h1>
+
+<p>Un framework d'automatisation de tests (TAF) est un ensemble de directives et de bibliothèques permettant de créer et de concevoir des cas de test.
+C'est une composante conceptuelle des tests automatisés qui fournit des fonctionnalités courantes et des bonnes pratiques, aidant les ingénieurs en automatisation de tests à construire des solutions d'automatisation de tests (TAS) fiables, maintenables et bien structurées.</p>
+<p>Le framework AxaFrance WebEngine facilite la création de solutions d'automatisation de tests très efficaces pour les tests <strong>Web</strong>, <strong>Web mobile</strong> et <strong>application mobile</strong>.</p>
+<p>Développé par la Test Guild d'AXA France, disponible en <strong>.NET</strong> et en <strong>Java</strong>, et utilisé dans une douzaine de projets d'automatisation de tests au sein d'AXA France. Nous avons décidé d'ouvrir ce framework en source afin de partager notre expertise en automatisation des tests avec la communauté et d'améliorer ensemble la qualité logicielle 😉.</p>
+<h2 id="pourquoi-le-framework-webengine-">Pourquoi le framework WebEngine ?</h2>
+<p>WebEngine résout les problèmes courants rencontrés dans les projets d'automatisation de tests en intégrant les bonnes pratiques directement dans le framework, afin que chaque équipe en bénéficie automatiquement.</p>
+<ul>
+<li><strong>Fini les casse-têtes liés à la gestion des drivers</strong> - BrowserFactory détecte la version du navigateur installé et télécharge automatiquement le WebDriver correspondant.</li>
+<li><strong>Identification résiliente des éléments</strong> - WebElementDescription vous permet de combiner plusieurs locateurs (Id, Name, CSS, XPath, attributs HTML personnalisés).</li>
+<li><strong>Synchronisation intégrée</strong> - Chaque action sur un élément dispose d'une boucle de nouvelle tentative automatique. Les StaleElementReferenceException et les problèmes de temporisation sont gérés par le framework, et non par des Thread.Sleep() dans votre code.</li>
+<li><strong>Page Object Model par conception</strong> - PageModel sépare clairement les descriptions des éléments de la logique de test.</li>
+<li><strong>Gestion sécurisée des identifiants</strong> - SetSecure déchiffre et saisit les mots de passe à la volée.</li>
+<li><strong>Externalisation des données de test</strong> - Ajoutez de nouveaux cas de test et changez d'environnement sans modifier le code.</li>
+<li><strong>Création de tests assistée par IA</strong> - Le serveur MCP intégré expose le contrôle du navigateur en direct à GitHub Copilot et à d'autres assistants IA.</li>
+<li><strong>Multiplateforme avec une seule API</strong> - Le même BrowserFactory fonctionne sous Windows, macOS, Android et iOS.</li>
+<li><strong>Rapports de test graphiques</strong> - Report Viewer fournit une vue synthétique et un détail par étape.</li>
+<li><strong>Open Source</strong> - Gratuit à utiliser. Les contributions sont les bienvenues !</li>
+</ul>
+<p>Pour une explication détaillée de chaque pratique intégrée, consultez <a href="articles/best-practices.html">Les bonnes pratiques du framework WebEngine</a>.</p>
+<style>
+table {
+	text-align: center
+}
+
+td, th, tr {
+   border: none!important;
+   text-align: center
+}
+</style>
+<h2 id="pour-commencer">Pour commencer</h2>
+<ul>
+<li>Introduction : Explique les concepts courants du framework.</li>
+<li>Référence API : Décrit chaque classe, méthode et propriété.</li>
+<li>Tutoriels : Suivez des tutoriels pas à pas pour construire votre première solution d'automatisation de tests selon différentes approches.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th><img src="images/info.svg" alt="Introduction" width="72" style="text-align: center"></th>
+<th><img src="images/net_core.svg" alt=".NET API Reference" width="72" style="text-align: center"></th>
+<th><img src="images/java.svg" alt="JAVA API Reference" width="72" style="text-align: center"></th>
+<th><img src="images/build.svg" alt="Tutorials" width="72" style="text-align: center"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="articles/intro.html">Introduction</a></td>
+<td><a class="xref" href="api_net/AxaFrance.WebEngine.html">Référence API<br>.NET</a></td>
+<td><a href="api_java/">Référence API<br>JAVA</a></td>
+<td><a href="tutorials/intro.html">Tutoriels &amp;<br>Exemples</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="démonstration">Démonstration</h2>
+<iframe frameborder="0" src="https://www.dailymotion.com/embed/video/k7kedqwLLueznayqBmd" allowfullscreen allow="autoplay"></iframe>
+<h2 id="utiliser-la-dernière-version">Utiliser la dernière version</h2>
+<p>Le framework est distribué via des gestionnaires de paquets : NuGet pour la version .NET et Maven pour la version Java.</p>
+<h2 id="nous-contacter">Nous contacter</h2>
+<p>N'hésitez pas à nous contacter si vous souhaitez adopter le framework, signaler des bugs ou proposer des idées d'amélioration.</p>
+<h3 id="dépôt-du-projet-net-et-des-composants-partagés-">Dépôt du projet .NET et des composants partagés :</h3>
+<ul>
+<li><a href="https://github.com/AxaFrance/webengine-dotnet">https://github.com/AxaFrance/webengine-dotnet</a></li>
+<li>Contributeur principal : Huaxing YUAN <a href="https://www.linkedin.com/in/huaxing-yuan/"><img src="images/linked-in.svg" width="16"></a> <a href="https://github.com/huaxing-yuan"><img src="images/github.svg" width="16"></a> <a href="https://twitter.com/huaxing_yuan"><img src="images/twitter.svg" width="16"></a></li>
+</ul>
+<h3 id="dépôt-du-projet-java-">Dépôt du projet Java :</h3>
+<ul>
+<li><a href="https://github.com/AxaFrance/webengine-java">https://github.com/AxaFrance/webengine-java</a>
+<ul>
+<li>Contributeur principal : Joseph ARUL <a href="https://github.com/josepharul82"><img src="images/github.svg" width="16"></a>,
+Jean-Prince DOTOU-SEGLA <a href="https://github.com/JeanPrince"><img src="images/github.svg" width="16"></a>,</li>
+</ul>
+</li>
+</ul>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/index.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="styles/docfx.js"></script>
+    <script type="text/javascript" src="styles/main.js"></script>
+  </body>
+</html>

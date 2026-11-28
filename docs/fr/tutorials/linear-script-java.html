@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Approche de scripting lin&#233;aire (Java) | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Approche de scripting lin&#233;aire (Java) | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="approche-de-scripting-linéaire-java">Approche de scripting linéaire (Java)</h1>
+
+<p>Dans cet article, nous vous montrerons comment écrire des cas de test en utilisant l'approche de scripting linéaire.
+L'approche de scripting linéaire est l'approche la plus utilisée dans les tests unitaires et pour les scénarios de test simples.
+Dans cette approche, les cas de test sont traduits directement en scripts de test. Cette méthode est rapide pour écrire des cas de test simples, mais ne garantit pas la réutilisation des fonctionnalités et de parties du script de test entre différents projets de test.</p>
+<p>Ce tutoriel est basé sur JUnit 5. Si vous utilisez TestNG ou une autre bibliothèque, la solution sera similaire.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>L'approche de scripting linéaire est facile et rapide à implémenter.</p>
+<p>L'approche de scripting linéaire ne garantit ni la modélisation ni la réutilisation. Évitez cette approche pour les tests de bout en bout, car elle peut devenir trop complexe à faire évoluer et à maintenir.</p>
+</div>
+<h2 id="composants-du-framework-requis">Composants du framework requis</h2>
+<ul>
+<li><code>webengine-web</code> : pour les applications Web exécutées sur ordinateurs de bureau et appareils mobiles.</li>
+</ul>
+<p>Les autres composants du framework WebEngine ne sont pas utilisés.</p>
+<h2 id="étapes-pour-construire-une-solution-dautomatisation-des-tests-avec-le-scripting-linéaire">Étapes pour construire une solution d'automatisation des tests avec le scripting linéaire</h2>
+<h3 id="étape-1--prérequis-pour-lapproche-linéaire">Étape 1 : Prérequis pour l'approche linéaire</h3>
+<p>JDK 8, maven et lombok</p>
+<h3 id="étape-2--créer-un-projet-de-test">Étape 2 : Créer un projet de test</h3>
+<p>Créez un projet maven simple.</p>
+<p>Ouvrez pom.xml et collez le code ci-dessous</p>
+<pre><code class="lang-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd&quot;&gt;
+
+    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+    &lt;groupId&gt;fr.axa.automation&lt;/groupId&gt;
+    &lt;artifactId&gt;sample-test-linear&lt;/artifactId&gt;
+    &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
+    &lt;packaging&gt;jar&lt;/packaging&gt;
+    &lt;name&gt;sample-test-linear&lt;/name&gt;
+
+    &lt;properties&gt;
+        &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;
+    &lt;/properties&gt;
+
+    &lt;dependencies&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;fr.axa.automation.webengine&lt;/groupId&gt;
+            &lt;artifactId&gt;webengine-web&lt;/artifactId&gt;
+            &lt;version&gt;2.2.0&lt;/version&gt;
+        &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+
+    &lt;build&gt;
+        &lt;plugins&gt;
+            &lt;plugin&gt;
+                &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+                &lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;
+                &lt;version&gt;3.10.1&lt;/version&gt;
+                &lt;configuration&gt;
+                    &lt;source&gt;8&lt;/source&gt;
+                    &lt;target&gt;8&lt;/target&gt;
+                &lt;/configuration&gt;
+            &lt;/plugin&gt;
+
+            &lt;plugin&gt;
+                &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+                &lt;artifactId&gt;maven-surefire-plugin&lt;/artifactId&gt;
+                &lt;version&gt;3.0.0-M7&lt;/version&gt;
+                &lt;configuration&gt;
+                    &lt;useSystemClassLoader&gt;false&lt;/useSystemClassLoader&gt;
+                &lt;/configuration&gt;
+            &lt;/plugin&gt;
+
+            &lt;plugin&gt;
+                &lt;groupId&gt;org.jacoco&lt;/groupId&gt;
+                &lt;artifactId&gt;jacoco-maven-plugin&lt;/artifactId&gt;
+                &lt;version&gt;0.8.6&lt;/version&gt;
+            &lt;/plugin&gt;
+
+        &lt;/plugins&gt;
+        &lt;pluginManagement&gt;
+            &lt;plugins /&gt;
+        &lt;/pluginManagement&gt;
+    &lt;/build&gt;
+&lt;/project&gt;
+</code></pre>
+<p>Vous pouvez maintenant construire votre projet avec la commande « mvn clean install -U ».</p>
+<p>Notre système testé est l'application : <a href="http://webengine-test.azurewebsites.net/Step1.html">http://webengine-test.azurewebsites.net/Step1.html</a></p>
+<h3 id="étape-3--écrire-les-fonctions-setup-et-teardown">Étape 3 : Écrire les fonctions Setup et Teardown</h3>
+<p>Dans cette étape, nous écrirons les fonctions <code>Setup</code> et <code>Teardown</code> pour initialiser l'environnement de test avant chaque cas de test et nettoyer les résultats après chaque cas de test.</p>
+<ul>
+<li>Setup : Initialise l'objet WebDriver.</li>
+<li>Teardown : Ferme le driver et le navigateur.</li>
+</ul>
+<p>Pour cela, insérez le code suivant dans <code>SampleTest.java</code></p>
+<pre><code class="lang-java">public class SampleTest {
+
+    private Optional&lt;WebDriver&gt; optionalWebdriver;
+
+    @BeforeEach // setup()
+    public void setup() throws Exception {
+        optionalWebdriver =  BrowserFactory.getWebDriver(&quot;Windows&quot;, &quot;Chrome&quot;, Arrays.asList(&quot;--remote-allow-origins=*&quot;));
+    }
+
+    @AfterEach
+    void tearDown() {
+        WebDriver driver = optionalWebdriver.get();
+        driver.quit();
+    }
+    
+}
+
+</code></pre>
+<h3 id="étape-4--observer-le-sut-et-identifier-les-éléments-dinterface">Étape 4 : Observer le SUT et identifier les éléments d'interface</h3>
+<p>Observez le système testé à l'aide des outils de développement fournis par le navigateur. Dans ce tutoriel, nous allons manipuler 3 éléments. Pour tirer parti des avantages du framework, nous placerons ces 3 éléments dans un <code>PageModel</code>.</p>
+<p><img src="../images/ls-step3-uielements.png" alt="Étape 3 : Éléments d'interface"></p>
+<p>Lors de l'identification d'un élément d'interface, nous pouvons combiner plusieurs localisateurs afin de garantir qu'ils ne sélectionnent que l'élément souhaité :</p>
+<ul>
+<li>La liste déroulante « Choose Language » peut être identifiée par <code>TagName = &quot;select&quot;</code> et <code>id=&quot;language&quot;</code>.</li>
+<li>Le groupe de boutons radio « Choose to buy » peut être identifié par <code>name=&quot;fav_language&quot;</code>, qui correspond aux 3 boutons radio du même groupe.</li>
+<li>Le bouton « Next » peut être identifié par <code>TagName=&quot;button&quot;</code> et <code>onclick attribute=&quot;testSleep()&quot;</code></li>
+</ul>
+<p>Le PageModel de cette page Web peut être codé comme dans l'extrait suivant :</p>
+<div class="WARNING">
+Warning
+<p>It looks like the sample you are looking for does not exist.</p>
+</div><h3 id="étape-5--écrire-le-script-de-test">Étape 5 : Écrire le script de test.</h3>
+<p>Nous sommes maintenant prêts à écrire le script de test automatisé pour cette page Web :</p>
+<ul>
+<li>Initialiser l'objet PageModel</li>
+<li>Utiliser le PageModel pour interagir avec les éléments d'interface</li>
+</ul>
+<p>Au lieu d'utiliser les commandes Selenium natives, il est recommandé d'utiliser les actions implémentées dans <code>WebElementDescription</code>. Le script sera plus facile à lire, à comprendre et à maintenir, car la plupart des actions sont protégées contre les modifications de la page Web, telles qu'un rechargement de page ou un JavaScript asynchrone. Sans ce motif, le script peut rencontrer <code>NoSuchElementException</code> et <code>StaleElementReferenceException</code>.</p>
+<p>Avec le PageModel, vous pouvez remplir la fonction TestMethod1 avec l'extrait de code suivant</p>
+<pre><code class="lang-java">package fr.axa.automation.feature.model;
+
+import fr.axa.automation.webengine.core.AbstractPageModel;
+import fr.axa.automation.webengine.core.WebElementDescription;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.FieldDefaults;
+import org.openqa.selenium.WebDriver;
+
+
+@FieldDefaults(level = AccessLevel.PUBLIC)
+public class FirstPageModel extends AbstractPageModel {
+
+    @Getter
+    WebElementDescription language = WebElementDescription.builder().tagName(&quot;select&quot;).id(&quot;language&quot;).build();
+
+    @Getter
+    WebElementDescription coffeeRadio = WebElementDescription.builder().tagName(&quot;input&quot;).id(&quot;coffee&quot;).build();
+
+    @Getter
+    WebElementDescription teaRadio = WebElementDescription.builder().tagName(&quot;input&quot;).id(&quot;tea&quot;).build();
+
+    @Getter
+    WebElementDescription waterRadio = WebElementDescription.builder().tagName(&quot;input&quot;).id(&quot;water&quot;).build();
+
+    @Getter
+    WebElementDescription nextStep = WebElementDescription.builder().tagName(&quot;button&quot;).xPath(&quot;.//button[contains(text(),\&quot;Next (3-second-delay)\&quot;)]&quot;).build();
+
+    public FirstPageModel(WebDriver webDriver) throws Exception {
+        populateDriver(webDriver);
+    }
+}
+</code></pre>
+<pre><code class="lang-java">public class SampleTest {
+
+    private Optional&lt;WebDriver&gt; optionalWebdriver;
+
+    @BeforeEach
+    public void setup() throws Exception {
+        optionalWebdriver =  BrowserFactory.getWebDriver(&quot;Windows&quot;, &quot;Chrome&quot;, Arrays.asList(&quot;--remote-allow-origins=*&quot;));
+    }
+
+    @AfterEach
+    void tearDown() {
+        WebDriver driver = optionalWebdriver.get();
+        driver.quit();
+    }
+
+    @Test
+    public void linearApproachWithPageModel() throws Exception {
+        String baseUrl = &quot;https://axafrance.github.io/webengine-dotnet/demo/Step1.html&quot;;
+        if(optionalWebdriver.isPresent()){
+            WebDriver driver = optionalWebdriver.get();
+            driver.get(baseUrl);
+            Page page = new Page(driver);
+            page.getLanguage().selectByText(&quot;Français&quot;);
+            page.getCoffeeRadio().click();
+            page.getNextStep().click();
+            Assertions.assertTrue(page.getPageStep2().exists());
+        }
+    }
+}
+
+</code></pre>
+<h3 id="étape-6--exécuter-les-tests">Étape 6 : Exécuter les tests</h3>
+<p>Pour exécuter le cas de test, cliquez sur le bouton de lecture :
+<img src="../images/java/linear/run-linear-test.png" alt=""></p>
+<p>Ci-dessous, le résultat
+<img src="../images/java/linear/linear-result.png" alt="Exécuter le test"></p>
+<h3 id="étape-7--améliorer-les-cas-de-test">Étape 7 : Améliorer les cas de test</h3>
+<p>Vous pouvez maintenant poursuivre l'automatisation de ce scénario jusqu'à son terme en :</p>
+<ul>
+<li>Ajoutant de nouveaux éléments d'interface dans le <code>PageModel</code></li>
+<li>Manipulant ces éléments d'interface</li>
+<li>Récupérant les informations de ces éléments d'interface afin de les comparer aux valeurs attendues</li>
+</ul>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Le code source de cet exercice se trouve dans notre dépôt GitHub.
+Nom du projet : sample-test-linear
+<a href="https://github.com/AxaFrance/webengine-java/sample-test-linear">https://github.com/AxaFrance/webengine-java/sample-test-linear</a></p>
+</div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/tutorials/linear-script-java.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

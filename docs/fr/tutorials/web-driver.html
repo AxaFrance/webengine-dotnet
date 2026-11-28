@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html lang="fr-FR">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>WebDriver pour les tests bas&#233;s sur le Web | AXA - WebEngine Test Framework (Fran&#231;ais) </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="WebDriver pour les tests bas&#233;s sur le Web | AXA - WebEngine Test Framework (Fran&#231;ais) ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="webdriver-pour-les-tests-basés-sur-le-web">WebDriver pour les tests basés sur le Web</h1>
+
+<p>Avec WebEngine, il existe une manière unique d'initialiser le Web Driver pour tout type de plateforme et tout type de navigateur :
+<a class="xref" href="../api_net/AxaFrance.WebEngine.Web.BrowserFactory.html#AxaFrance_WebEngine_Web_BrowserFactory_GetDriver_AxaFrance_WebEngine_Platform_AxaFrance_WebEngine_BrowserType_">GetDriver(Platform, BrowserType)</a></p>
+<h2 id="tester-sur-les-navigateurs-de-bureau">Tester sur les navigateurs de bureau</h2>
+<p>WebEngine prend en charge les navigateurs de bureau suivants :</p>
+<ul>
+<li><code>Microsoft Edge</code> : WebEngine téléchargera et utilisera automatiquement le driver Microsoft Edge depuis le dépôt officiel en fonction de la version d'Edge installée sur votre ordinateur.</li>
+<li><code>Google Chrome</code> : WebEngine téléchargera et utilisera automatiquement le driver Chrome depuis le dépôt officiel en fonction de la version de Chrome installée sur votre ordinateur.</li>
+<li><code>Mozilla Firefox</code> : WebEngine utilise geckodriver pour automatiser Firefox.</li>
+<li><code>Safari</code> : Pris en charge sur macOS. Le WebDriver de Safari (SafariDriver) est intégré à macOS et ne nécessite aucun téléchargement supplémentaire. Activez-le une fois avec <code>safaridriver --enable</code> dans le Terminal.</li>
+</ul>
+<pre><code class="lang-csharp">var webdriver = BrowserFactory.GetDriver(AxaFrance.WebEngine.Platform.Windows, AxaFrance.WebEngine.BrowserType.ChromiumEdge);
+webdriver.Navigate().GoToUrl(&quot;https://webengine-test.azurewebsites.net/&quot;);
+</code></pre>
+<p>L'objet <code>webdriver</code> retourné est de type <code>OpenQA.Selenium.WebDriver</code></p>
+<div class="IMPORTANT">
+<h5>Important</h5>
+<p>WebEngine ne prend en charge que Microsoft Edge basé sur Chromium. L'ancien Edge basé sur EdgeHTML n'est plus pris en charge.</p>
+</div>
+<h2 id="tester-sur-les-navigateurs-mobiles">Tester sur les navigateurs mobiles</h2>
+<p>WebEngine prend en charge les navigateurs de bureau suivants :</p>
+<ul>
+<li><code>Chrome</code> : pour les appareils Android via Appium ou les plateformes compatibles Selenium Grid.</li>
+<li><code>Safari</code> : pour les appareils iOS via Appium ou les plateformes compatibles Selenium Grid.</li>
+</ul>
+<pre><code class="lang-csharp">var webdriver = BrowserFactory.GetDriver(AxaFrance.WebEngine.Platform.Android, AxaFrance.WebEngine.BrowserType.Chrome);
+webdriver.Navigate().GoToUrl(&quot;https://webengine-test.azurewebsites.net/&quot;);
+</code></pre>
+<p>L'objet <code>webdriver</code> retourné est de type <code>OpenQA.Selenium.Appium.AppiumDriver</code>. Plus précisément, AndroidDriver ou IOSDriver selon l'appareil connecté.
+Cela vous permet de passer des commandes spécifiques aux appareils mobiles.</p>
+<p>Pour tester sur les navigateurs mobiles, vous devez spécifier le serveur Appium ou le Selenium Grid auquel l'appareil est connecté.</p>
+<p>L'extrait de code suivant est utilisé pour se connecter à un appareil <code>Android</code> nommé <code>Nexus 5</code> exécutant <code>Android 10.1</code> et le navigateur <code>Chrome</code>.</p>
+<p>Les paramètres <code>Username</code> et <code>Password</code> seront utilisés pour l'authentification auprès du Grid. <code>Device</code> et <code>OsVersion</code> serviront à sélectionner l'appareil parmi ceux disponibles dans votre cloud d'appareils.
+Vous pouvez utiliser ces paramètres pour vous connecter à certains fournisseurs de cloud d'appareils basés sur Selenium Grid.</p>
+<pre><code class="lang-csharp">var settings = AxaFrance.WebEngine.Settings.Instance;
+settings.GridServerUrl = &quot;http://&lt;grid-server&gt;:&lt;port&gt;/wd/hub&quot;;
+settings.Username = &quot;user-of-grid&quot;;
+settings.Password = &quot;user-access-key&quot;;
+settings.Device = &quot;Nexus 5&quot;;
+settings.OsVersion = &quot;10.1&quot;;
+driver = BrowserFactory.GetDriver(AxaFrance.WebEngine.Platform.Android, AxaFrance.WebEngine.BrowserType.Chrome);
+driver.Navigate().GoToUrl(&quot;https://webengine-test.azurewebsites.net/&quot;);
+</code></pre>
+<div class="NOTE">
+<h5>Note</h5>
+<p>La connexion au Selenium Grid, ainsi que le nom d'utilisateur et le mot de passe, peuvent être configurés dans les <a href="../articles/appsettings.html">fichiers de configuration</a>.</p>
+</div>
+<h2 id="considérations-relatives-au-pare-feu">Considérations relatives au pare-feu</h2>
+<p>Pendant l'exécution des tests, la machine cible doit avoir accès aux adresses Internet suivantes pour télécharger le webdriver correspondant à la version du navigateur installé.</p>
+<ul>
+<li>Pour Edge : <a href="https://msedgedriver.azureedge.net">https://msedgedriver.azureedge.net</a></li>
+<li>Pour Chrome : <a href="https://googlechromelabs.github.io/chrome-for-testing/">https://googlechromelabs.github.io/chrome-for-testing/</a></li>
+</ul>
+<p>Si l'exécution des tests a lieu dans un environnement contrôlé, configurez un proxy ou des règles de pare-feu afin de garantir l'accessibilité des URL ci-dessus.
+Le framework WebEngine respecte les paramètres de proxy du système.</p>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/fr/tutorials/web-driver.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/">English</a> &nbsp;|&nbsp; <a href="https://axafrance.github.io/webengine-dotnet/fr/">Français</a>
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>
