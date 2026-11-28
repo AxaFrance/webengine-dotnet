@@ -38,6 +38,20 @@ try {
             throw "DocFX build failed for $config with exit code $LASTEXITCODE."
         }
     }
+
+    if (-not $EnglishOnly) {
+        # DocFX templates reference both minified and non-minified assets. A fresh
+        # French output only contains the minified ones, so reuse the complete
+        # asset set generated for the English site.
+        foreach ($assetFolder in @('styles', 'fonts')) {
+            $englishAssets = Join-Path $repoRoot (Join-Path 'docs' $assetFolder)
+            $frenchAssets = Join-Path $repoRoot (Join-Path 'docs/fr' $assetFolder)
+            if (Test-Path -LiteralPath $englishAssets -PathType Container) {
+                New-Item -ItemType Directory -Path $frenchAssets -Force | Out-Null
+                Copy-Item -Path (Join-Path $englishAssets '*') -Destination $frenchAssets -Recurse -Force
+            }
+        }
+    }
 }
 finally {
     if (Test-Path -LiteralPath $toolPath -PathType Container) {

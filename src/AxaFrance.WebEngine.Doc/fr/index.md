@@ -1,5 +1,7 @@
 ﻿# AxaFrance WebEngine Framework
 
+**Langue :** [English](https://axafrance.github.io/webengine-dotnet/) | [Français](https://axafrance.github.io/webengine-dotnet/fr/)
+
 Un framework d'automatisation de tests (TAF) est un ensemble de directives et de bibliothèques permettant de créer et de concevoir des cas de test.
 C'est une composante conceptuelle des tests automatisés qui fournit des fonctionnalités courantes et des bonnes pratiques, aidant les ingénieurs en automatisation de tests à construire des solutions d'automatisation de tests (TAS) fiables, maintenables et bien structurées.
 

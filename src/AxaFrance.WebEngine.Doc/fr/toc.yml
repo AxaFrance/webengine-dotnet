@@ -1,8 +1,8 @@
 - name: Introduction
   href: articles/
 - name: Référence API .NET
-  href: api_net/
+  href: api_net/toc.html
 - name: Référence API JAVA
-  href: api_java/
+  href: api_java/toc.html
 - name: Tutoriels
   href: tutorials/
