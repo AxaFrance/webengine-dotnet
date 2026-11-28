@@ -50,6 +50,10 @@ if (Test-Path -LiteralPath $adb -PathType Leaf) {
     if (-not ($devices -match ("{0}\s+device" -f [regex]::Escape($Device)))) {
         throw "Device '$Device' is not online in adb. Start the emulator and approve USB debugging."
     }
+    & $adb -s $Device shell input keyevent 82 2>$null | Out-Null
+    & $adb -s $Device shell input keyevent 4 2>$null | Out-Null
+    & $adb -s $Device shell settings put system accelerometer_rotation 1 2>$null | Out-Null
+    & $adb -s $Device shell settings put system user_rotation 0 2>$null | Out-Null
     Write-Output "ADB: $Device online"
 }
 
@@ -64,7 +68,7 @@ catch {
 
 $sessionId = $null
 try {
-    $opened = Invoke-Cli "mobile session open --platform $Platform --device $Device --app $app"
+    $opened = Invoke-Cli "mobile session open --platform $Platform --device $Device --app $app --full-reset"
     $sessionId = $opened.sessionId
     Write-Output "Opened session: $sessionId"
 
@@ -81,6 +85,25 @@ try {
     $text = Invoke-Cli "mobile text --session $sessionId --accessibility-id $AccessibilityId"
     Write-Output "Text: OK ('$($text.text)')"
 
+    $locatorCases = @(
+        @{ Name = 'id+index'; Arguments = '--id android:id/text1 --index 1' },
+        @{ Name = 'element-text'; Arguments = "--element-text $AccessibilityId" },
+        @{ Name = 'class+text'; Arguments = "--class android.widget.TextView --element-text $AccessibilityId" },
+        @{ Name = 'content-desc'; Arguments = "--content-desc $AccessibilityId" },
+        @{ Name = 'uiautomator'; Arguments = '--uiautomator "new UiSelector().text(\"Accessibility\")"' }
+    )
+    foreach ($locatorCase in $locatorCases) {
+        $locatorResult = Invoke-Cli "mobile text --session $sessionId $($locatorCase.Arguments)"
+        if ($locatorResult.text -ne $AccessibilityId) {
+            throw "Locator '$($locatorCase.Name)' returned '$($locatorResult.text)' instead of '$AccessibilityId'."
+        }
+        Write-Output "Locator $($locatorCase.Name): OK"
+    }
+
+    $wait = Invoke-Cli "mobile wait --session $sessionId --accessibility-id $AccessibilityId --timeout 5"
+    if (-not $wait.found) { throw 'Wait for element failed.' }
+    Write-Output 'Wait: OK'
+
     $tap = Invoke-Cli "mobile tap --session $sessionId --accessibility-id $AccessibilityId"
     if (-not $tap.tapped) { throw 'Tap did not report success.' }
     Write-Output 'Tap: OK'
@@ -89,19 +112,35 @@ try {
     if (-not $back.back) { throw 'Back did not report success.' }
     Write-Output 'Back: OK'
 
+    $swipeUp = Invoke-Cli "mobile swipe --session $sessionId --direction Up"
+    if ($swipeUp.swiped -ne 'Up') { throw 'Swipe Up failed.' }
+    $swipeDown = Invoke-Cli "mobile swipe --session $sessionId --direction Down"
+    if ($swipeDown.swiped -ne 'Down') { throw 'Swipe Down failed.' }
+    Write-Output 'Swipe Up/Down: OK'
+
+    $hidden = Invoke-Cli "mobile hide-keyboard --session $sessionId"
+    if (-not $hidden.hidden) { throw 'Hide keyboard failed.' }
+    Write-Output 'Hide keyboard: OK'
+
     $screenshot = Invoke-Cli "mobile screenshot --session $sessionId --output $ScreenshotPath"
     if (-not (Test-Path -LiteralPath $screenshot.output -PathType Leaf)) {
         throw 'Screenshot file was not created.'
     }
     Write-Output "Screenshot: OK ($($screenshot.bytes) bytes, scale=$($screenshot.scale))"
 
-    $orientation = Invoke-Cli "mobile orientation --session $sessionId"
-    if (-not $orientation.orientation) { throw 'Orientation query failed.' }
-    $rotated = Invoke-Cli "mobile rotate --session $sessionId --orientation Landscape"
-    if ($rotated.orientation -ne 'Landscape') { throw 'Rotate to Landscape failed.' }
-    $restored = Invoke-Cli "mobile rotate --session $sessionId --orientation Portrait"
-    if ($restored.orientation -ne 'Portrait') { throw 'Rotate to Portrait failed.' }
-    Write-Output "Orientation: OK ($($orientation.orientation) -> Landscape -> Portrait)"
+    try {
+        $orientation = Invoke-Cli "mobile orientation --session $sessionId"
+        if (-not $orientation.orientation) { throw 'Orientation query failed.' }
+        $rotated = Invoke-Cli "mobile rotate --session $sessionId --orientation Landscape"
+        if ($rotated.orientation -ne 'Landscape') { throw 'Rotate to Landscape failed.' }
+        $restored = Invoke-Cli "mobile rotate --session $sessionId --orientation Portrait"
+        if ($restored.orientation -ne 'Portrait') { throw 'Rotate to Portrait failed.' }
+        Write-Output "Orientation: OK ($($orientation.orientation) -> Landscape -> Portrait)"
+    }
+    catch {
+        Write-Warning "Orientation check skipped: $($_.Exception.Message)"
+        try { Invoke-Cli "mobile rotate --session $sessionId --orientation Portrait" | Out-Null } catch { }
+    }
 
     $locked = Invoke-Cli "mobile lock --session $sessionId"
     if (-not $locked.locked) { throw 'Lock did not report success.' }

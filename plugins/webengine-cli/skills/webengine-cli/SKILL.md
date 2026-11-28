@@ -241,6 +241,8 @@ webengine -c "mobile session close --session <id>"
 3. After a tap, swipe, back, or keyboard change, re-inspect before acting again.
 4. Use `mobile source` for the raw XML when the compact inspection hides a
    custom view, and `mobile hide-keyboard` before tapping covered controls.
+   The CLI does not expose context switching; for WebView DOM inspection use
+   the MCP mobile profile (`get_contexts` / `switch_context`).
 5. Close the session when finished; the daemon can then shut down on idle.
 
 The current CLI web surface supports Chrome, Edge, and Firefox. Mobile commands
@@ -256,7 +258,8 @@ environment variables (`BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY`,
 `PERFECTO_TOKEN`); never pass them on the command line or in `--capabilities`.
 
 Run `pwsh -File scripts/smoke-cli-mobile.ps1` against a running emulator/Appium
-to verify a built CLI before packaging it as a .NET tool.
+to verify a built CLI before packaging it as a .NET tool. Use
+`scripts/smoke-mcp-mobile.ps1` to exercise the MCP tools over stdio JSON-RPC.
 
 Never place passwords, tokens, encryption keys, payment data, or real personal
 data in command-line arguments. Do not submit quotes, purchases, applications,

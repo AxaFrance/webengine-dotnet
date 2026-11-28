@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using AxaFrance.WebEngine.Automation;
 using AxaFrance.WebEngine.MobileApp;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Appium;
@@ -155,41 +156,65 @@ internal sealed class MobileAutomationService : IDisposable
     public string GetPageSource(string sessionId)
         => GetDriver(sessionId).PageSource;
 
+    private static MobileLocatorSpec ToSpec(MobileLocatorArguments? locator)
+        => new(
+            Id: locator?.Id,
+            AccessibilityId: locator?.AccessibilityId,
+            Name: locator?.Name,
+            ContentDescription: locator?.ContentDescription,
+            Text: locator?.Text,
+            ClassName: locator?.ClassName,
+            XPath: locator?.XPath,
+            UiAutomator: locator?.UiAutomator,
+            IosClassChain: locator?.IosClassChain,
+            IosPredicate: locator?.IosPredicate,
+            AndroidDataMatcher: locator?.AndroidDataMatcher,
+            ImageLocator: locator?.ImageLocator,
+            Index: locator?.Index ?? 0);
+
+    private AutomationElement CreateAutomationElement(string sessionId, MobileLocatorArguments? locator)
+    {
+        var driver = GetDriver(sessionId);
+        return new AutomationElement(
+            LocatorFactory.CreateMobile(driver, ToSpec(locator)),
+            locator?.Index ?? 0);
+    }
+
+    private AutomationElement CreateScreenAutomation(string sessionId)
+        => new(LocatorFactory.CreateMobile(GetDriver(sessionId), new MobileLocatorSpec()), 0);
+
     public object Tap(MobileElementActionArguments arguments)
     {
-        var element = Resolve(arguments.SessionId, arguments.Locator);
-        var tag = Describe(element);
+        var element = CreateAutomationElement(arguments.SessionId, arguments.Locator);
+        var tag = element.SafeTag();
         element.Click();
         return new { tapped = true, elementTag = tag };
     }
 
     public object Type(MobileTypeArguments arguments)
     {
-        var element = Resolve(arguments.SessionId, arguments.Locator);
+        var element = CreateAutomationElement(arguments.SessionId, arguments.Locator);
         var text = arguments.Text ?? string.Empty;
         if (arguments.ClearFirst)
             element.Clear();
         element.SendKeys(text);
-        return new { typed = true, length = text.Length, elementTag = Describe(element) };
+        return new { typed = true, length = text.Length, elementTag = element.SafeTag() };
     }
 
     public object Clear(MobileElementActionArguments arguments)
     {
-        var element = Resolve(arguments.SessionId, arguments.Locator);
+        var element = CreateAutomationElement(arguments.SessionId, arguments.Locator);
         element.Clear();
-        return new { cleared = true, elementTag = Describe(element) };
+        return new { cleared = true, elementTag = element.SafeTag() };
     }
 
     public object LongPress(MobileLongPressArguments arguments)
     {
-        var driver = GetDriver(arguments.SessionId);
-        var element = Resolve(driver, arguments.Locator);
+        var automation = CreateAutomationElement(arguments.SessionId, arguments.Locator);
+        var element = automation.Resolve();
         var point = element.Location;
-        new OpenQA.Selenium.Interactions.Actions(driver)
-            .ClickAndHold(element)
-            .Pause(TimeSpan.FromMilliseconds(arguments.DurationMs))
-            .Release(element)
-            .Perform();
+        var seconds = Math.Max(1, (int)Math.Round(arguments.DurationMs / 1000.0));
+        automation.LongPress(seconds);
         return new { longPressed = true, durationMs = arguments.DurationMs, x = point.X, y = point.Y, elementTag = Describe(element) };
     }
 
@@ -220,17 +245,11 @@ internal sealed class MobileAutomationService : IDisposable
 
     public object Swipe(MobileSwipeArguments arguments)
     {
-        var driver = GetDriver(arguments.SessionId);
         var direction = arguments.Direction.Trim();
         if (!new[] { "Up", "Down", "Left", "Right" }.Contains(direction, StringComparer.OrdinalIgnoreCase))
             throw new WebAutomationException("capability_invalid", "Direction must be Up, Down, Left, or Right.");
 
-        var script = driver is AndroidDriver ? "mobile: swipeGesture" : "mobile: swipe";
-        driver.ExecuteScript(script, new Dictionary<string, object>
-        {
-            ["direction"] = direction.ToLowerInvariant(),
-            ["percent"] = 0.8
-        });
+        CreateScreenAutomation(arguments.SessionId).SwipeScreen(direction);
         return new { swiped = direction };
     }
 
@@ -251,8 +270,8 @@ internal sealed class MobileAutomationService : IDisposable
 
     public object GetText(MobileElementActionArguments arguments)
     {
-        var element = Resolve(arguments.SessionId, arguments.Locator);
-        return new { text = element.Text, elementTag = Describe(element) };
+        var element = CreateAutomationElement(arguments.SessionId, arguments.Locator);
+        return new { text = element.SafeText(), elementTag = element.SafeTag() };
     }
 
     public object Screenshot(MobileScreenshotArguments arguments)
@@ -333,35 +352,19 @@ internal sealed class MobileAutomationService : IDisposable
 
     public object Lock(string sessionId)
     {
-        var driver = GetDriver(sessionId);
-        switch (driver)
-        {
-            case AndroidDriver android: android.Lock(); break;
-            case IOSDriver ios: ios.Lock(); break;
-            default: throw new WebAutomationException("unsupported_platform", "Lock requires Android or iOS.");
-        }
-
+        CreateScreenAutomation(sessionId).Lock();
         return new { locked = true };
     }
 
     public object Unlock(string sessionId)
     {
-        var driver = GetDriver(sessionId);
-        switch (driver)
+        try
         {
-            case AndroidDriver android:
-                var pin = Environment.GetEnvironmentVariable("WEBENGINE_DEVICE_PIN");
-                if (string.IsNullOrWhiteSpace(pin))
-                    throw new WebAutomationException(
-                        "device_unlock_requires_pin",
-                        "Set WEBENGINE_DEVICE_PIN. Ask the user for the PIN; do not guess it.");
-                android.Unlock(pin, "pin", null, null);
-                break;
-            case IOSDriver ios:
-                ios.Unlock();
-                break;
-            default:
-                throw new WebAutomationException("unsupported_platform", "Unlock requires Android or iOS.");
+            CreateScreenAutomation(sessionId).Unlock();
+        }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("WEBENGINE_DEVICE_PIN", StringComparison.Ordinal))
+        {
+            throw new WebAutomationException("device_unlock_requires_pin", ex.Message);
         }
 
         return new { unlocked = true };
@@ -369,31 +372,25 @@ internal sealed class MobileAutomationService : IDisposable
 
     public object IsLocked(string sessionId)
     {
-        var driver = GetDriver(sessionId);
-        var locked = driver switch
-        {
-            AndroidDriver android => android.IsLocked(),
-            IOSDriver ios => ios.IsLocked(),
-            _ => false
-        };
-        return new { locked };
+        return new { locked = CreateScreenAutomation(sessionId).IsLocked() };
     }
 
     public object GetOrientation(string sessionId)
-        => new { orientation = GetDriver(sessionId).Orientation.ToString() };
+        => new { orientation = CreateScreenAutomation(sessionId).GetOrientation() };
 
     public object Rotate(MobileRotateArguments arguments)
     {
-        var target = arguments.Orientation.Trim().ToLowerInvariant() switch
+        var target = arguments.Orientation.Trim();
+        try
         {
-            "portrait" => ScreenOrientation.Portrait,
-            "landscape" => ScreenOrientation.Landscape,
-            _ => throw new WebAutomationException("capability_invalid", "Orientation must be Portrait or Landscape.")
-        };
+            CreateScreenAutomation(arguments.SessionId).SetOrientation(target);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new WebAutomationException("capability_invalid", ex.Message);
+        }
 
-        var driver = GetDriver(arguments.SessionId);
-        driver.Orientation = target;
-        return new { orientation = target.ToString() };
+        return new { orientation = target };
     }
 
     private static (int Width, int Height) ReadPngSize(byte[] bytes)
@@ -411,14 +408,14 @@ internal sealed class MobileAutomationService : IDisposable
 
     private static string Describe(IWebElement element)
     {
-        try
-        {
-            return $"<{element.TagName} text=\"{element.Text}\">";
-        }
-        catch
-        {
-            return $"<{element.TagName}>";
-        }
+        string tag;
+        string text;
+        try { tag = element.TagName; }
+        catch { tag = "element"; }
+        try { text = element.Text; }
+        catch { text = string.Empty; }
+
+        return $"<{tag} text=\"{text}\">";
     }
 
     private static string DescribeDriverFailure(Exception ex)

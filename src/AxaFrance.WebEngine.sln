@@ -65,6 +65,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxaFrance.WebEngine.ExcelAd
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxaFrance.WebEngine.ExcelAddin", "AxaFrance.WebEngine.ExcelAddin\AxaFrance.WebEngine.ExcelAddin.csproj", "{9AB1BC6B-7933-4FB9-8DB1-DCF20D8C5A2B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxaFrance.WebEngine.Automation", "AxaFrance.WebEngine.Automation\AxaFrance.WebEngine.Automation.csproj", "{A0ED5D40-99A4-4944-B13F-68F2024D75CD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -277,6 +279,18 @@ Global
 		{9AB1BC6B-7933-4FB9-8DB1-DCF20D8C5A2B}.Release|x64.Build.0 = Release|x64
 		{9AB1BC6B-7933-4FB9-8DB1-DCF20D8C5A2B}.Release|x86.ActiveCfg = Release|x64
 		{9AB1BC6B-7933-4FB9-8DB1-DCF20D8C5A2B}.Release|x86.Build.0 = Release|x64
+		{A0ED5D40-99A4-4944-B13F-68F2024D75CD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A0ED5D40-99A4-4944-B13F-68F2024D75CD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A0ED5D40-99A4-4944-B13F-68F2024D75CD}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A0ED5D40-99A4-4944-B13F-68F2024D75CD}.Debug|x64.Build.0 = Debug|Any CPU
+		{A0ED5D40-99A4-4944-B13F-68F2024D75CD}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A0ED5D40-99A4-4944-B13F-68F2024D75CD}.Debug|x86.Build.0 = Debug|Any CPU
+		{A0ED5D40-99A4-4944-B13F-68F2024D75CD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A0ED5D40-99A4-4944-B13F-68F2024D75CD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A0ED5D40-99A4-4944-B13F-68F2024D75CD}.Release|x64.ActiveCfg = Release|Any CPU
+		{A0ED5D40-99A4-4944-B13F-68F2024D75CD}.Release|x64.Build.0 = Release|Any CPU
+		{A0ED5D40-99A4-4944-B13F-68F2024D75CD}.Release|x86.ActiveCfg = Release|Any CPU
+		{A0ED5D40-99A4-4944-B13F-68F2024D75CD}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

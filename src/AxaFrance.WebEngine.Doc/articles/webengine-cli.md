@@ -196,6 +196,12 @@ The protocol currently includes:
 | `web.uncheck` | Uncheck a checkbox |
 | `web.wait` | Wait for a URL, visible text, or CSS selector condition |
 | `web.actions` | Return the session's action log |
+| `mobile.session.open` / `list` / `close` | Manage Appium sessions |
+| `mobile.inspect` / `mobile.source` | Return compact snapshot or raw XML |
+| `mobile.tap` / `type` / `clear` / `long-press` / `wait` / `text` | Element actions |
+| `mobile.swipe` / `hide-keyboard` / `back` | Gestures and navigation |
+| `mobile.lock` / `unlock` / `is-locked` / `orientation` / `rotate` | Device state |
+| `mobile.screenshot` | Save a screenshot and return dimension metadata |
 
 Errors use stable machine-readable codes such as `daemon_not_running`,
 `session_not_found`, `inspection_required`, `element_not_found`, and
@@ -206,11 +212,55 @@ access scoped to the current user. Do not put passwords, tokens, encryption
 keys, payment data, or real personal data in command-line arguments or action
 logs. Exploratory workflows must stop before irreversible submissions.
 
-## Current limits and roadmap
+## Mobile sessions
 
-The current CLI slice implements desktop web sessions and the daemon
-protocol. Mobile/Appium commands are not exposed yet, and the MCP and CLI
-adapters do not yet share a transport-neutral automation service. The next
-engineering phase should extract the existing Selenium/Appium managers and
-action models into that shared service, then add mobile commands and
-integration tests using a local test page.
+The same daemon also drives Appium. Install the Appium 2/3 server with the
+UiAutomator2 (Android) or XCUITest (iOS) driver before opening a session:
+
+```text
+webengine -c "mobile session open --platform Android --device emulator-5554 --app C:\path\app.apk"
+webengine -c "mobile inspect --session <id>"
+webengine -c "mobile tap --session <id> --accessibility-id login_button"
+webengine -c "mobile screenshot --session <id> --output screen.png"
+webengine -c "mobile session close --session <id>"
+```
+
+Device state commands include `mobile lock`, `mobile unlock`,
+`mobile is-locked`, `mobile orientation`, and
+`mobile rotate --orientation Portrait|Landscape`. Android unlock requires the
+`WEBENGINE_DEVICE_PIN` environment variable; the agent must ask the user for
+the PIN rather than guessing it.
+
+### Cloud providers
+
+`mobile session open --cloud-provider browserstack|perfecto` adds vendor
+capabilities. Provider detection from `--appium-url` also works. Extra
+non-secret capabilities can be supplied as JSON:
+
+```text
+webengine -c "mobile session open --platform Android --device 'Google Pixel 7' --app bs://abc123 --cloud-provider browserstack --appium-url https://hub.browserstack.com/wd/hub --capabilities '{\"projectName\":\"WebEngine\",\"buildName\":\"Smoke\"}'"
+```
+
+Credentials are **only** read from environment variables, never from CLI
+arguments or `--capabilities`:
+
+| Provider | Environment variables |
+|---|---|
+| BrowserStack | `BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY` (fallback: `WEBENGINE_CLOUD_USERNAME`, `WEBENGINE_CLOUD_ACCESS_KEY`) |
+| Perfecto | `PERFECTO_TOKEN` (fallback: `WEBENGINE_CLOUD_TOKEN`) |
+
+If a variable is missing, the CLI returns `cloud_credentials_missing`. An
+agent should ask the user to set the variable rather than asking them to paste
+a secret into chat.
+
+## Verification before packaging
+
+Run the local-emulator smoke tests against a built CLI and MCP server:
+
+```powershell
+pwsh -File scripts/smoke-cli-mobile.ps1
+pwsh -File scripts/smoke-mcp-mobile.ps1
+```
+
+These exercise session lifecycle, locators, gestures, screenshots and MCP
+tools over stdio JSON-RPC using `src/WebEngine.Test/TestData/ApiDemos-debug.apk`.

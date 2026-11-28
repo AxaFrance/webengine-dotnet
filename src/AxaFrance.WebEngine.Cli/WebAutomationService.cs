@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
+using AxaFrance.WebEngine.Automation;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Edge;
@@ -193,7 +194,7 @@ internal sealed class WebAutomationService : IDisposable
     public WebActionResult Click(ElementActionArguments arguments)
         => WithElement(arguments.SessionId, MergeLocator(arguments.Locator, arguments.Reference, arguments.Selector), (entry, element, info) =>
         {
-            element.Click();
+            CreateAutomationElement(entry, MergeLocator(arguments.Locator, arguments.Reference, arguments.Selector)).Click();
             return RecordAction(entry, "click", element, info, null);
         });
 
@@ -204,10 +205,11 @@ internal sealed class WebAutomationService : IDisposable
 
         return WithElement(arguments.SessionId, MergeLocator(arguments.Locator, arguments.Reference, arguments.Selector), (entry, element, info) =>
         {
+            var automation = CreateAutomationElement(entry, MergeLocator(arguments.Locator, arguments.Reference, arguments.Selector));
             if (arguments.ClearFirst)
-                element.Clear();
+                automation.Clear();
 
-            element.SendKeys(arguments.Text);
+            automation.SendKeys(arguments.Text);
             return RecordAction(entry, "type", element, info, IsSecretField(element) ? "[redacted]" : arguments.Text);
         });
     }
@@ -217,7 +219,7 @@ internal sealed class WebAutomationService : IDisposable
         var key = ResolveKey(arguments.Key);
         return WithElement(arguments.SessionId, MergeLocator(arguments.Locator, arguments.Reference, arguments.Selector), (entry, element, info) =>
         {
-            element.SendKeys(key);
+            CreateAutomationElement(entry, MergeLocator(arguments.Locator, arguments.Reference, arguments.Selector)).SendKeys(key);
             return RecordAction(entry, "key", element, info, arguments.Key!.Trim());
         });
     }
@@ -259,7 +261,7 @@ internal sealed class WebAutomationService : IDisposable
                 if (!desired && string.Equals(type, "radio", StringComparison.OrdinalIgnoreCase))
                     throw new ArgumentException("A selected radio button cannot be unchecked.");
 
-                element.Click();
+                CreateAutomationElement(entry, MergeLocator(arguments.Locator, arguments.Reference, arguments.Selector)).Click();
             }
 
             return RecordAction(entry, desired ? "check" : "uncheck", element, info, null);
@@ -326,13 +328,38 @@ internal sealed class WebAutomationService : IDisposable
             return new ResolvedElement(inspectedElement.Element, inspectedElement.Info);
         }
 
-        var matches = FindMatchingElements(entry.Driver, locator);
-        if (matches.Count <= locator.Index)
-            throw new WebAutomationException(
-                "element_not_found",
-                "No element matched the supplied WebEngine locator.");
+        var spec = new WebLocatorSpec(
+            Id: locator.Id,
+            Name: locator.Name,
+            TagName: locator.TagName,
+            InnerText: locator.InnerText,
+            LinkText: locator.LinkText,
+            ClassName: locator.ClassName,
+            CssSelector: locator.Selector,
+            XPath: locator.XPath,
+            Index: locator.Index);
+        var automation = new AutomationElement(
+            LocatorFactory.CreateWeb((OpenQA.Selenium.WebDriver)entry.Driver, spec),
+            locator.Index);
 
-        return new ResolvedElement(matches[locator.Index], null);
+        return new ResolvedElement(automation.Resolve(), null);
+    }
+
+    private static AutomationElement CreateAutomationElement(
+        SessionEntry entry,
+        ElementLocatorArguments locator)
+    {
+        var spec = new WebLocatorSpec(
+            Id: locator.Id,
+            Name: locator.Name,
+            TagName: locator.TagName,
+            InnerText: locator.InnerText,
+            LinkText: locator.LinkText,
+            ClassName: locator.ClassName,
+            CssSelector: locator.Selector,
+            XPath: locator.XPath,
+            Index: locator.Index);
+        return new AutomationElement(LocatorFactory.CreateWeb((OpenQA.Selenium.WebDriver)entry.Driver, spec), locator.Index);
     }
 
     private static ElementLocatorArguments MergeLocator(

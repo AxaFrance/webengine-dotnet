@@ -280,7 +280,12 @@ namespace AxaFrance.WebEngine.MobileApp
         /// <param name="durationSeconds">Duration of the press in seconds (default: 2)</param>
         public void LongPress(int durationSeconds = 2)
         {
-            var element = FindElement();
+            Perform(InternalLongPress, durationSeconds);
+        }
+
+        private void InternalLongPress(int durationSeconds)
+        {
+            var element = InternalFindElement();
             var finger = new PointerInputDevice(PointerKind.Touch);
             var actionSequence = new ActionSequence(finger, 0);
 
@@ -433,8 +438,13 @@ namespace AxaFrance.WebEngine.MobileApp
         /// <param name="target">The target element to drop onto</param>
         public void DragAndDropTo(AppElementDescription target)
         {
-            var fromElement = FindElement();
-            var toElement = target.FindElement();
+            Perform(() => InternalDragAndDropTo(target));
+        }
+
+        private void InternalDragAndDropTo(AppElementDescription target)
+        {
+            var fromElement = InternalFindElement();
+            var toElement = target.InternalFindElement();
 
             var fromLocation = fromElement.Location;
             var toLocation = toElement.Location;
@@ -564,8 +574,11 @@ namespace AxaFrance.WebEngine.MobileApp
                 }
                 else
                 {
-                    // Try to find by LinkText (works for some mobile elements)
-                    elements = driver.FindElements(MobileBy.LinkText(Text));
+                    // LinkText is a Selenium strategy that Appium does not support.
+                    // Use a mobile XPath over the text/label/value attributes instead.
+                    var escaped = Text.Replace("'", "\\'");
+                    elements = driver.FindElements(
+                        MobileBy.XPath($"//*[@text='{escaped}' or @label='{escaped}' or @value='{escaped}']"));
                 }
             }
 
@@ -578,6 +591,103 @@ namespace AxaFrance.WebEngine.MobileApp
                 IReadOnlyCollection<IWebElement> e = new List<IWebElement>(elements);
                 return e;
             }
+        }
+
+        /// <summary>Swipes the whole screen in a direction with the core retry wrapper.</summary>
+        public void SwipeScreen(string direction)
+        {
+            Perform(InternalSwipeScreen, direction);
+        }
+
+        private void InternalSwipeScreen(string direction)
+        {
+            var normalized = direction?.Trim().ToLowerInvariant();
+            if (normalized is not ("up" or "down" or "left" or "right"))
+                throw new ArgumentException("Direction must be Up, Down, Left, or Right.");
+
+            var parameters = new Dictionary<string, object>
+            {
+                ["direction"] = normalized,
+                ["percent"] = 0.8
+            };
+            if (driver is AndroidDriver)
+            {
+                var size = driver.Manage().Window.Size;
+                parameters["left"] = 0;
+                parameters["top"] = 0;
+                parameters["width"] = size.Width;
+                parameters["height"] = size.Height;
+            }
+
+            driver.ExecuteScript(driver is AndroidDriver ? "mobile: swipeGesture" : "mobile: swipe", parameters);
+        }
+
+        /// <summary>Returns whether the device screen is locked.</summary>
+        public bool IsLocked()
+            => driver is AndroidDriver android ? android.IsLocked()
+                : driver is IOSDriver ios ? ios.IsLocked()
+                : false;
+
+        /// <summary>Locks the device screen with the core retry wrapper.</summary>
+        public void Lock()
+        {
+            Perform(InternalLock);
+        }
+
+        private void InternalLock()
+        {
+            if (driver is AndroidDriver android) android.Lock();
+            else if (driver is IOSDriver ios) ios.Lock();
+            else throw new InvalidOperationException("Lock requires an Android or iOS driver.");
+        }
+
+        /// <summary>
+        /// Unlocks the device screen. Android reads the PIN only from WEBENGINE_DEVICE_PIN;
+        /// iOS unlocks directly. Never pass the PIN as an argument.
+        /// </summary>
+        public void Unlock()
+        {
+            Perform(InternalUnlock);
+        }
+
+        private void InternalUnlock()
+        {
+            if (driver is AndroidDriver android)
+            {
+                var pin = Environment.GetEnvironmentVariable("WEBENGINE_DEVICE_PIN");
+                if (string.IsNullOrWhiteSpace(pin))
+                    throw new InvalidOperationException(
+                        "device_unlock_requires_pin: set WEBENGINE_DEVICE_PIN. Ask the user for the PIN; do not guess it.");
+                android.Unlock(pin, "pin", null, null);
+            }
+            else if (driver is IOSDriver ios)
+            {
+                ios.Unlock();
+            }
+            else
+            {
+                throw new InvalidOperationException("Unlock requires an Android or iOS driver.");
+            }
+        }
+
+        /// <summary>Gets the current screen orientation.</summary>
+        public string GetOrientation()
+            => ((AppiumDriver)driver).Orientation.ToString();
+
+        /// <summary>Rotates the device with the core retry wrapper.</summary>
+        public void SetOrientation(string orientation)
+        {
+            Perform(InternalSetOrientation, orientation);
+        }
+
+        private void InternalSetOrientation(string orientation)
+        {
+            ((AppiumDriver)driver).Orientation = orientation.Trim().ToLowerInvariant() switch
+            {
+                "portrait" => ScreenOrientation.Portrait,
+                "landscape" => ScreenOrientation.Landscape,
+                _ => throw new ArgumentException("Orientation must be Portrait or Landscape.")
+            };
         }
 
         /// <inheritdoc />

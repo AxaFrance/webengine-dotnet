@@ -57,7 +57,12 @@ internal static class CloudCapabilities
         }
 
         foreach (var capability in capabilities)
-            options.AddAdditionalOption(capability.Key, capability.Value);
+        {
+            if (capability.Key.StartsWith("appium:", StringComparison.OrdinalIgnoreCase))
+                options.AddAdditionalAppiumOption(capability.Key["appium:".Length..], capability.Value);
+            else
+                options.AddAdditionalOption(capability.Key, capability.Value);
+        }
     }
 
     private static Dictionary<string, object?> GetOrAddObject(

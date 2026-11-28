@@ -28,6 +28,10 @@ All notable changes to this project will be documented in this file.
 + Added an "Set up a local Android emulator" tutorial covering standalone SDK setup, ADB authorization, Appium and the new scripts.
 + Screenshots now use MCP image content blocks (not base64 text) with original/delivered dimensions and `scale = 1` metadata, so snapshot bounds match the image directly. No imaging library is required; Axe accessibility highlights remain DOM/CSS-based and unchanged.
 + Added cloud session support for BrowserStack and Perfecto: `cloudProvider` / `--cloud-provider`, optional `capabilitiesJson` / `--capabilities`, with credentials read only from environment variables. Added device lock/unlock, orientation and rotate tools/commands, and a local-emulator CLI smoke script.
++ Fixed mobile `Text`-only locator falling back to Selenium `LinkText` (unsupported by Appium); it now uses a mobile XPath over text/label/value.
++ Added `scripts/smoke-mcp-mobile.ps1` which drives the MCP server over stdio JSON-RPC against a local emulator; extended the CLI smoke to cover five locator forms, swipe, wait, hide-keyboard, screenshot and lock.
++ Added `AxaFrance.WebEngine.Automation` as the shared adapter layer: CLI and MCP now map their locators to the core `WebElementDescription` / `AppElementDescription` and perform actions through the core secured methods (with their existing stale/no-such retry), instead of reimplementing raw WebDriver intersection and actions. Core public APIs are unchanged.
++ Moved the remaining element/device operations into the core secured layer: web `Check`/`Uncheck`, mobile `SwipeScreen`, `LongPress`, `DragAndDropTo`, `ScrollIntoView`, `Lock`/`Unlock`, and orientation get/set. CLI and MCP gestures and device commands now route through these APIs.
 
 #### 3.22.236
 + All documentation with .NET

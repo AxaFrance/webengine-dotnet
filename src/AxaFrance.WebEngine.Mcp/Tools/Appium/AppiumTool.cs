@@ -1,4 +1,5 @@
-﻿using AxaFrance.WebEngine.MobileApp;
+﻿using AxaFrance.WebEngine.Automation;
+using AxaFrance.WebEngine.MobileApp;
 using AxaFrance.WebEngine.Mcp.Configuration;
 using AxaFrance.WebEngine.Mcp.Extensions;
 using AxaFrance.WebEngine.Mcp.Tools.Appium.Models;
@@ -281,9 +282,9 @@ public sealed class AppiumTool(
             "[MCP ACTION] Appium.TapElement: sessionId={SessionId}, accId={AccId}, id={Id}, text={Text}",
             sessionId, element.AccessibilityId, element.Id, element.Text);
         var driver = sessionManager.GetDriver(sessionId);
-        var webElement = Resolve(driver, element);
-        var elementTag = GetElementXmlTag(webElement);
-        webElement.Click();
+        var automation = new AutomationElement(Describe(driver, element), element.Index);
+        var elementTag = GetElementXmlTag(automation.Resolve());
+        automation.Click();
         sessionManager.AppendActionLog(sessionId, $"Tap accId={element.AccessibilityId ?? element.Id ?? element.Text} tag={elementTag}");
         return GetCompactState(driver, sessionId, elementTag);
     }
@@ -302,11 +303,10 @@ public sealed class AppiumTool(
             "[MCP ACTION] Appium.LongPressElement: sessionId={SessionId}, accId={AccId}, durationMs={Duration}",
             sessionId, element.AccessibilityId ?? element.Id, durationMs);
         var driver = sessionManager.GetDriver(sessionId);
-        var webElement = Resolve(driver, element);
-        var elementTag = GetElementXmlTag(webElement);
-        var cx = webElement.Location.X + webElement.Size.Width / 2;
-        var cy = webElement.Location.Y + webElement.Size.Height / 2;
-        PerformLongPress(driver, cx, cy, durationMs);
+        var automation = new AutomationElement(Describe(driver, element), element.Index);
+        var elementTag = GetElementXmlTag(automation.Resolve());
+        var seconds = Math.Max(1, (int)Math.Round(durationMs / 1000.0));
+        automation.LongPress(seconds);
         sessionManager.AppendActionLog(sessionId, $"LongPress accId={element.AccessibilityId ?? element.Id} durationMs={durationMs} tag={elementTag}");
         return GetCompactState(driver, sessionId, elementTag);
     }
@@ -326,10 +326,10 @@ public sealed class AppiumTool(
             "[MCP ACTION] Appium.TypeText: sessionId={SessionId}, text={Text}, accId={AccId}, clearFirst={ClearFirst}",
             sessionId, SecretRedactor.Redact(text, element.AccessibilityId ?? element.Id), element.AccessibilityId ?? element.Id, clearFirst);
         var driver = sessionManager.GetDriver(sessionId);
-        var webElement = Resolve(driver, element);
-        var elementTag = GetElementXmlTag(webElement);
-        if (clearFirst) webElement.Clear();
-        webElement.SendKeys(text);
+        var automation = new AutomationElement(Describe(driver, element), element.Index);
+        var elementTag = GetElementXmlTag(automation.Resolve());
+        if (clearFirst) automation.Clear();
+        automation.SendKeys(text);
         sessionManager.AppendActionLog(sessionId, $"TypeText accId={element.AccessibilityId ?? element.Id} value={SecretRedactor.Redact(text, element.AccessibilityId ?? element.Id)} tag={elementTag}");
         return GetCompactState(driver, sessionId, elementTag);
     }
@@ -344,7 +344,7 @@ public sealed class AppiumTool(
             "[MCP ACTION] Appium.ClearText: sessionId={SessionId}, accId={AccId}",
             sessionId, element.AccessibilityId ?? element.Id);
         var driver = sessionManager.GetDriver(sessionId);
-        Resolve(driver, element).Clear();
+        new AutomationElement(Describe(driver, element), element.Index).Clear();
         return "Text cleared.";
     }
 
@@ -385,7 +385,7 @@ public sealed class AppiumTool(
         logger.LogInformation("[MCP ACTION] Appium.SwipeScreen: sessionId={SessionId}, direction={Direction}",
             sessionId, direction);
         var driver = sessionManager.GetDriver(sessionId);
-        PerformSwipe(driver, direction, durationMs);
+        ScreenAutomation(driver).SwipeScreen(direction);
         sessionManager.AppendActionLog(sessionId, $"Swipe direction={direction}");
         return GetCompactState(driver, sessionId);
     }
@@ -445,9 +445,10 @@ public sealed class AppiumTool(
         [Description("Element to drop onto")] AppElementDescriptor target)
     {
         var driver = sessionManager.GetDriver(sessionId);
-        var sourceElement = Resolve(driver, source);
-        var targetElement = Resolve(driver, target);
-        new Actions(driver).DragAndDrop(sourceElement, targetElement).Perform();
+        var sourceAutomation = new AutomationElement(Describe(driver, source), source.Index);
+        var targetAutomation = new AutomationElement(Describe(driver, target), target.Index);
+        var targetElement = targetAutomation.Resolve();
+        sourceAutomation.DragAndDropTo(targetAutomation);
         sessionManager.AppendActionLog(sessionId, $"DragAndDrop source={source.AccessibilityId ?? source.Id} target={target.AccessibilityId ?? target.Id}");
         return GetCompactState(driver, sessionId, GetElementXmlTag(targetElement));
     }
@@ -467,21 +468,9 @@ public sealed class AppiumTool(
         }
 
         var driver = sessionManager.GetDriver(sessionId);
-        var webElement = Resolve(driver, element);
-        var id = GetElementId(webElement);
-        var parameters = driver is AndroidDriver
-            ? new Dictionary<string, object>
-            {
-                ["elementId"] = id,
-                ["direction"] = normalized.ToLowerInvariant(),
-                ["percent"] = 0.8
-            }
-            : new Dictionary<string, object>
-            {
-                ["element"] = id,
-                ["direction"] = normalized.ToLowerInvariant()
-            };
-        driver.ExecuteScript(driver is AndroidDriver ? "mobile: scrollGesture" : "mobile: scroll", parameters);
+        var automation = new AutomationElement(Describe(driver, element), element.Index);
+        var webElement = automation.Resolve();
+        automation.ScrollIntoView(normalized);
         sessionManager.AppendActionLog(sessionId, $"ScrollIntoView direction={normalized} accId={element.AccessibilityId ?? element.Id}");
         return GetCompactState(driver, sessionId, GetElementXmlTag(webElement));
     }
@@ -531,13 +520,7 @@ public sealed class AppiumTool(
         [Description("The session ID returned by StartSession")] string sessionId)
     {
         var driver = sessionManager.GetDriver(sessionId);
-        switch (driver)
-        {
-            case AndroidDriver android: android.Lock(); break;
-            case IOSDriver ios: ios.Lock(); break;
-            default: throw new InvalidOperationException("Lock is only supported for Android and iOS drivers.");
-        }
-
+        ScreenAutomation(driver).Lock();
         sessionManager.AppendActionLog(sessionId, "LockDevice");
         return GetCompactState(driver, sessionId);
     }
@@ -548,22 +531,7 @@ public sealed class AppiumTool(
         [Description("The session ID returned by StartSession")] string sessionId)
     {
         var driver = sessionManager.GetDriver(sessionId);
-        switch (driver)
-        {
-            case AndroidDriver android:
-                var pin = Environment.GetEnvironmentVariable("WEBENGINE_DEVICE_PIN");
-                if (string.IsNullOrWhiteSpace(pin))
-                    throw new InvalidOperationException(
-                        "device_unlock_requires_pin: set WEBENGINE_DEVICE_PIN. Ask the user for the PIN; do not guess it.");
-                android.Unlock(pin, "pin", null, null);
-                break;
-            case IOSDriver ios:
-                ios.Unlock();
-                break;
-            default:
-                throw new InvalidOperationException("Unlock is only supported for Android and iOS drivers.");
-        }
-
+        ScreenAutomation(driver).Unlock();
         sessionManager.AppendActionLog(sessionId, "UnlockDevice");
         return GetCompactState(driver, sessionId);
     }
@@ -573,21 +541,14 @@ public sealed class AppiumTool(
     public string IsDeviceLocked(
         [Description("The session ID returned by StartSession")] string sessionId)
     {
-        var driver = sessionManager.GetDriver(sessionId);
-        var locked = driver switch
-        {
-            AndroidDriver android => android.IsLocked(),
-            IOSDriver ios => ios.IsLocked(),
-            _ => false
-        };
-        return $"Locked: {locked}";
+        return $"Locked: {ScreenAutomation(sessionManager.GetDriver(sessionId)).IsLocked()}";
     }
 
     [McpServerTool]
     [Description("Gets the current screen orientation (Portrait or Landscape).")]
     public string GetOrientation(
         [Description("The session ID returned by StartSession")] string sessionId)
-        => $"Orientation: {sessionManager.GetDriver(sessionId).Orientation}";
+        => $"Orientation: {ScreenAutomation(sessionManager.GetDriver(sessionId)).GetOrientation()}";
 
     [McpServerTool]
     [Description("Rotates the device to Portrait or Landscape. Re-inspect after rotating because bounds change.")]
@@ -595,15 +556,9 @@ public sealed class AppiumTool(
         [Description("The session ID returned by StartSession")] string sessionId,
         [Description("Orientation: Portrait or Landscape")] string orientation)
     {
-        var target = orientation.Trim().ToLowerInvariant() switch
-        {
-            "portrait" => ScreenOrientation.Portrait,
-            "landscape" => ScreenOrientation.Landscape,
-            _ => throw new ArgumentException("Orientation must be Portrait or Landscape.")
-        };
-
+        var target = orientation.Trim();
         var driver = sessionManager.GetDriver(sessionId);
-        driver.Orientation = target;
+        ScreenAutomation(driver).SetOrientation(target);
         sessionManager.AppendActionLog(sessionId, $"SetOrientation {target}");
         return GetCompactState(driver, sessionId);
     }
@@ -785,22 +740,26 @@ public sealed class AppiumTool(
             ?? element.GetAttribute("ELEMENT")
             ?? throw new InvalidOperationException("The element does not expose a WebDriver element id.");
 
+    private static AutomationElement ScreenAutomation(AppiumDriver driver)
+        => new(LocatorFactory.CreateMobile(driver, new MobileLocatorSpec()), 0);
+
     private static AppElementDescription Describe(AppiumDriver driver, AppElementDescriptor d)
     {
-        var desc = new AppElementDescription(driver);
-        if (d.Id != null) desc.Id = d.Id;
-        if (d.AccessibilityId != null) desc.AccessbilityId = d.AccessibilityId;
-        if (d.Name != null) desc.Name = d.Name;
-        if (d.ClassName != null) desc.ClassName = d.ClassName;
-        if (d.Text != null) desc.Text = d.Text;
-        if (d.XPath != null) desc.XPath = d.XPath;
-        if (d.ContentDescription != null) desc.ContentDescription = d.ContentDescription;
-        if (d.IosClassChain != null) desc.IosClassChain = d.IosClassChain;
-        if (d.UIAutomatorSelector != null) desc.UIAutomatorSelector = d.UIAutomatorSelector;
-        if (d.IosPredicate != null) desc.IosPredicate = d.IosPredicate;
-        if (d.AndroidDataMatcher != null) desc.AndroidDataMatcher = d.AndroidDataMatcher;
-        if (d.ImageLocator != null) desc.ImageLocator = d.ImageLocator;
-        return desc;
+        var spec = new MobileLocatorSpec(
+            Id: d.Id,
+            AccessibilityId: d.AccessibilityId,
+            Name: d.Name,
+            ContentDescription: d.ContentDescription,
+            Text: d.Text,
+            ClassName: d.ClassName,
+            XPath: d.XPath,
+            UiAutomator: d.UIAutomatorSelector,
+            IosClassChain: d.IosClassChain,
+            IosPredicate: d.IosPredicate,
+            AndroidDataMatcher: d.AndroidDataMatcher,
+            ImageLocator: d.ImageLocator,
+            Index: d.Index);
+        return LocatorFactory.CreateMobile(driver, spec);
     }
 
     private static IWebElement Resolve(AppiumDriver driver, AppElementDescriptor d, int? timeoutSeconds = null)
@@ -873,7 +832,9 @@ public sealed class AppiumTool(
     /// </summary>
     private static string GetElementXmlTag(IWebElement element)
     {
-        var tag = element.TagName ?? "element";
+        string tag;
+        try { tag = element.TagName ?? "element"; }
+        catch { tag = "element"; }
         var parts = new System.Text.StringBuilder();
         parts.Append('<').Append(tag);
 

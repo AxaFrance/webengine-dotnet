@@ -19,6 +19,7 @@ namespace WebEngine.Test.UnitTests
 {
 
     [TestClass]
+    [TestCategory("Accessibility")]
     public class AccessibilityUnitTest
     {
 

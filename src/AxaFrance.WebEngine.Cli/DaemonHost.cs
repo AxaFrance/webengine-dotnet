@@ -516,6 +516,8 @@ internal sealed record MobileSessionOpenArguments(
 internal sealed record MobileLocatorArguments(
     string? AccessibilityId = null,
     string? Id = null,
+    string? Name = null,
+    string? XPath = null,
     string? Text = null,
     string? ClassName = null,
     string? ContentDescription = null,

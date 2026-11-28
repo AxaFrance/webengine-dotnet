@@ -295,7 +295,7 @@ internal static class CliRunner
                         locator = mobileLocator,
                         timeoutSeconds = options.TimeoutSeconds ?? 30
                     }),
-                    TimeSpan.FromSeconds((options.TimeoutSeconds ?? 30) + 5),
+                    TimeSpan.FromSeconds((options.TimeoutSeconds ?? 30) + 30),
                     CancellationToken.None),
                 CliCommand.MobileText => await client.RequestAsync(
                     "mobile.text",
@@ -617,6 +617,8 @@ internal static class CliRunner
         return new MobileLocatorArguments(
             AccessibilityId: options.AccessibilityId,
             Id: options.Id,
+            Name: options.Name,
+            XPath: options.XPath,
             Text: options.ElementText,
             ClassName: options.ClassName,
             ContentDescription: options.ContentDescription,

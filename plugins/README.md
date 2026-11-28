@@ -8,7 +8,7 @@ plugin uses the separate `webengine` .NET tool and local daemon.
 | Plugin | Profile | Tools | Bundled skills |
 |---|---|---|---|
 | `webengine-web/` | `--profile web` (Selenium) | 29 | `webengine-web`, `webengine-scaffold` |
-| `webengine-mobile/` | `--profile mobile` (Appium) | 23 | `webengine-mobile`, `webengine-scaffold` |
+| `webengine-mobile/` | `--profile mobile` (Appium) | 28 | `webengine-mobile`, `webengine-scaffold` |
 | `webengine-cli/` | local `webengine` daemon | web sessions and actions | `webengine-cli` |
 
 Each folder carries **both** packaging formats (they coexist):
@@ -24,6 +24,10 @@ Transports: `--transport stdio` for all local MCP plugins (`http` kept for
 backward compat at `/mcp`). The CLI plugin contains no MCP configuration and
 communicates with the local daemon through the `webengine` command.
 Install details per plugin: see each `README.md`.
+
+CLI and MCP locators/actions are mapped onto the core WebEngine descriptors
+through `src/AxaFrance.WebEngine.Automation`, so both adapters share the same
+locator semantics and secured-action retry behavior as generated C# page objects.
 
 All three plugins bundle the same locator guide, generated from
 `plugins/_shared/locator-best-practices.md` with
