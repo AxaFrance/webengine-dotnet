@@ -45,10 +45,7 @@ jobs:
       - name: Pack CLI tool
         shell: pwsh
         run: |
-          dotnet pack src/AxaFrance.WebEngine.Cli/AxaFrance.WebEngine.Cli.csproj \
-            --configuration Release \
-            --output "${{ runner.temp }}/cli-package" \
-            --verbosity minimal
+          dotnet pack src/AxaFrance.WebEngine.Cli/AxaFrance.WebEngine.Cli.csproj --configuration Release --output "${{ runner.temp }}/cli-package" --verbosity minimal
 
       - name: Publish package to NuGet
         shell: bash
