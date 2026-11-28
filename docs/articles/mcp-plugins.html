@@ -89,7 +89,7 @@
 <tr>
 <td><code>plugins/webengine-mobile</code></td>
 <td><code>--profile mobile</code> (Appium)</td>
-<td>17</td>
+<td>28</td>
 <td><code>webengine-mobile</code>, <code>webengine-scaffold</code></td>
 </tr>
 </tbody>
@@ -98,7 +98,7 @@
 <h2 id="prerequisites">Prerequisites</h2>
 <ul>
 <li>.NET 10 SDK 10.0.100 or later (the <code>dnx</code> launcher ships with the SDK) for the zero-install run below. Modern .NET is not included with Windows by default.</li>
-<li>The package published to NuGet (maintainers: use <code>scripts/prepare-mcp-release.ps1</code> and the guarded release workflow). Before that, use the local-build fallback in each plugin README.</li>
+<li><code>AxaFrance.WebEngine.Mcp</code> 1.0.2 is published to NuGet, so <code>dnx</code> resolves it directly. Maintainers can prepare a release with <code>scripts/prepare-mcp-release.ps1</code> and the guarded release workflow. A local-build fallback remains available in each plugin README.</li>
 <li>A browser (Chrome/Edge/Firefox) for web; an Appium server (default <code>http://localhost:4723</code>) for mobile.</li>
 </ul>
 <p>Test the server once (no agent needed):</p>
@@ -139,11 +139,11 @@ copilot plugin install webengine-web@webengine-plugins
 </code></pre>
 <p>Restart Claude Code and verify the tools list.</p>
 <h2 id="mcp-registry-and-release-automation">MCP Registry and release automation</h2>
-<p><code>server.json</code> publishes one combined stdio server entry (<code>io.github.AxaFrance/webengine-mcp</code>) for the <code>both</code> profile. The NuGet package README contains the ownership marker required by the MCP Registry. The Copilot marketplace remains split into web and mobile profiles so their tool names do not collide.</p>
+<p><code>server.json</code> publishes the web/Selenium entry <code>io.github.AxaFrance/webengine-mcp</code> (<code>--profile web</code>) and <code>server.mobile.json</code> publishes the mobile/Appium entry <code>io.github.AxaFrance/webengine-mcp-mobile</code> (<code>--profile mobile</code>). Separate entries avoid tool-name collisions. The NuGet package README carries both ownership markers required by the MCP Registry, and the Copilot marketplace mirrors the split with two plugin profiles.</p>
 <p>To prepare locally without publishing:</p>
 <pre><code class="lang-powershell">powershell -ExecutionPolicy Bypass -File scripts/prepare-mcp-release.ps1
 </code></pre>
-<p>The guarded <code>.github/workflows/publish-mcp.yml</code> workflow publishes only tags named <code>mcp-v&lt;version&gt;</code>. Before using it, configure the <code>mcp-registry-publish</code> GitHub environment with a <code>NUGET_API_KEY</code>, protected release/tag rules, and (recommended) a required reviewer. The job uses GitHub OIDC for <code>mcp-publisher</code>; the publishing identity must be authorized for the <code>io.github.AxaFrance</code> namespace.</p>
+<p>The guarded <code>.github/workflows/publish-mcp.yml</code> workflow publishes only tags named <code>mcp-v&lt;version&gt;</code>. Publishing uses NuGet Trusted Publishing (OIDC) with policies for the web and mobile workflow files; configure the <code>NUGET_USER</code> repository secret with your nuget.org username, and the <code>mcp-registry-publish</code> environment with protected release/tag rules (and, recommended, a required reviewer). The job also uses GitHub OIDC for <code>mcp-publisher</code>; the publishing identity must be authorized for the <code>io.github.AxaFrance</code> namespace. No long-lived NuGet API key is stored.</p>
 <h2 id="opencode">OpenCode</h2>
 <p>Skills: copy <code>plugins/&lt;name&gt;/skills/*</code> to <code>.agents/skills/</code> (project, also picked up by Codex/Cursor) or <code>~/.config/opencode/skills/</code>. Server in <code>opencode.json</code>:</p>
 <pre><code class="lang-json">{ &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
@@ -157,7 +157,7 @@ copilot plugin install webengine-web@webengine-plugins
 <h2 id="troubleshooting">Troubleshooting</h2>
 <ul>
 <li><strong>No tools / garbled handshake</strong>: plain <code>dotnet run</code> prints a launch banner to stdout, which breaks MCP stdio. Use <code>dnx</code>, <code>dotnet tool</code>, a published exe, or <code>dotnet exec &lt;dll&gt;</code>.</li>
-<li><strong><code>dnx</code> cannot resolve the package</strong>: it is not on NuGet yet — use the local-build fallback from the plugin README.</li>
+<li><strong><code>dnx</code> cannot resolve the package</strong>: check feed/network access and that the .NET 10 SDK is installed; <code>AxaFrance.WebEngine.Mcp</code> 1.0.2 is on NuGet. If needed, use the local-build fallback from the plugin README.</li>
 <li><strong>Mobile session fails</strong>: start the Appium server first and check <code>appsettings.json</code> (<code>Appium:DefaultServerUrl</code>).</li>
 <li><strong>Both tool sets collide</strong> (<code>StartSession</code> twice): never expose both profiles in one process; use <code>--profile web|mobile</code>.</li>
 <li><strong>Click intercepted / stale refs</strong>: this is page behavior, not an install issue — the skills' <code>references/blockers.md</code> (cookies, modals, SPA re-renders) covers the protocol.</li>
@@ -171,7 +171,7 @@ copilot plugin install webengine-web@webengine-plugins
               <div class="contribution">
                 <ul class="nav">
                   <li>
-                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/develop/src/AxaFrance.WebEngine.Doc/articles/mcp-plugins.md/#L1" class="contribution-link">Edit this page</a>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/articles/mcp-plugins.md/#L1" class="contribution-link">Edit this page</a>
                   </li>
                 </ul>
               </div>

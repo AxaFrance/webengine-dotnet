@@ -50,4 +50,4 @@ See web plugin README (same steps with `--profile mobile`).
 
 ## Use
 
-`start_session(platform, appPath, deviceName)` → `get_accessibility_snapshot` → `execute_bulk_actions` → `close_session`. Verify: 17 tools.
+`start_session(platform, appPath, deviceName)` → `get_accessibility_snapshot` → `execute_bulk_actions` → `close_session`. Verify: 28 tools.

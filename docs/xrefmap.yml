@@ -2170,6 +2170,19 @@ references:
   isSpec: "True"
   fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.DragAndDropTo
   nameWithType: AppElementDescription.DragAndDropTo
+- uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.GetOrientation
+  name: GetOrientation()
+  href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_GetOrientation
+  commentId: M:AxaFrance.WebEngine.MobileApp.AppElementDescription.GetOrientation
+  fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.GetOrientation()
+  nameWithType: AppElementDescription.GetOrientation()
+- uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.GetOrientation*
+  name: GetOrientation
+  href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_GetOrientation_
+  commentId: Overload:AxaFrance.WebEngine.MobileApp.AppElementDescription.GetOrientation
+  isSpec: "True"
+  fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.GetOrientation
+  nameWithType: AppElementDescription.GetOrientation
 - uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.HideKeyboard
   name: HideKeyboard()
   href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_HideKeyboard
@@ -2274,6 +2287,32 @@ references:
   isSpec: "True"
   fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.IosPredicate
   nameWithType: AppElementDescription.IosPredicate
+- uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.IsLocked
+  name: IsLocked()
+  href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_IsLocked
+  commentId: M:AxaFrance.WebEngine.MobileApp.AppElementDescription.IsLocked
+  fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.IsLocked()
+  nameWithType: AppElementDescription.IsLocked()
+- uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.IsLocked*
+  name: IsLocked
+  href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_IsLocked_
+  commentId: Overload:AxaFrance.WebEngine.MobileApp.AppElementDescription.IsLocked
+  isSpec: "True"
+  fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.IsLocked
+  nameWithType: AppElementDescription.IsLocked
+- uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.Lock
+  name: Lock()
+  href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_Lock
+  commentId: M:AxaFrance.WebEngine.MobileApp.AppElementDescription.Lock
+  fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.Lock()
+  nameWithType: AppElementDescription.Lock()
+- uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.Lock*
+  name: Lock
+  href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_Lock_
+  commentId: Overload:AxaFrance.WebEngine.MobileApp.AppElementDescription.Lock
+  isSpec: "True"
+  fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.Lock
+  nameWithType: AppElementDescription.Lock
 - uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.LongPress(System.Int32)
   name: LongPress(int)
   href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_LongPress_System_Int32_
@@ -2354,6 +2393,22 @@ references:
   isSpec: "True"
   fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.ScrollUp
   nameWithType: AppElementDescription.ScrollUp
+- uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.SetOrientation(System.String)
+  name: SetOrientation(string)
+  href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_SetOrientation_System_String_
+  commentId: M:AxaFrance.WebEngine.MobileApp.AppElementDescription.SetOrientation(System.String)
+  name.vb: SetOrientation(String)
+  fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.SetOrientation(string)
+  fullName.vb: AxaFrance.WebEngine.MobileApp.AppElementDescription.SetOrientation(String)
+  nameWithType: AppElementDescription.SetOrientation(string)
+  nameWithType.vb: AppElementDescription.SetOrientation(String)
+- uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.SetOrientation*
+  name: SetOrientation
+  href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_SetOrientation_
+  commentId: Overload:AxaFrance.WebEngine.MobileApp.AppElementDescription.SetOrientation
+  isSpec: "True"
+  fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.SetOrientation
+  nameWithType: AppElementDescription.SetOrientation
 - uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.SwipeLeft
   name: SwipeLeft()
   href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_SwipeLeft
@@ -2406,6 +2461,22 @@ references:
   isSpec: "True"
   fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.SwipeRightOnElement
   nameWithType: AppElementDescription.SwipeRightOnElement
+- uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.SwipeScreen(System.String)
+  name: SwipeScreen(string)
+  href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_SwipeScreen_System_String_
+  commentId: M:AxaFrance.WebEngine.MobileApp.AppElementDescription.SwipeScreen(System.String)
+  name.vb: SwipeScreen(String)
+  fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.SwipeScreen(string)
+  fullName.vb: AxaFrance.WebEngine.MobileApp.AppElementDescription.SwipeScreen(String)
+  nameWithType: AppElementDescription.SwipeScreen(string)
+  nameWithType.vb: AppElementDescription.SwipeScreen(String)
+- uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.SwipeScreen*
+  name: SwipeScreen
+  href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_SwipeScreen_
+  commentId: Overload:AxaFrance.WebEngine.MobileApp.AppElementDescription.SwipeScreen
+  isSpec: "True"
+  fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.SwipeScreen
+  nameWithType: AppElementDescription.SwipeScreen
 - uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.Text
   name: Text
   href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_Text
@@ -2445,6 +2516,35 @@ references:
   isSpec: "True"
   fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.UIAutomatorSelector
   nameWithType: AppElementDescription.UIAutomatorSelector
+- uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.Unlock
+  name: Unlock()
+  href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_Unlock
+  commentId: M:AxaFrance.WebEngine.MobileApp.AppElementDescription.Unlock
+  fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.Unlock()
+  nameWithType: AppElementDescription.Unlock()
+- uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.Unlock*
+  name: Unlock
+  href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_Unlock_
+  commentId: Overload:AxaFrance.WebEngine.MobileApp.AppElementDescription.Unlock
+  isSpec: "True"
+  fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.Unlock
+  nameWithType: AppElementDescription.Unlock
+- uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.UnlockSecure(System.String)
+  name: UnlockSecure(string)
+  href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_UnlockSecure_System_String_
+  commentId: M:AxaFrance.WebEngine.MobileApp.AppElementDescription.UnlockSecure(System.String)
+  name.vb: UnlockSecure(String)
+  fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.UnlockSecure(string)
+  fullName.vb: AxaFrance.WebEngine.MobileApp.AppElementDescription.UnlockSecure(String)
+  nameWithType: AppElementDescription.UnlockSecure(string)
+  nameWithType.vb: AppElementDescription.UnlockSecure(String)
+- uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.UnlockSecure*
+  name: UnlockSecure
+  href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_UnlockSecure_
+  commentId: Overload:AxaFrance.WebEngine.MobileApp.AppElementDescription.UnlockSecure
+  isSpec: "True"
+  fullName: AxaFrance.WebEngine.MobileApp.AppElementDescription.UnlockSecure
+  nameWithType: AppElementDescription.UnlockSecure
 - uid: AxaFrance.WebEngine.MobileApp.AppElementDescription.WaitUntilClickable(System.Int32)
   name: WaitUntilClickable(int)
   href: api_net/AxaFrance.WebEngine.MobileApp.AppElementDescription.html#AxaFrance_WebEngine_MobileApp_AppElementDescription_WaitUntilClickable_System_Int32_
@@ -4565,6 +4665,22 @@ references:
   isSpec: "True"
   fullName: AxaFrance.WebEngine.Settings.Separator
   nameWithType: Settings.Separator
+- uid: AxaFrance.WebEngine.Settings.SetEncryptionKey(System.String)
+  name: SetEncryptionKey(string)
+  href: api_net/AxaFrance.WebEngine.Settings.html#AxaFrance_WebEngine_Settings_SetEncryptionKey_System_String_
+  commentId: M:AxaFrance.WebEngine.Settings.SetEncryptionKey(System.String)
+  name.vb: SetEncryptionKey(String)
+  fullName: AxaFrance.WebEngine.Settings.SetEncryptionKey(string)
+  fullName.vb: AxaFrance.WebEngine.Settings.SetEncryptionKey(String)
+  nameWithType: Settings.SetEncryptionKey(string)
+  nameWithType.vb: Settings.SetEncryptionKey(String)
+- uid: AxaFrance.WebEngine.Settings.SetEncryptionKey*
+  name: SetEncryptionKey
+  href: api_net/AxaFrance.WebEngine.Settings.html#AxaFrance_WebEngine_Settings_SetEncryptionKey_
+  commentId: Overload:AxaFrance.WebEngine.Settings.SetEncryptionKey
+  isSpec: "True"
+  fullName: AxaFrance.WebEngine.Settings.SetEncryptionKey
+  nameWithType: Settings.SetEncryptionKey
 - uid: AxaFrance.WebEngine.Settings.ShowReportAfterTest
   name: ShowReportAfterTest
   href: api_net/AxaFrance.WebEngine.Settings.html#AxaFrance_WebEngine_Settings_ShowReportAfterTest
@@ -6775,6 +6891,19 @@ references:
   isSpec: "True"
   fullName: AxaFrance.WebEngine.Web.WebElementDescription.Attributes
   nameWithType: WebElementDescription.Attributes
+- uid: AxaFrance.WebEngine.Web.WebElementDescription.Check
+  name: Check()
+  href: api_net/AxaFrance.WebEngine.Web.WebElementDescription.html#AxaFrance_WebEngine_Web_WebElementDescription_Check
+  commentId: M:AxaFrance.WebEngine.Web.WebElementDescription.Check
+  fullName: AxaFrance.WebEngine.Web.WebElementDescription.Check()
+  nameWithType: WebElementDescription.Check()
+- uid: AxaFrance.WebEngine.Web.WebElementDescription.Check*
+  name: Check
+  href: api_net/AxaFrance.WebEngine.Web.WebElementDescription.html#AxaFrance_WebEngine_Web_WebElementDescription_Check_
+  commentId: Overload:AxaFrance.WebEngine.Web.WebElementDescription.Check
+  isSpec: "True"
+  fullName: AxaFrance.WebEngine.Web.WebElementDescription.Check
+  nameWithType: WebElementDescription.Check
 - uid: AxaFrance.WebEngine.Web.WebElementDescription.CheckByValue(System.String)
   name: CheckByValue(string)
   href: api_net/AxaFrance.WebEngine.Web.WebElementDescription.html#AxaFrance_WebEngine_Web_WebElementDescription_CheckByValue_System_String_
@@ -7121,6 +7250,19 @@ references:
   isSpec: "True"
   fullName: AxaFrance.WebEngine.Web.WebElementDescription.ToString
   nameWithType: WebElementDescription.ToString
+- uid: AxaFrance.WebEngine.Web.WebElementDescription.Uncheck
+  name: Uncheck()
+  href: api_net/AxaFrance.WebEngine.Web.WebElementDescription.html#AxaFrance_WebEngine_Web_WebElementDescription_Uncheck
+  commentId: M:AxaFrance.WebEngine.Web.WebElementDescription.Uncheck
+  fullName: AxaFrance.WebEngine.Web.WebElementDescription.Uncheck()
+  nameWithType: WebElementDescription.Uncheck()
+- uid: AxaFrance.WebEngine.Web.WebElementDescription.Uncheck*
+  name: Uncheck
+  href: api_net/AxaFrance.WebEngine.Web.WebElementDescription.html#AxaFrance_WebEngine_Web_WebElementDescription_Uncheck_
+  commentId: Overload:AxaFrance.WebEngine.Web.WebElementDescription.Uncheck
+  isSpec: "True"
+  fullName: AxaFrance.WebEngine.Web.WebElementDescription.Uncheck
+  nameWithType: WebElementDescription.Uncheck
 - uid: AxaFrance.WebEngine.Web.WebElementDescription.XPath
   name: XPath
   href: api_net/AxaFrance.WebEngine.Web.WebElementDescription.html#AxaFrance_WebEngine_Web_WebElementDescription_XPath

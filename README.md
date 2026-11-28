@@ -47,7 +47,7 @@ WebEngine includes an **MCP server** that enables AI-powered coding agents (like
 - **Execute**: Interact with UI elements and perform bulk actions on live applications
 - **Generate**: Automatically create code in your stack (Playwright+TS, Selenium, WebEngine C#) from observed behavior
 
-**Plugins (stdio, recommended):** one `webengine-mcp` binary, two plugins — `plugins/webengine-web` (Selenium, 29 tools) and `plugins/webengine-mobile` (Appium, 17 tools) — each bundling Agent Skills + MCP server for Copilot (Agent Plugins 1.0) and Codex. Details in `plugins/README.md`.
+**Plugins (stdio, recommended):** one `webengine-mcp` binary, two plugins — `plugins/webengine-web` (Selenium, 29 tools) and `plugins/webengine-mobile` (Appium, 28 tools) — each bundling Agent Skills + MCP server for Copilot (Agent Plugins 1.0) and Codex. Details in `plugins/README.md`.
 
 **Install the plugins in your coding agent:**
 
@@ -73,10 +73,10 @@ use MCP or require a repository checkout.
 
 The tool requires the **.NET 10 SDK 10.0.100 or later**. Install it from
 [Microsoft](https://dotnet.microsoft.com/download/dotnet/10.0), then install
-the prerelease package while it is being validated:
+the stable package:
 
 ```powershell
-dotnet tool install --global AxaFrance.WebEngine.Cli --prerelease
+dotnet tool install --global AxaFrance.WebEngine.Cli
 webengine daemon start --json
 ```
 
@@ -127,11 +127,11 @@ Use the `webengine-cli` plugin when MCP is prohibited:
 copilot plugin install webengine-cli@webengine-plugins
 ```
 
-Browser commands currently target Edge by default and also support Chrome and
-Firefox. Mobile/Appium commands and package publication are planned follow-up
-work. Do not submit
-real quotes, personal data, credentials, payment details, or other
-irreversible transactions during exploratory agent runs.
+Browser commands target Edge by default and also support Chrome and Firefox.
+The same CLI also drives Appium sessions (locators, gestures, device lock and
+orientation, screenshots) with credentials read only from environment
+variables. Do not submit real quotes, personal data, credentials, payment
+details, or other irreversible transactions during exploratory agent runs.
 
 ## Build the documentation
 

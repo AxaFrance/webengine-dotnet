@@ -15,7 +15,7 @@ One binary, two plugins. Each `plugins/<name>/` bundles skills + MCP server for 
 | Plugin | Command | Tools |
 |---|---|---|
 | `plugins/webengine-web` (Selenium) | `webengine-mcp --profile web --transport stdio` | 29 |
-| `plugins/webengine-mobile` (Appium) | `webengine-mcp --profile mobile --transport stdio` | 17 |
+| `plugins/webengine-mobile` (Appium) | `webengine-mcp --profile mobile --transport stdio` | 28 |
 
 ```powershell
 # Build once, then launch stdio (VS Code: F5 profile 'stdio-web' / 'stdio-mobile')
@@ -188,7 +188,7 @@ This HTML tag is the **ground truth** for generating WebElementDescription locat
 
 | Tool | Purpose | AI Usage |
 |---|---|---|
-| **TakeScreenshot** | Screenshot as base64 PNG | Visual verification or debugging |
+| **TakeScreenshot** | MCP image block (PNG) plus metadata; original resolution, `scale = 1` | Visual verification or debugging |
 | **ExecuteScript** | Run JavaScript; return result as string | Custom DOM queries or state checks |
 | **GetActiveSessions** | List all open sessions | Verify session state |
 
@@ -225,7 +225,7 @@ This HTML tag is the **ground truth** for generating WebElementDescription locat
 | Tool | Purpose | AI Usage |
 |---|---|---|
 | **GetElementText** | Get visible text of element | Verify content without full screen fetch |
-| **TakeScreenshot** | Screenshot as base64 PNG | Visual verification |
+| **TakeScreenshot** | MCP image block (PNG) plus metadata; original resolution, `scale = 1` | Visual verification |
 
 ### Element Interactions (Single)
 

@@ -114,8 +114,18 @@ Element actions use the same native locator concepts as WebEngine:
 `--ref`, `--id`, `--name`, `--tag`, `--element-text`, `--link-text`,
 `--class`, `--aria-label`, `--xpath`, `--selector`, and `--index`.
 
-Mobile/Appium commands are not exposed yet. They will be added through the
-shared WebEngine automation service without changing the CLI/daemon contract.
+## Mobile commands
+
+The same CLI and daemon also drive Appium sessions. Open a session with
+`webengine -c "mobile session open --platform Android --device <id> --app <path>"`,
+then use `mobile inspect`, `mobile tap`, `mobile type`, `mobile swipe`,
+`mobile screenshot --output <file>`, and the device-state commands
+`mobile lock`, `mobile unlock`, `mobile is-locked`, `mobile orientation`, and
+`mobile rotate`. Android unlock requires an encrypted PIN from
+`Encrypter.Encrypt` (`--pin-secure`, or `WEBENGINE_DEVICE_PIN`); set
+`WEBENGINE_ENCRYPTION_KEY` when the value was encrypted with a different key.
+Cloud credentials are read only from environment variables. See the
+*WebEngine CLI and local daemon* documentation for the full command list.
 
 Use `--pipe <name>` for development or for isolating multiple local daemon
 instances. The default pipe name is scoped to the current user.

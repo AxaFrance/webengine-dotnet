@@ -5,14 +5,14 @@ WebEngine ships two plugins that turn any compatible coding agent into a browser
 | Plugin | Profile | Tools | Skills |
 |---|---|---|---|
 | `plugins/webengine-web` | `--profile web` (Selenium) | 29 | `webengine-web`, `webengine-scaffold` |
-| `plugins/webengine-mobile` | `--profile mobile` (Appium) | 17 | `webengine-mobile`, `webengine-scaffold` |
+| `plugins/webengine-mobile` | `--profile mobile` (Appium) | 28 | `webengine-mobile`, `webengine-scaffold` |
 
 Both plugins share one server binary (`AxaFrance.WebEngine.Mcp`, command `webengine-mcp`) and carry two packaging formats in the same folder: Agent Plugins 1.0 (`plugin.json` + `mcp.json`) for VS Code/Copilot, and `.codex-plugin/plugin.json` + `.mcp.json` for Codex.
 
 ## Prerequisites
 
 - .NET 10 SDK 10.0.100 or later (the `dnx` launcher ships with the SDK) for the zero-install run below. Modern .NET is not included with Windows by default.
-- The package published to NuGet (maintainers: use `scripts/prepare-mcp-release.ps1` and the guarded release workflow). Before that, use the local-build fallback in each plugin README.
+- `AxaFrance.WebEngine.Mcp` 1.0.2 is published to NuGet, so `dnx` resolves it directly. Maintainers can prepare a release with `scripts/prepare-mcp-release.ps1` and the guarded release workflow. A local-build fallback remains available in each plugin README.
 - A browser (Chrome/Edge/Firefox) for web; an Appium server (default `http://localhost:4723`) for mobile.
 
 Test the server once (no agent needed):
@@ -76,7 +76,7 @@ Restart Claude Code and verify the tools list.
 
 ## MCP Registry and release automation
 
-`server.json` publishes one combined stdio server entry (`io.github.AxaFrance/webengine-mcp`) for the `both` profile. The NuGet package README contains the ownership marker required by the MCP Registry. The Copilot marketplace remains split into web and mobile profiles so their tool names do not collide.
+`server.json` publishes the web/Selenium entry `io.github.AxaFrance/webengine-mcp` (`--profile web`) and `server.mobile.json` publishes the mobile/Appium entry `io.github.AxaFrance/webengine-mcp-mobile` (`--profile mobile`). Separate entries avoid tool-name collisions. The NuGet package README carries both ownership markers required by the MCP Registry, and the Copilot marketplace mirrors the split with two plugin profiles.
 
 To prepare locally without publishing:
 
@@ -84,7 +84,7 @@ To prepare locally without publishing:
 powershell -ExecutionPolicy Bypass -File scripts/prepare-mcp-release.ps1
 ```
 
-The guarded `.github/workflows/publish-mcp.yml` workflow publishes only tags named `mcp-v<version>`. Before using it, configure the `mcp-registry-publish` GitHub environment with a `NUGET_API_KEY`, protected release/tag rules, and (recommended) a required reviewer. The job uses GitHub OIDC for `mcp-publisher`; the publishing identity must be authorized for the `io.github.AxaFrance` namespace.
+The guarded `.github/workflows/publish-mcp.yml` workflow publishes only tags named `mcp-v<version>`. Publishing uses NuGet Trusted Publishing (OIDC) with policies for the web and mobile workflow files; configure the `NUGET_USER` repository secret with your nuget.org username, and the `mcp-registry-publish` environment with protected release/tag rules (and, recommended, a required reviewer). The job also uses GitHub OIDC for `mcp-publisher`; the publishing identity must be authorized for the `io.github.AxaFrance` namespace. No long-lived NuGet API key is stored.
 
 ## OpenCode
 
@@ -106,7 +106,7 @@ Project skills in `.cursor/skills/` (global: `~/.cursor/skills/`), server in `.c
 ## Troubleshooting
 
 - **No tools / garbled handshake**: plain `dotnet run` prints a launch banner to stdout, which breaks MCP stdio. Use `dnx`, `dotnet tool`, a published exe, or `dotnet exec <dll>`.
-- **`dnx` cannot resolve the package**: it is not on NuGet yet — use the local-build fallback from the plugin README.
+- **`dnx` cannot resolve the package**: check feed/network access and that the .NET 10 SDK is installed; `AxaFrance.WebEngine.Mcp` 1.0.2 is on NuGet. If needed, use the local-build fallback from the plugin README.
 - **Mobile session fails**: start the Appium server first and check `appsettings.json` (`Appium:DefaultServerUrl`).
 - **Both tool sets collide** (`StartSession` twice): never expose both profiles in one process; use `--profile web|mobile`.
 - **Click intercepted / stale refs**: this is page behavior, not an install issue — the skills' `references/blockers.md` (cookies, modals, SPA re-renders) covers the protocol.

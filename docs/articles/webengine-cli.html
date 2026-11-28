@@ -271,6 +271,30 @@ The protocol currently includes:</p>
 <td><code>web.actions</code></td>
 <td>Return the session's action log</td>
 </tr>
+<tr>
+<td><code>mobile.session.open</code> / <code>list</code> / <code>close</code></td>
+<td>Manage Appium sessions</td>
+</tr>
+<tr>
+<td><code>mobile.inspect</code> / <code>mobile.source</code></td>
+<td>Return compact snapshot or raw XML</td>
+</tr>
+<tr>
+<td><code>mobile.tap</code> / <code>type</code> / <code>clear</code> / <code>long-press</code> / <code>wait</code> / <code>text</code></td>
+<td>Element actions</td>
+</tr>
+<tr>
+<td><code>mobile.swipe</code> / <code>hide-keyboard</code> / <code>back</code></td>
+<td>Gestures and navigation</td>
+</tr>
+<tr>
+<td><code>mobile.lock</code> / <code>unlock</code> / <code>is-locked</code> / <code>orientation</code> / <code>rotate</code></td>
+<td>Device state</td>
+</tr>
+<tr>
+<td><code>mobile.screenshot</code></td>
+<td>Save a screenshot and return dimension metadata</td>
+</tr>
 </tbody>
 </table>
 <p>Errors use stable machine-readable codes such as <code>daemon_not_running</code>,
@@ -280,13 +304,60 @@ The protocol currently includes:</p>
 access scoped to the current user. Do not put passwords, tokens, encryption
 keys, payment data, or real personal data in command-line arguments or action
 logs. Exploratory workflows must stop before irreversible submissions.</p>
-<h2 id="current-limits-and-roadmap">Current limits and roadmap</h2>
-<p>The current CLI slice implements desktop web sessions and the daemon
-protocol. Mobile/Appium commands are not exposed yet, and the MCP and CLI
-adapters do not yet share a transport-neutral automation service. The next
-engineering phase should extract the existing Selenium/Appium managers and
-action models into that shared service, then add mobile commands and
-integration tests using a local test page.</p>
+<h2 id="mobile-sessions">Mobile sessions</h2>
+<p>The same daemon also drives Appium. Install the Appium 2/3 server with the
+UiAutomator2 (Android) or XCUITest (iOS) driver before opening a session:</p>
+<pre><code class="lang-text">webengine -c &quot;mobile session open --platform Android --device emulator-5554 --app C:\path\app.apk&quot;
+webengine -c &quot;mobile inspect --session &lt;id&gt;&quot;
+webengine -c &quot;mobile tap --session &lt;id&gt; --accessibility-id login_button&quot;
+webengine -c &quot;mobile screenshot --session &lt;id&gt; --output screen.png&quot;
+webengine -c &quot;mobile session close --session &lt;id&gt;&quot;
+</code></pre>
+<p>Device state commands include <code>mobile lock</code>, <code>mobile unlock</code>,
+<code>mobile is-locked</code>, <code>mobile orientation</code>, and
+<code>mobile rotate --orientation Portrait|Landscape</code>. Android unlock accepts an
+encrypted PIN via <code>--pin-secure &lt;encrypted&gt;</code> (produced by <code>Encrypter.Encrypt</code>,
+the same model as web <code>SetSecure</code>), or reads <code>WEBENGINE_DEVICE_PIN</code> from the
+environment. If the encrypted value was produced with the framework encryption
+key, set <code>WEBENGINE_ENCRYPTION_KEY</code> to that key in the environment so the tool
+can decrypt it. Never pass a plaintext PIN; the agent must ask the user to
+encrypt or set it rather than guessing.</p>
+<h3 id="cloud-providers">Cloud providers</h3>
+<p><code>mobile session open --cloud-provider browserstack|perfecto</code> adds vendor
+capabilities. Provider detection from <code>--appium-url</code> also works. Extra
+non-secret capabilities can be supplied as JSON:</p>
+<pre><code class="lang-text">webengine -c &quot;mobile session open --platform Android --device 'Google Pixel 7' --app bs://abc123 --cloud-provider browserstack --appium-url https://hub.browserstack.com/wd/hub --capabilities '{\&quot;projectName\&quot;:\&quot;WebEngine\&quot;,\&quot;buildName\&quot;:\&quot;Smoke\&quot;}'&quot;
+</code></pre>
+<p>Credentials are <strong>only</strong> read from environment variables, never from CLI
+arguments or <code>--capabilities</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Environment variables</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BrowserStack</td>
+<td><code>BROWSERSTACK_USERNAME</code>, <code>BROWSERSTACK_ACCESS_KEY</code> (fallback: <code>WEBENGINE_CLOUD_USERNAME</code>, <code>WEBENGINE_CLOUD_ACCESS_KEY</code>)</td>
+</tr>
+<tr>
+<td>Perfecto</td>
+<td><code>PERFECTO_TOKEN</code> (fallback: <code>WEBENGINE_CLOUD_TOKEN</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>If a variable is missing, the CLI returns <code>cloud_credentials_missing</code>. An
+agent should ask the user to set the variable rather than asking them to paste
+a secret into chat.</p>
+<h2 id="verification-before-packaging">Verification before packaging</h2>
+<p>Run the local-emulator smoke tests against a built CLI and MCP server:</p>
+<pre><code class="lang-powershell">pwsh -File scripts/smoke-cli-mobile.ps1
+pwsh -File scripts/smoke-mcp-mobile.ps1
+</code></pre>
+<p>These exercise session lifecycle, locators, gestures, screenshots and MCP
+tools over stdio JSON-RPC using <code>src/WebEngine.Test/TestData/ApiDemos-debug.apk</code>.</p>
 
 </article>
           </div>
@@ -296,7 +367,7 @@ integration tests using a local test page.</p>
               <div class="contribution">
                 <ul class="nav">
                   <li>
-                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/develop/src/AxaFrance.WebEngine.Doc/articles/webengine-cli.md/#L1" class="contribution-link">Edit this page</a>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/main/src/AxaFrance.WebEngine.Doc/articles/webengine-cli.md/#L1" class="contribution-link">Edit this page</a>
                   </li>
                 </ul>
               </div>
