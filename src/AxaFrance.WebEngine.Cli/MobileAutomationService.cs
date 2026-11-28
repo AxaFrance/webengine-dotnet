@@ -356,11 +356,15 @@ internal sealed class MobileAutomationService : IDisposable
         return new { locked = true };
     }
 
-    public object Unlock(string sessionId)
+    public object Unlock(MobileUnlockArguments arguments)
     {
         try
         {
-            CreateScreenAutomation(sessionId).Unlock();
+            var automation = CreateScreenAutomation(arguments.SessionId);
+            if (!string.IsNullOrWhiteSpace(arguments.EncryptedPin))
+                automation.UnlockSecure(arguments.EncryptedPin);
+            else
+                automation.Unlock();
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("WEBENGINE_DEVICE_PIN", StringComparison.Ordinal))
         {

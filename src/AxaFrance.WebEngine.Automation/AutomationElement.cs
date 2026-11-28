@@ -115,6 +115,13 @@ public sealed class AutomationElement
         mobile.Unlock();
     }
 
+    public void UnlockSecure(string encryptedPin)
+    {
+        if (_description is not AppElementDescription mobile)
+            throw new InvalidOperationException("UnlockSecure requires a mobile element description.");
+        mobile.UnlockSecure(encryptedPin);
+    }
+
     public string GetOrientation()
         => _description is AppElementDescription mobile
             ? mobile.GetOrientation()

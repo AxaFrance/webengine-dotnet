@@ -526,12 +526,17 @@ public sealed class AppiumTool(
     }
 
     [McpServerTool]
-    [Description("Unlocks the device screen. Android requires WEBENGINE_DEVICE_PIN in the environment; iOS unlocks directly. STOP and ask the user for a PIN — never guess it.")]
+    [Description("Unlocks the device screen. Pass encryptedPin from Encrypter.Encrypt (same model as web SetSecure), or set WEBENGINE_DEVICE_PIN in the environment. iOS unlocks directly. STOP and ask the user for a PIN — never guess it.")]
     public string UnlockDevice(
-        [Description("The session ID returned by StartSession")] string sessionId)
+        [Description("The session ID returned by StartSession")] string sessionId,
+        [Description("Encrypted PIN from Encrypter.Encrypt. Never pass a plaintext PIN.")] string? encryptedPin = null)
     {
         var driver = sessionManager.GetDriver(sessionId);
-        ScreenAutomation(driver).Unlock();
+        var automation = ScreenAutomation(driver);
+        if (!string.IsNullOrWhiteSpace(encryptedPin))
+            automation.UnlockSecure(encryptedPin);
+        else
+            automation.Unlock();
         sessionManager.AppendActionLog(sessionId, "UnlockDevice");
         return GetCompactState(driver, sessionId);
     }

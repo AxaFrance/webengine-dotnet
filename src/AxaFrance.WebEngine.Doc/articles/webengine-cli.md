@@ -227,9 +227,11 @@ webengine -c "mobile session close --session <id>"
 
 Device state commands include `mobile lock`, `mobile unlock`,
 `mobile is-locked`, `mobile orientation`, and
-`mobile rotate --orientation Portrait|Landscape`. Android unlock requires the
-`WEBENGINE_DEVICE_PIN` environment variable; the agent must ask the user for
-the PIN rather than guessing it.
+`mobile rotate --orientation Portrait|Landscape`. Android unlock accepts an
+encrypted PIN via `--pin-secure <encrypted>` (produced by `Encrypter.Encrypt`,
+the same model as web `SetSecure`), or reads `WEBENGINE_DEVICE_PIN` from the
+environment. Never pass a plaintext PIN; the agent must ask the user to encrypt
+or set it rather than guessing.
 
 ### Cloud providers
 

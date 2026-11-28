@@ -100,7 +100,8 @@ internal sealed record CliOptions(
     string? ImageLocator = null,
     string? CloudProvider = null,
     string? Capabilities = null,
-    string? Orientation = null)
+    string? Orientation = null,
+    string? PinSecure = null)
 {
     public const string HelpText =
         """
@@ -239,6 +240,9 @@ internal sealed record CliOptions(
                           BROWSERSTACK_ACCESS_KEY or PERFECTO_TOKEN.
           --orientation <Portrait|Landscape>
                           Target orientation for 'mobile rotate'.
+          --pin-secure <encrypted>
+                          Encrypted device PIN for 'mobile unlock', produced by
+                          Encrypter.Encrypt. Never pass a plaintext PIN.
           -h, --help      Show this help.
         """;
 
@@ -298,6 +302,7 @@ internal sealed record CliOptions(
         string? cloudProvider = null;
         string? capabilities = null;
         string? orientation = null;
+        string? pinSecure = null;
 
         CliOptions Build(CliCommand command) => new(
             command,
@@ -354,7 +359,8 @@ internal sealed record CliOptions(
             imageLocator,
             cloudProvider,
             capabilities,
-            orientation);
+            orientation,
+            pinSecure);
 
         for (var index = 0; index < args.Length; index++)
         {
@@ -665,6 +671,12 @@ internal sealed record CliOptions(
             {
                 imageLocator = ReadValue(args, ref index, argument);
                 if (imageLocator is null)
+                    return Error($"The {argument} option requires a non-empty value.");
+            }
+            else if (argument.Equals("--pin-secure", StringComparison.OrdinalIgnoreCase))
+            {
+                pinSecure = ReadValue(args, ref index, argument);
+                if (pinSecure is null)
                     return Error($"The {argument} option requires a non-empty value.");
             }
             else if (argument.Equals("--orientation", StringComparison.OrdinalIgnoreCase))

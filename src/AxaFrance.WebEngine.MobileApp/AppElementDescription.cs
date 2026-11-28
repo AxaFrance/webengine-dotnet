@@ -1,6 +1,7 @@
 ﻿// Copyright (c) 2016-2022 AXA France IARD / AXA France VIE. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 // Modified By: YUAN Huaxing, at: 2022-5-13 18:26
+using AxaFrance.WebEngine;
 using AxaFrance.WebEngine.Web;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Appium;
@@ -658,6 +659,39 @@ namespace AxaFrance.WebEngine.MobileApp
                 if (string.IsNullOrWhiteSpace(pin))
                     throw new InvalidOperationException(
                         "device_unlock_requires_pin: set WEBENGINE_DEVICE_PIN. Ask the user for the PIN; do not guess it.");
+                android.Unlock(pin, "pin", null, null);
+            }
+            else if (driver is IOSDriver ios)
+            {
+                ios.Unlock();
+            }
+            else
+            {
+                throw new InvalidOperationException("Unlock requires an Android or iOS driver.");
+            }
+        }
+
+        /// <summary>
+        /// Unlocks the device with an encrypted PIN, using the same Encrypter model as
+        /// WebElementDescription.SetSecure. The plaintext PIN is never stored in arguments,
+        /// logs or configuration.
+        /// </summary>
+        public void UnlockSecure(string encryptedPin)
+        {
+            if (string.IsNullOrWhiteSpace(encryptedPin))
+                throw new ArgumentException("The encrypted PIN is required.", nameof(encryptedPin));
+
+            var pin = Encrypter.Decrypt(encryptedPin);
+            if (string.IsNullOrWhiteSpace(pin))
+                throw new ArgumentException("The encrypted PIN did not produce a value.", nameof(encryptedPin));
+
+            Perform(() => InternalUnlockWithPin(pin));
+        }
+
+        private void InternalUnlockWithPin(string pin)
+        {
+            if (driver is AndroidDriver android)
+            {
                 android.Unlock(pin, "pin", null, null);
             }
             else if (driver is IOSDriver ios)

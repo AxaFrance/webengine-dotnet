@@ -280,7 +280,7 @@ internal sealed class DaemonHost : IDisposable
                     mobileAutomation.Lock(ReadArguments<SessionIdArguments>(request).SessionId)),
                 "mobile.unlock" => DaemonProtocol.Success(
                     requestId,
-                    mobileAutomation.Unlock(ReadArguments<SessionIdArguments>(request).SessionId)),
+                    mobileAutomation.Unlock(ReadArguments<MobileUnlockArguments>(request))),
                 "mobile.is-locked" => DaemonProtocol.Success(
                     requestId,
                     mobileAutomation.IsLocked(ReadArguments<SessionIdArguments>(request).SessionId)),
@@ -559,3 +559,7 @@ internal sealed record MobileScreenshotArguments(
 internal sealed record MobileRotateArguments(
     string SessionId,
     string Orientation);
+
+internal sealed record MobileUnlockArguments(
+    string SessionId,
+    string? EncryptedPin = null);

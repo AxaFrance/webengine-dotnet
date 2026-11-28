@@ -318,7 +318,11 @@ internal static class CliRunner
                     CancellationToken.None),
                 CliCommand.MobileUnlock => await client.RequestAsync(
                     "mobile.unlock",
-                    Arguments(new { sessionId = RequireSession(options) }),
+                    Arguments(new
+                    {
+                        sessionId = RequireSession(options),
+                        encryptedPin = options.PinSecure
+                    }),
                     TimeSpan.FromSeconds(30),
                     CancellationToken.None),
                 CliCommand.MobileIsLocked => await client.RequestAsync(
