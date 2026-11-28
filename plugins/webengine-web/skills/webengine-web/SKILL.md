@@ -23,16 +23,18 @@ Escalate inspection only when needed — see [inspection policy](references/insp
 
 ## 2. Refs and locators (critical)
 
-- Every element in the snapshot has `ref=N`. Pass it as `Element.Ref` — zero-guess mapping (Playwright-style).
+- Every snapshot element has `ref=N`. Pass the **number only** as `Element.Ref`: snapshot `ref=3` -> `Ref: "3"`.
 - Refs die on re-render (React/Vue/Angular). After any mutating action, re-snapshot before new refs.
-- Fallback priority: `Id` > `Name` > test attribute (`data-testid`) > `aria-label` > `TagName+InnerText` > `LinkText` (links only) > `ClassName` (stable only) > `CssSelector`/`XPath` (last resort).
-- Full table + examples: [locators](references/locators.md).
+- **Locators combine with AND, not fallback.** Setting `Id` and `XPath` means both must match. Choose one stable property; add another only to disambiguate.
+- Preference order: `Id` > `Name` > test attribute (`data-testid`/`data-test`) > `aria-label` > `TagName+InnerText` > `LinkText` (links only) > `ClassName` (stable only) > `CssSelector`/`XPath` (last resort).
+- Full surface mapping (MCP, CLI, C#), combination examples, and anti-patterns: [locators](references/locators.md).
 
 ## 3. Acting
 
 - Single tools: `click_element`, `type_text`, `set_text`, `select_from_dropdown_by_text|value`, `check_element`, `uncheck_element`, `wait_for_element`, `scroll_by`, `scroll_to_element`, `click_at` (canvas last resort), `take_screenshot`, `execute_script`.
 - Bulk `ActionType`: `Click|TypeText|SetText|Clear|SelectByText|SelectByValue|Check|Uncheck`. Continues on failure — check `Results[]`, retry failures individually.
 - Every success returns `Element tag: <...>` — the ground truth for codegen. Never invent a locator.
+- `take_screenshot` returns an image block (not base64 text) plus JSON metadata with original/delivered dimensions and `scale`. The image is returned at its original resolution (`scale = 1`), so snapshot bounds use the same coordinates.
 
 ## 4. Generate code in the USER's stack
 

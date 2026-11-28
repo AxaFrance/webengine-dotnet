@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "webengine-web",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "description": "Observe and interact with live web pages via WebEngine MCP (Selenium): snapshot, click/type/select, then generate UI code in any stack.",
   "author": {
     "name": "AXA France"

@@ -12,7 +12,7 @@
 .PARAMETER Version
     The NuGet package version from the mcp-v<version> release tag.
 .PARAMETER RepoRoot
-    The repository root containing server.json and the MCP project.
+    The repository root containing server.json, server.mobile.json and the MCP project.
 .EXAMPLE
     ./scripts/set-mcp-release-version.ps1 -Version 3.26.268.3-preview
 #>
@@ -93,19 +93,23 @@ function Set-McpRegistryVersion {
 if ($MyInvocation.InvocationName -ne '.') {
     try {
         $ProjectPath = Join-Path $RepoRoot 'src/AxaFrance.WebEngine.Mcp/AxaFrance.WebEngine.Mcp.csproj'
-        $MetadataPath = Join-Path $RepoRoot 'server.json'
 
         if (-not (Test-Path -LiteralPath $ProjectPath -PathType Leaf)) {
             throw "MCP project file is missing: $ProjectPath"
         }
 
-        if (-not (Test-Path -LiteralPath $MetadataPath -PathType Leaf)) {
-            throw "MCP Registry manifest is missing: $MetadataPath"
+        Set-McpProjectVersion -ProjectPath $ProjectPath -ReleaseVersion $Version
+
+        foreach ($metadataFileName in @('server.json', 'server.mobile.json')) {
+            $MetadataPath = Join-Path $RepoRoot $metadataFileName
+            if (-not (Test-Path -LiteralPath $MetadataPath -PathType Leaf)) {
+                throw "MCP Registry manifest is missing: $MetadataPath"
+            }
+
+            Set-McpRegistryVersion -MetadataPath $MetadataPath -ReleaseVersion $Version
         }
 
-        Set-McpProjectVersion -ProjectPath $ProjectPath -ReleaseVersion $Version
-        Set-McpRegistryVersion -MetadataPath $MetadataPath -ReleaseVersion $Version
-        Write-Output "Applied MCP release version $Version to project and registry metadata."
+        Write-Output "Applied MCP release version $Version to project and both registry manifests."
         exit 0
     }
     catch {

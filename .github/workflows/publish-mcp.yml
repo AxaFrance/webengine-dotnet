@@ -64,12 +64,16 @@ jobs:
 
       - name: Validate registry metadata
         shell: bash
-        run: ./mcp-publisher validate server.json
+        run: |
+          ./mcp-publisher validate server.json
+          ./mcp-publisher validate server.mobile.json
 
       - name: Authenticate to MCP Registry
         shell: bash
         run: ./mcp-publisher login github-oidc
 
-      - name: Publish server to MCP Registry
+      - name: Publish servers to MCP Registry
         shell: bash
-        run: ./mcp-publisher publish
+        run: |
+          ./mcp-publisher publish server.json
+          ./mcp-publisher publish server.mobile.json

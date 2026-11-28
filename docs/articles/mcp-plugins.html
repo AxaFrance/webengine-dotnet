@@ -97,8 +97,8 @@
 <p>Both plugins share one server binary (<code>AxaFrance.WebEngine.Mcp</code>, command <code>webengine-mcp</code>) and carry two packaging formats in the same folder: Agent Plugins 1.0 (<code>plugin.json</code> + <code>mcp.json</code>) for VS Code/Copilot, and <code>.codex-plugin/plugin.json</code> + <code>.mcp.json</code> for Codex.</p>
 <h2 id="prerequisites">Prerequisites</h2>
 <ul>
-<li>.NET 10 (the <code>dnx</code> launcher ships with the SDK) for the zero-install run below.</li>
-<li>The package published to NuGet (maintainers: <code>dotnet pack</code> + <code>dotnet nuget push</code>). Before that, use the local-build fallback in each plugin README.</li>
+<li>.NET 10 SDK 10.0.100 or later (the <code>dnx</code> launcher ships with the SDK) for the zero-install run below. Modern .NET is not included with Windows by default.</li>
+<li>The package published to NuGet (maintainers: use <code>scripts/prepare-mcp-release.ps1</code> and the guarded release workflow). Before that, use the local-build fallback in each plugin README.</li>
 <li>A browser (Chrome/Edge/Firefox) for web; an Appium server (default <code>http://localhost:4723</code>) for mobile.</li>
 </ul>
 <p>Test the server once (no agent needed):</p>
@@ -106,10 +106,18 @@
 # or, after dotnet tool install -g AxaFrance.WebEngine.Mcp:
 webengine-mcp --help
 </code></pre>
+<h2 id="github-copilot-cli">GitHub Copilot CLI</h2>
+<p>The Copilot CLI marketplace is repository-hosted; there is no separate package upload. After the repository metadata is pushed to GitHub:</p>
+<pre><code class="lang-bash">copilot plugin marketplace add AxaFrance/webengine-dotnet
+copilot plugin marketplace browse webengine-plugins
+copilot plugin install webengine-web@webengine-plugins
+# or: copilot plugin install webengine-mobile@webengine-plugins
+</code></pre>
+<p>The catalog is <code>.github/plugin/marketplace.json</code>, and each plugin source is under <code>plugins/</code>. For a direct source install, use <code>AxaFrance/webengine-dotnet:plugins/webengine-web</code> or <code>AxaFrance/webengine-dotnet:plugins/webengine-mobile</code>.</p>
 <h2 id="github-copilot-vs-code">GitHub Copilot (VS Code)</h2>
-<p>Full plugin (skills + server, recommended):</p>
+<p>Full plugin (skills + server):</p>
 <ol>
-<li>Run <code>Chat: Install Plugin From Source</code> and paste <code>https://github.com/AxaFrance/webengine-dotnet</code>, or register the marketplace <code>AxaFrance/webengine-dotnet</code> in <code>chat.plugins.marketplaces</code>, or point <code>chat.pluginLocations</code> at a local clone's <code>plugins/&lt;name&gt;</code> folder.</li>
+<li>Run <code>Chat: Install Plugin From Source</code> and paste <code>https://github.com/AxaFrance/webengine-dotnet</code>, or use a direct <code>AxaFrance/webengine-dotnet:plugins/&lt;name&gt;</code> source, or point <code>chat.pluginLocations</code> at a local clone's <code>plugins/&lt;name&gt;</code> folder.</li>
 <li>Enable the plugin. Its MCP server starts automatically with it.</li>
 <li>Verify: <code>MCP: List Servers</code> shows <code>webengine-web</code>/<code>webengine-mobile</code>; <code>Chat: Configure Skills</code> lists the skills.</li>
 </ol>
@@ -130,6 +138,12 @@ webengine-mcp --help
 } } }
 </code></pre>
 <p>Restart Claude Code and verify the tools list.</p>
+<h2 id="mcp-registry-and-release-automation">MCP Registry and release automation</h2>
+<p><code>server.json</code> publishes one combined stdio server entry (<code>io.github.AxaFrance/webengine-mcp</code>) for the <code>both</code> profile. The NuGet package README contains the ownership marker required by the MCP Registry. The Copilot marketplace remains split into web and mobile profiles so their tool names do not collide.</p>
+<p>To prepare locally without publishing:</p>
+<pre><code class="lang-powershell">powershell -ExecutionPolicy Bypass -File scripts/prepare-mcp-release.ps1
+</code></pre>
+<p>The guarded <code>.github/workflows/publish-mcp.yml</code> workflow publishes only tags named <code>mcp-v&lt;version&gt;</code>. Before using it, configure the <code>mcp-registry-publish</code> GitHub environment with a <code>NUGET_API_KEY</code>, protected release/tag rules, and (recommended) a required reviewer. The job uses GitHub OIDC for <code>mcp-publisher</code>; the publishing identity must be authorized for the <code>io.github.AxaFrance</code> namespace.</p>
 <h2 id="opencode">OpenCode</h2>
 <p>Skills: copy <code>plugins/&lt;name&gt;/skills/*</code> to <code>.agents/skills/</code> (project, also picked up by Codex/Cursor) or <code>~/.config/opencode/skills/</code>. Server in <code>opencode.json</code>:</p>
 <pre><code class="lang-json">{ &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,

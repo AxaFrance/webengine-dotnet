@@ -4,8 +4,9 @@ namespace AxaFrance.WebEngine.Mcp.Tools.Selenium.Models;
 
 /// <summary>
 /// Describes a web element using one or more identifying attributes.
-/// Combine attributes to narrow the match. Prefer semantic attributes
-/// (Id, InnerText, AriaLabel, Name) over CssSelector and XPath.
+/// All supplied properties are combined with AND — they are NOT tried in order.
+/// Prefer semantic attributes (Id, Name, stable test attributes, AriaLabel,
+/// TagName + InnerText) over CssSelector and XPath.
 /// </summary>
 public sealed class ElementDescriptor
 {
@@ -27,22 +28,24 @@ public sealed class ElementDescriptor
     [Description("composite CSS class name, like in html")]
     public string? ClassName { get; set; }
 
+    [Description("HTML attributes that must all match (AND). Use for data-testid, data-test, aria-label, etc.")]
+    public List<ElementAttribute>? Attributes { get; set; }
+
     [Description("ARIA label (aria-label attribute) for accessibility-based identification")]
     public string? AriaLabel { get; set; }
 
-    [Description("CSS selector � use only when semantic attributes above are insufficient")]
+    [Description("CSS selector - use only when semantic attributes above are insufficient")]
     public string? CssSelector { get; set; }
 
-    [Description("XPath expression � use only when semantic attributes above are insufficient")]
+    [Description("XPath expression - use only when semantic attributes above are insufficient")]
     public string? XPath { get; set; }
 
     [Description("""
-        Snapshot ref number (ref=N) emitted by GetAccessibilitySnapshot.
-        ALWAYS prefer this over id/name/aria-label � it maps directly to the DOM node via
-        data-mcp-ref=N with zero guessing (Playwright-style back-reference).
-        STALENESS: refs are valid only for the DOM state at snapshot time. React/Vue/Angular
-        wipe data-mcp-ref attributes on re-render. After any action that mutates the page,
-        call GetAccessibilitySnapshot again before using a new ref.
+        Snapshot ref number emitted by GetAccessibilitySnapshot. Pass the NUMBER ONLY:
+        snapshot ref=3 -> Ref: "3" (the tool builds [data-mcp-ref='3']).
+        Refs are ephemeral and valid only for the DOM state at snapshot time. After any
+        action that mutates the page, call GetAccessibilitySnapshot again. Never put a ref
+        in generated code or PageModels; use a stable descriptor there.
         """)]
     public string? Ref { get; set; }
 

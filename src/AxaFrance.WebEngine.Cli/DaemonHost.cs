@@ -31,6 +31,7 @@ internal sealed class DaemonHost : IDisposable
             cancellationToken,
             _stopRequested.Token);
         using var automation = new WebAutomationService();
+        using var mobileAutomation = new MobileAutomationService();
         using var singleInstance = AcquireSingleInstance(_pipeName);
         if (singleInstance is null)
         {
@@ -69,7 +70,7 @@ internal sealed class DaemonHost : IDisposable
                 catch (OperationCanceledException) when (!linkedCancellation.IsCancellationRequested)
                 {
                     await server.DisposeAsync();
-                    if (ShouldStopForIdle(automation))
+                    if (ShouldStopForIdle(automation, mobileAutomation))
                     {
                         stoppedForIdle = true;
                         break;
@@ -87,7 +88,7 @@ internal sealed class DaemonHost : IDisposable
                 }
 
                 TrackActivity();
-                TrackConnection(HandleConnectionAsync(server, linkedCancellation.Token, automation));
+                TrackConnection(HandleConnectionAsync(server, linkedCancellation.Token, automation, mobileAutomation));
             }
         }
         catch (OperationCanceledException) when (linkedCancellation.IsCancellationRequested)
@@ -109,7 +110,8 @@ internal sealed class DaemonHost : IDisposable
     private async Task HandleConnectionAsync(
         NamedPipeServerStream server,
         CancellationToken cancellationToken,
-        WebAutomationService automation)
+        WebAutomationService automation,
+        MobileAutomationService mobileAutomation)
     {
         using var reader = new StreamReader(server);
         using var writer = new StreamWriter(server) { AutoFlush = true };
@@ -141,7 +143,7 @@ internal sealed class DaemonHost : IDisposable
 
                 response = request is null
                     ? DaemonProtocol.Error(string.Empty, "invalid_request", "The request body is empty.")
-                    : HandleRequest(request, automation);
+                    : HandleRequest(request, automation, mobileAutomation);
             }
             catch (JsonException ex)
             {
@@ -165,7 +167,10 @@ internal sealed class DaemonHost : IDisposable
         }
     }
 
-    private DaemonResponse HandleRequest(DaemonRequest request, WebAutomationService automation)
+    private DaemonResponse HandleRequest(
+        DaemonRequest request,
+        WebAutomationService automation,
+        MobileAutomationService mobileAutomation)
     {
         var requestId = string.IsNullOrWhiteSpace(request.RequestId)
             ? Guid.NewGuid().ToString("N")
@@ -225,6 +230,66 @@ internal sealed class DaemonHost : IDisposable
                 "web.actions" => DaemonProtocol.Success(
                     requestId,
                     automation.GetActions(ReadArguments<SessionIdArguments>(request).SessionId)),
+                "mobile.session.open" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.OpenSession(ReadArguments<MobileSessionOpenArguments>(request))),
+                "mobile.session.list" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.ListSessions()),
+                "mobile.session.close" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.CloseSession(ReadArguments<SessionIdArguments>(request).SessionId)),
+                "mobile.inspect" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.Inspect(ReadArguments<SessionIdArguments>(request).SessionId)),
+                "mobile.source" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.GetPageSource(ReadArguments<SessionIdArguments>(request).SessionId)),
+                "mobile.tap" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.Tap(ReadArguments<MobileElementActionArguments>(request))),
+                "mobile.type" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.Type(ReadArguments<MobileTypeArguments>(request))),
+                "mobile.clear" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.Clear(ReadArguments<MobileElementActionArguments>(request))),
+                "mobile.long-press" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.LongPress(ReadArguments<MobileLongPressArguments>(request))),
+                "mobile.back" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.Back(ReadArguments<SessionIdArguments>(request).SessionId)),
+                "mobile.hide-keyboard" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.HideKeyboard(ReadArguments<SessionIdArguments>(request).SessionId)),
+                "mobile.swipe" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.Swipe(ReadArguments<MobileSwipeArguments>(request))),
+                "mobile.wait" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.Wait(ReadArguments<MobileWaitArguments>(request))),
+                "mobile.text" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.GetText(ReadArguments<MobileElementActionArguments>(request))),
+                "mobile.screenshot" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.Screenshot(ReadArguments<MobileScreenshotArguments>(request))),
+                "mobile.lock" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.Lock(ReadArguments<SessionIdArguments>(request).SessionId)),
+                "mobile.unlock" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.Unlock(ReadArguments<MobileUnlockArguments>(request))),
+                "mobile.is-locked" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.IsLocked(ReadArguments<SessionIdArguments>(request).SessionId)),
+                "mobile.orientation" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.GetOrientation(ReadArguments<SessionIdArguments>(request).SessionId)),
+                "mobile.rotate" => DaemonProtocol.Success(
+                    requestId,
+                    mobileAutomation.Rotate(ReadArguments<MobileRotateArguments>(request))),
                 _ => DaemonProtocol.Error(
                     requestId,
                     "unknown_command",
@@ -275,7 +340,7 @@ internal sealed class DaemonHost : IDisposable
             ?? throw new ArgumentException("Command arguments could not be parsed.");
     }
 
-    private bool ShouldStopForIdle(WebAutomationService automation)
+    private bool ShouldStopForIdle(WebAutomationService automation, MobileAutomationService mobileAutomation)
     {
         if (_idleShutdownAfter == Timeout.InfiniteTimeSpan)
             return false;
@@ -285,7 +350,8 @@ internal sealed class DaemonHost : IDisposable
         if (idleFor < _idleShutdownAfter)
             return false;
 
-        return automation.ListSessions().Count == 0;
+        return automation.ListSessions().Count == 0
+            && mobileAutomation.ListSessions().Count == 0;
     }
 
     private void TrackActivity()
@@ -428,3 +494,72 @@ internal sealed record WaitArguments(
     string? Text = null,
     string? Selector = null,
     int TimeoutSeconds = 30);
+
+internal sealed record MobileSessionOpenArguments(
+    string Platform,
+    string DeviceName,
+    string? App = null,
+    string? ServerUrl = null,
+    string? OsVersion = null,
+    string? Udid = null,
+    bool NoReset = true,
+    bool FullReset = false,
+    bool AutoGrantPermissions = false,
+    string? AppPackage = null,
+    string? AppActivity = null,
+    string? BundleId = null,
+    string? Locale = null,
+    string? Language = null,
+    string? CloudProvider = null,
+    string? CapabilitiesJson = null);
+
+internal sealed record MobileLocatorArguments(
+    string? AccessibilityId = null,
+    string? Id = null,
+    string? Name = null,
+    string? XPath = null,
+    string? Text = null,
+    string? ClassName = null,
+    string? ContentDescription = null,
+    string? UiAutomator = null,
+    string? IosClassChain = null,
+    string? IosPredicate = null,
+    string? AndroidDataMatcher = null,
+    string? ImageLocator = null,
+    int Index = 0);
+
+internal sealed record MobileElementActionArguments(
+    string SessionId,
+    MobileLocatorArguments? Locator = null);
+
+internal sealed record MobileTypeArguments(
+    string SessionId,
+    MobileLocatorArguments? Locator = null,
+    string? Text = null,
+    bool ClearFirst = true);
+
+internal sealed record MobileLongPressArguments(
+    string SessionId,
+    MobileLocatorArguments? Locator = null,
+    int DurationMs = 1500);
+
+internal sealed record MobileSwipeArguments(
+    string SessionId,
+    string Direction);
+
+internal sealed record MobileWaitArguments(
+    string SessionId,
+    MobileLocatorArguments? Locator = null,
+    int TimeoutSeconds = 30);
+
+internal sealed record MobileScreenshotArguments(
+    string SessionId,
+    string Output);
+
+internal sealed record MobileRotateArguments(
+    string SessionId,
+    string Orientation);
+
+internal sealed record MobileUnlockArguments(
+    string SessionId,
+    string? EncryptedPin = null);

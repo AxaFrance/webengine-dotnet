@@ -164,6 +164,14 @@ steps:
     arguments: '--configuration $(BuildConfiguration) /p:Version=$(PackageVersion) /p:AssemblyVersion=$(AssemblyVersion) /p:FileVersion=$(FileVersion) /p:InformationalVersion=$(InformationalVersion)'
     verbosityRestore: Detailed
 
+- task: DotNetCoreCLI@2
+  displayName: 'dotnet test (non-mobile)'
+  inputs:
+    command: test
+    projects: 'src/WebEngine.Test/WebEngine.Test.csproj'
+    arguments: '--configuration $(BuildConfiguration) --no-build --filter "TestCategory!=Mobile"'
+    nobuild: true
+
 - script: 'build-package.bat "$(PackageVersion)" "$(BuildConfiguration)"'
   workingDirectory: 'src/AxaFrance.WebEngine.Runner'
   displayName: 'Pack runner'
@@ -238,6 +246,24 @@ steps:
       $archive.Dispose()
     }
   displayName: 'Verify WebEngine CLI package'
+
+- task: CopyFiles@2
+  displayName: 'Copy Excel add-in to artifact staging'
+  inputs:
+    SourceFolder: '$(System.DefaultWorkingDirectory)'
+    Contents: |
+      **\bin\**\*-AddIn64-packed.xll
+      src\AxaFrance.WebEngine.ExcelAddin\README.md
+    TargetFolder: '$(Build.ArtifactStagingDirectory)\excel-addin'
+    flattenFolders: true
+  condition: succeededOrFailed()
+
+- task: PublishBuildArtifacts@1
+  displayName: 'Publish artifact: excel-addin'
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)\excel-addin'
+    ArtifactName: excel-addin
+  condition: succeededOrFailed()
 
 - task: PublishSymbols@2
   displayName: 'Publish symbols path'

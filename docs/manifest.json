@@ -1,4 +1,5 @@
 {
+  "docfx_version": "2.81.0+ba844df625370a6bd7c1ecab0d0ec4d1d9128ac4",
   "source_base_path": "D:/Projets/Github/webengine-dotnet/src/AxaFrance.WebEngine.Doc",
   "xrefmap": "xrefmap.yml",
   "files": [
@@ -5945,6 +5946,16 @@
     },
     {
       "type": "Conceptual",
+      "source_relative_path": "articles/webengine-cli.md",
+      "output": {
+        ".html": {
+          "relative_path": "articles/webengine-cli.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
       "source_relative_path": "articles/webengine-web.md",
       "output": {
         ".html": {
@@ -6825,86 +6836,6 @@
     },
     {
       "type": "Resource",
-      "source_relative_path": "images/excel-install-1.png",
-      "output": {
-        "resource": {
-          "relative_path": "images/excel-install-1.png"
-        }
-      },
-      "version": ""
-    },
-    {
-      "type": "Resource",
-      "source_relative_path": "images/excel-install-2.png",
-      "output": {
-        "resource": {
-          "relative_path": "images/excel-install-2.png"
-        }
-      },
-      "version": ""
-    },
-    {
-      "type": "Resource",
-      "source_relative_path": "images/excel-install-3.png",
-      "output": {
-        "resource": {
-          "relative_path": "images/excel-install-3.png"
-        }
-      },
-      "version": ""
-    },
-    {
-      "type": "Resource",
-      "source_relative_path": "images/excel-install-4.png",
-      "output": {
-        "resource": {
-          "relative_path": "images/excel-install-4.png"
-        }
-      },
-      "version": ""
-    },
-    {
-      "type": "Resource",
-      "source_relative_path": "images/excel-install-5.png",
-      "output": {
-        "resource": {
-          "relative_path": "images/excel-install-5.png"
-        }
-      },
-      "version": ""
-    },
-    {
-      "type": "Resource",
-      "source_relative_path": "images/excel-install-6.png",
-      "output": {
-        "resource": {
-          "relative_path": "images/excel-install-6.png"
-        }
-      },
-      "version": ""
-    },
-    {
-      "type": "Resource",
-      "source_relative_path": "images/excel-install-7.png",
-      "output": {
-        "resource": {
-          "relative_path": "images/excel-install-7.png"
-        }
-      },
-      "version": ""
-    },
-    {
-      "type": "Resource",
-      "source_relative_path": "images/excel-install-8.png",
-      "output": {
-        "resource": {
-          "relative_path": "images/excel-install-8.png"
-        }
-      },
-      "version": ""
-    },
-    {
-      "type": "Resource",
       "source_relative_path": "images/excel-launch-select.png",
       "output": {
         "resource": {
@@ -7552,6 +7483,16 @@
         },
         ".json": {
           "relative_path": "toc.json"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "tutorials/android-emulator-setup.md",
+      "output": {
+        ".html": {
+          "relative_path": "tutorials/android-emulator-setup.html"
         }
       },
       "version": ""

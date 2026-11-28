@@ -69,58 +69,67 @@
             <article class="content wrap" id="_content" data-uid="">
 <h1 id="install-webengine-add-in-for-excel">Install WebEngine Add-in for Excel</h1>
 
-<h2 id="how-to-install-webengine-add-in">How to install WebEngine Add-in</h2>
+<p>The add-in is an Excel-DNA <code>.xll</code> file. It does not use VSTO, a COM registration, or an installer.</p>
+<h2 id="prerequisites">Prerequisites</h2>
 <ul>
-<li>Download the Excel Add-in package from the <a href="https://github.com/AxaFrance/webengine-dotnet/releases">GitHub releases page</a></li>
-<li>Close all Excel instances</li>
-<li>Launch <code>Setup.exe</code></li>
+<li><strong>64-bit Excel</strong> (Excel 2013 or later). The add-in targets 64-bit Office only.</li>
+<li><strong>.NET 8 Desktop Runtime (x64)</strong>: <a href="https://dotnet.microsoft.com/download/dotnet/8.0">download</a>.</li>
 </ul>
-<p><img src="../images/excel-install-1.png" alt="Excel Install 1"></p>
-<ul>
-<li>Then click install to finish installation</li>
-<li>Open Excel and now you can see WebEngine add-in showing in the ribbons.</li>
-</ul>
-<h2 id="potential-problems-during-installation">Potential problems during installation.</h2>
-<h3 id="i-receive-a-security-warning">I receive a security warning</h3>
-<p><img src="../images/excel-install-2.png" alt="Excel Install 2"></p>
-<p>If you are installing from a shared location, you may encounter this warning. Just click on run to continue the installation.</p>
-<h3 id="the-installation-is-forbidden-because-signature-certificate-is-not-trusted">The installation is forbidden because signature certificate is not trusted.</h3>
-<p><img src="../images/excel-install-3.png" alt="Excel Install 3"></p>
-<p>If your organization forbids installation of unsigned Office Add-in, you'll need to:</p>
-<ul>
-<li>Compile Excel add-in from source code and sign it with your organization's certificate.</li>
-<li>Install the default certificate in trusted store</li>
-</ul>
-<h3 id="install-default-certificate">Install default certificate</h3>
-<p>If you choose not the compile and sign yourself the Excel Add-in, you can trust install the default certificate.</p>
-<p>Objectives:</p>
-<ul>
-<li>Install certificate in <code>Trusted Root Certification Authorities</code> store</li>
-<li>Install certificate in <code>Trusted Publishers</code> store</li>
-</ul>
-<p>To do it, following this procedure</p>
+<h2 id="install">Install</h2>
 <ol>
-<li>Open <code>Excel_certificate.cer</code> provided in the Add-in Package</li>
+<li>Download <code>AxaFrance.WebEngine.ExcelAddin-AddIn64-packed.xll</code> from the <a href="https://github.com/AxaFrance/webengine-dotnet/releases">GitHub releases page</a>.</li>
 </ol>
-<p><img src="../images/excel-install-4.png" alt="Excel Install 4"></p>
+<div class="TIP">
+<h5>Tip</h5>
+<p>Development builds are also published by the <strong>Build Excel add-in</strong> GitHub Actions workflow.
+Open the latest successful run and download the <code>webengine-excel-addin-x64-*</code> artifact.</p>
+</div>
 <ol start="2">
-<li>Click <code>Install Certificate</code> and choose <code>Current User</code></li>
+<li>If the file was downloaded from the internet, right-click it, open <strong>Properties</strong>, and select <strong>Unblock</strong>.</li>
+<li>In Excel, open <strong>File &gt; Options &gt; Add-ins</strong>.</li>
+<li>At the bottom, select <strong>Excel Add-ins</strong> in the <strong>Manage</strong> list and click <strong>Go...</strong>.</li>
+<li>Click <strong>Browse...</strong>, select the <code>.xll</code> file, and confirm.</li>
+<li>The <strong>WebEngine</strong> tab appears in the ribbon.</li>
 </ol>
-<p><img src="../images/excel-install-5.png" alt="Excel Install 5"></p>
-<ol start="3">
-<li>Choose <code>Place all certificates in the following store</code> and click on <code>Browse</code></li>
-</ol>
-<p><img src="../images/excel-install-6.png" alt="Excel Install 6"></p>
-<ol start="4">
-<li>Select <code>Trusted Root Certification Authorities</code> and click <code>OK</code></li>
-</ol>
-<p><img src="../images/excel-install-7.png" alt="Excel Install 7">
-5. If the warning dialog shows like follow, accept it.</p>
-<p><img src="../images/excel-install-8.png" alt="Excel Install 8"></p>
-<ol start="6">
-<li>Repeat the same procedure to install the same certificate in the store <code>Trusted Publisher</code></li>
-</ol>
-<p>After installation of the certificate, you should be able to install the WebEngine Add-in for Excel.</p>
+<h2 id="verify-the-installation">Verify the installation</h2>
+<p>Enter the following formula in any cell:</p>
+<pre><code class="lang-text">=WEBENGINE_ADDIN_VERSION()
+</code></pre>
+<p>It returns the installed add-in version. If the formula is not recognized, check the prerequisites and make sure the add-in is enabled in the Excel Add-ins dialog.</p>
+<h2 id="enterprise-deployment">Enterprise deployment</h2>
+<p>For managed environments:</p>
+<ul>
+<li>Sign the XLL with your organization's code-signing certificate.</li>
+<li>Distribute it with your usual software deployment tool (Intune, SCCM, MSI wrapper, etc.).</li>
+<li>Add the XLL path to the user's Excel add-in list, or let users add it once through the Excel options.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause / fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The WebEngine tab does not appear</td>
+<td>The XLL is disabled in <strong>File &gt; Options &gt; Add-ins &gt; Manage: Disabled Items</strong>. Re-enable it.</td>
+</tr>
+<tr>
+<td>&quot;This file is blocked&quot;</td>
+<td>Unblock the XLL in its file properties.</td>
+</tr>
+<tr>
+<td>.NET runtime error when Excel starts</td>
+<td>Install the .NET 8 Desktop Runtime (x64).</td>
+</tr>
+<tr>
+<td>The add-in does not load</td>
+<td>Make sure Excel is 64-bit; the 32-bit XLL is not built.</td>
+</tr>
+</tbody>
+</table>
 
 </article>
           </div>

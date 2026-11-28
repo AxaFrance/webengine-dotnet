@@ -1,5 +1,7 @@
+using AxaFrance.WebEngine.Mcp.Extensions;
 using AxaFrance.WebEngine.Mcp.Tools.Selenium.Models;
 using OpenQA.Selenium;
+using System.Text.RegularExpressions;
 
 namespace AxaFrance.WebEngine.Mcp.Tools.Selenium;
 
@@ -26,9 +28,9 @@ internal static class ActionLogBuilder
             Timestamp = DateTime.UtcNow,
             Url = url,
             ActionType = actionType,
-            Value = value,
+            Value = SecretRedactor.Redact(value),
             Label = label,
-            ElementTag = GetOpeningTag(driver, element),
+            ElementTag = RedactTagAttributes(GetOpeningTag(driver, element)),
             StableLocator = ExtractStableLocator(element)
         };
     }
@@ -85,6 +87,9 @@ internal static class ActionLogBuilder
 
         return locator;
     }
+
+    private static string RedactTagAttributes(string tag)
+        => Regex.Replace(tag, @"\b(value|text|label)\s*=\s*""[^""]*""", match => $"{match.Groups[1].Value}=\"<redacted>\"");
 
     private static string? NullIfEmpty(string? value)
         => string.IsNullOrWhiteSpace(value) ? null : value;

@@ -58,6 +58,9 @@ internal static class CliRunner
             var locator = RequiresElementLocator(options.Command)
                 ? RequireLocator(options)
                 : null;
+            var mobileLocator = RequiresMobileLocator(options.Command)
+                ? RequireMobileLocator(options)
+                : null;
 
             if (RequiresDaemon(options.Command))
                 await EnsureDaemonAsync(client, CancellationToken.None);
@@ -191,6 +194,155 @@ internal static class CliRunner
                     "web.actions",
                     Arguments(new { sessionId = RequireSession(options) }),
                     TimeSpan.FromSeconds(10),
+                    CancellationToken.None),
+                CliCommand.MobileSessionOpen => await client.RequestAsync(
+                    "mobile.session.open",
+                    Arguments(new
+                    {
+                        platform = RequireValue(options.Platform, "--platform"),
+                        deviceName = RequireValue(options.Device, "--device"),
+                        app = options.App,
+                        serverUrl = options.AppiumUrl,
+                        osVersion = options.OsVersion,
+                        udid = options.Udid,
+                        noReset = options.NoReset,
+                        fullReset = options.FullReset,
+                        autoGrantPermissions = options.AutoGrantPermissions,
+                        appPackage = options.AppPackage,
+                        appActivity = options.AppActivity,
+                        bundleId = options.BundleId,
+                        locale = options.Locale,
+                        language = options.Language,
+                        cloudProvider = options.CloudProvider,
+                        capabilitiesJson = options.Capabilities
+                    }),
+                    TimeSpan.FromSeconds(180),
+                    CancellationToken.None),
+                CliCommand.MobileSessionList => await client.RequestAsync(
+                    "mobile.session.list",
+                    TimeSpan.FromSeconds(10),
+                    CancellationToken.None),
+                CliCommand.MobileSessionClose => await client.RequestAsync(
+                    "mobile.session.close",
+                    Arguments(new { sessionId = RequireSession(options) }),
+                    TimeSpan.FromSeconds(60),
+                    CancellationToken.None),
+                CliCommand.MobileInspect => await client.RequestAsync(
+                    "mobile.inspect",
+                    Arguments(new { sessionId = RequireSession(options) }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileSource => await client.RequestAsync(
+                    "mobile.source",
+                    Arguments(new { sessionId = RequireSession(options) }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileTap => await client.RequestAsync(
+                    "mobile.tap",
+                    Arguments(new { sessionId = RequireSession(options), locator = mobileLocator }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileType => await client.RequestAsync(
+                    "mobile.type",
+                    Arguments(new
+                    {
+                        sessionId = RequireSession(options),
+                        locator = mobileLocator,
+                        text = RequireValue(options.Text, "--text"),
+                        clearFirst = true
+                    }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileClear => await client.RequestAsync(
+                    "mobile.clear",
+                    Arguments(new { sessionId = RequireSession(options), locator = mobileLocator }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileLongPress => await client.RequestAsync(
+                    "mobile.long-press",
+                    Arguments(new
+                    {
+                        sessionId = RequireSession(options),
+                        locator = mobileLocator,
+                        durationMs = options.DurationMs ?? 1500
+                    }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileBack => await client.RequestAsync(
+                    "mobile.back",
+                    Arguments(new { sessionId = RequireSession(options) }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileHideKeyboard => await client.RequestAsync(
+                    "mobile.hide-keyboard",
+                    Arguments(new { sessionId = RequireSession(options) }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileSwipe => await client.RequestAsync(
+                    "mobile.swipe",
+                    Arguments(new
+                    {
+                        sessionId = RequireSession(options),
+                        direction = RequireValue(options.Direction, "--direction")
+                    }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileWait => await client.RequestAsync(
+                    "mobile.wait",
+                    Arguments(new
+                    {
+                        sessionId = RequireSession(options),
+                        locator = mobileLocator,
+                        timeoutSeconds = options.TimeoutSeconds ?? 30
+                    }),
+                    TimeSpan.FromSeconds((options.TimeoutSeconds ?? 30) + 30),
+                    CancellationToken.None),
+                CliCommand.MobileText => await client.RequestAsync(
+                    "mobile.text",
+                    Arguments(new { sessionId = RequireSession(options), locator = mobileLocator }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileScreenshot => await client.RequestAsync(
+                    "mobile.screenshot",
+                    Arguments(new
+                    {
+                        sessionId = RequireSession(options),
+                        output = RequireValue(options.Output, "--output")
+                    }),
+                    TimeSpan.FromSeconds(60),
+                    CancellationToken.None),
+                CliCommand.MobileLock => await client.RequestAsync(
+                    "mobile.lock",
+                    Arguments(new { sessionId = RequireSession(options) }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileUnlock => await client.RequestAsync(
+                    "mobile.unlock",
+                    Arguments(new
+                    {
+                        sessionId = RequireSession(options),
+                        encryptedPin = options.PinSecure
+                    }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileIsLocked => await client.RequestAsync(
+                    "mobile.is-locked",
+                    Arguments(new { sessionId = RequireSession(options) }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileOrientation => await client.RequestAsync(
+                    "mobile.orientation",
+                    Arguments(new { sessionId = RequireSession(options) }),
+                    TimeSpan.FromSeconds(30),
+                    CancellationToken.None),
+                CliCommand.MobileRotate => await client.RequestAsync(
+                    "mobile.rotate",
+                    Arguments(new
+                    {
+                        sessionId = RequireSession(options),
+                        orientation = RequireValue(options.Orientation, "--orientation")
+                    }),
+                    TimeSpan.FromSeconds(30),
                     CancellationToken.None),
                 _ => DaemonProtocol.Error(string.Empty, "invalid_command", "Unsupported CLI command.")
             };
@@ -441,6 +593,47 @@ internal static class CliRunner
             ? throw new ArgumentException($"The {option} option is required.")
             : value;
 
+    private static bool RequiresMobileLocator(CliCommand command)
+        => command is CliCommand.MobileTap
+            or CliCommand.MobileType
+            or CliCommand.MobileClear
+            or CliCommand.MobileLongPress
+            or CliCommand.MobileWait
+            or CliCommand.MobileText;
+
+    private static MobileLocatorArguments RequireMobileLocator(CliOptions options)
+    {
+        if (string.IsNullOrWhiteSpace(options.AccessibilityId)
+            && string.IsNullOrWhiteSpace(options.Id)
+            && string.IsNullOrWhiteSpace(options.ElementText)
+            && string.IsNullOrWhiteSpace(options.ClassName)
+            && string.IsNullOrWhiteSpace(options.ContentDescription)
+            && string.IsNullOrWhiteSpace(options.UiAutomator)
+            && string.IsNullOrWhiteSpace(options.IosClassChain)
+            && string.IsNullOrWhiteSpace(options.IosPredicate)
+            && string.IsNullOrWhiteSpace(options.AndroidDataMatcher)
+            && string.IsNullOrWhiteSpace(options.ImageLocator))
+        {
+            throw new ArgumentException(
+                "Provide a mobile locator: --accessibility-id, --id, --element-text, --class, --content-desc, --uiautomator, --ios-class-chain, --ios-predicate, --android-data-matcher, or --image.");
+        }
+
+        return new MobileLocatorArguments(
+            AccessibilityId: options.AccessibilityId,
+            Id: options.Id,
+            Name: options.Name,
+            XPath: options.XPath,
+            Text: options.ElementText,
+            ClassName: options.ClassName,
+            ContentDescription: options.ContentDescription,
+            UiAutomator: options.UiAutomator,
+            IosClassChain: options.IosClassChain,
+            IosPredicate: options.IosPredicate,
+            AndroidDataMatcher: options.AndroidDataMatcher,
+            ImageLocator: options.ImageLocator,
+            Index: options.LocatorIndex ?? 0);
+    }
+
     private static void ValidateWait(CliOptions options)
     {
         var conditions = (string.IsNullOrWhiteSpace(options.Url) ? 0 : 1)
@@ -473,7 +666,27 @@ internal static class CliRunner
             or CliCommand.WebCheck
             or CliCommand.WebUncheck
             or CliCommand.WebWait
-            or CliCommand.WebActions;
+            or CliCommand.WebActions
+            or CliCommand.MobileSessionOpen
+            or CliCommand.MobileSessionList
+            or CliCommand.MobileSessionClose
+            or CliCommand.MobileInspect
+            or CliCommand.MobileSource
+            or CliCommand.MobileTap
+            or CliCommand.MobileType
+            or CliCommand.MobileClear
+            or CliCommand.MobileLongPress
+            or CliCommand.MobileBack
+            or CliCommand.MobileHideKeyboard
+            or CliCommand.MobileSwipe
+            or CliCommand.MobileWait
+            or CliCommand.MobileText
+            or CliCommand.MobileScreenshot
+            or CliCommand.MobileLock
+            or CliCommand.MobileUnlock
+            or CliCommand.MobileIsLocked
+            or CliCommand.MobileOrientation
+            or CliCommand.MobileRotate;
 
     private static async Task EnsureDaemonAsync(
         DaemonClient client,

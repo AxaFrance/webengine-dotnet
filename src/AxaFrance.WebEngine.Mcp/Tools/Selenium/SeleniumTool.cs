@@ -1,6 +1,9 @@
-﻿using AxaFrance.WebEngine.Web;
+﻿using AxaFrance.WebEngine.Automation;
+using AxaFrance.WebEngine.Web;
+using AxaFrance.WebEngine.Mcp.Extensions;
 using AxaFrance.WebEngine.Mcp.Tools.Selenium.Models;
 using Microsoft.Extensions.Logging;
+using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using OpenQA.Selenium;
 using System.ComponentModel;
@@ -40,10 +43,10 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
         Each line: [role] "accessible name" value="..." [state] id="..." name="..." ref=N
 
         HOW TO USE REFS:
-          Every interactive element gets a ref=N number. ALWAYS pass ref=N via ElementDescriptor.Ref
-          when acting on elements found in this snapshot — it maps directly to the DOM node with
-          zero guessing (equivalent to Playwright's ref parameter).
-          Only fall back to id/name/aria-label if Ref fails.
+          Interactive elements get ref=N. Pass the NUMBER ONLY via ElementDescriptor.Ref:
+          snapshot ref=3 -> Ref: "3" (the tool builds [data-mcp-ref='3']).
+          Refs are surface-only and ephemeral: use them for immediate actions, never in
+          generated code or PageModels, where stable descriptors are required.
 
         REF STALENESS WARNING:
           Refs are valid only for the current DOM state. React/Vue/Angular apps wipe data-mcp-ref
@@ -196,9 +199,10 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
     {
         logger.LogInformation("[MCP ACTION] ClickElement: Ref={Ref}, Id={Id}, Name={Name}, Text={InnerText}, sessionId={SessionId}", element.Ref, element.Id, element.Name, element.InnerText, sessionId);
         var driver = sessionManager.GetDriver(sessionId);
-        var webElement = Resolve(driver, element);
+        var automation = new AutomationElement(Describe(driver, element), element.Index);
+        var webElement = automation.Resolve();
         var logEntry = ActionLogBuilder.Build(driver, "Click", webElement, null, null, driver.Url);
-        webElement.Click();
+        automation.Click();
         sessionManager.AppendActionLog(sessionId, logEntry);
         return GetCompactStateAfterAction(driver, sessionId, logEntry.ElementTag);
     }
@@ -213,13 +217,14 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
         [Description("Text to type into the field")] string text,
         [Description("Clear the field before typing (default: true)")] bool clearFirst = true)
     {
-        logger.LogInformation("[MCP ACTION] TypeText: text={Text}, Ref={Ref}, Id={Id}, Name={Name}, clearFirst={ClearFirst}, sessionId={SessionId}", text, element.Ref, element.Id, element.Name, clearFirst, sessionId);
+        logger.LogInformation("[MCP ACTION] TypeText: text={Text}, Ref={Ref}, Id={Id}, Name={Name}, clearFirst={ClearFirst}, sessionId={SessionId}", SecretRedactor.Redact(text, element.Id ?? element.Name), element.Ref, element.Id, element.Name, clearFirst, sessionId);
         var driver = sessionManager.GetDriver(sessionId);
-        var webElement = Resolve(driver, element);
+        var automation = new AutomationElement(Describe(driver, element), element.Index);
+        var webElement = automation.Resolve();
         var logEntry = ActionLogBuilder.Build(driver, "TypeText", webElement, text, null, driver.Url);
         if (clearFirst)
-            webElement.Clear();
-        webElement.SendKeys(text);
+            automation.Clear();
+        automation.SendKeys(text);
         sessionManager.AppendActionLog(sessionId, logEntry);
         return GetCompactStateAfterAction(driver, sessionId, logEntry.ElementTag);
     }
@@ -232,7 +237,7 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
     {
         logger.LogDebug("[MCP] ClearText: sessionId={SessionId}, element={ElementName}", sessionId, element.Id ?? element.Name ?? "unknown");
         var driver = sessionManager.GetDriver(sessionId);
-        Resolve(driver, element).Clear();
+        new AutomationElement(Describe(driver, element), element.Index).Clear();
         return "Text cleared from element";
     }
 
@@ -243,12 +248,13 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
         [Description("Input element from DOM inspection (Id or Name preferred)")] ElementDescriptor element,
         [Description("Text to set in the field")] string text)
     {
-        logger.LogInformation("[MCP ACTION] SetText: text={Text}, Ref={Ref}, Id={Id}, Name={Name}, sessionId={SessionId}", text, element.Ref, element.Id, element.Name, sessionId);
+        logger.LogInformation("[MCP ACTION] SetText: text={Text}, Ref={Ref}, Id={Id}, Name={Name}, sessionId={SessionId}", SecretRedactor.Redact(text, element.Id ?? element.Name), element.Ref, element.Id, element.Name, sessionId);
         var driver = sessionManager.GetDriver(sessionId);
-        var webElement = Resolve(driver, element);
+        var automation = new AutomationElement(Describe(driver, element), element.Index);
+        var webElement = automation.Resolve();
         var logEntry = ActionLogBuilder.Build(driver, "SetText", webElement, text, null, driver.Url);
-        webElement.Clear();
-        webElement.SendKeys(text);
+        automation.Clear();
+        automation.SendKeys(text);
         sessionManager.AppendActionLog(sessionId, logEntry);
         return GetCompactStateAfterAction(driver, sessionId, logEntry.ElementTag);
     }
@@ -260,7 +266,7 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
         [Description("Select element from DOM inspection (Id or Name for <select> tags)")] ElementDescriptor element,
         [Description("The visible text of the option")] string text)
     {
-        logger.LogInformation("[MCP ACTION] SelectFromDropdownByText: text={Text}, Ref={Ref}, Id={Id}, Name={Name}, sessionId={SessionId}", text, element.Ref, element.Id, element.Name, sessionId);
+        logger.LogInformation("[MCP ACTION] SelectFromDropdownByText: text={Text}, Ref={Ref}, Id={Id}, Name={Name}, sessionId={SessionId}", SecretRedactor.Redact(text), element.Ref, element.Id, element.Name, sessionId);
         var driver = sessionManager.GetDriver(sessionId);
         var webElement = Resolve(driver, element);
         var logEntry = ActionLogBuilder.Build(driver, "SelectByText", webElement, text, null, driver.Url);
@@ -278,7 +284,7 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
         [Description("Select element from DOM (Id or Name)")] ElementDescriptor element,
         [Description("The value attribute of <option> (not visible text)")] string value)
     {
-        logger.LogInformation("[MCP ACTION] SelectFromDropdownByValue: value={Value}, Ref={Ref}, Id={Id}, Name={Name}, sessionId={SessionId}", value, element.Ref, element.Id, element.Name, sessionId);
+        logger.LogInformation("[MCP ACTION] SelectFromDropdownByValue: value={Value}, Ref={Ref}, Id={Id}, Name={Name}, sessionId={SessionId}", SecretRedactor.Redact(value), element.Ref, element.Id, element.Name, sessionId);
         var driver = sessionManager.GetDriver(sessionId);
         var webElement = Resolve(driver, element);
         var logEntry = ActionLogBuilder.Build(driver, "SelectByValue", webElement, value, null, driver.Url);
@@ -322,12 +328,14 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
     }
 
     [McpServerTool]
-    [Description("Takes a screenshot of the current browser viewport and returns it as a base64-encoded PNG string.")]
-    public string TakeScreenshot(
+    [Description("Takes a screenshot of the current browser viewport and returns an image block plus metadata. The image is returned at its original resolution; snapshot bounds use the same coordinates.")]
+    public IEnumerable<ContentBlock> TakeScreenshot(
         [Description("The session ID returned by StartSession")] string sessionId)
     {
         logger.LogDebug("[MCP] TakeScreenshot: sessionId={SessionId}", sessionId);
-        return ((ITakesScreenshot)sessionManager.GetDriver(sessionId)).GetScreenshot().AsBase64EncodedString;
+        var base64 = ((ITakesScreenshot)sessionManager.GetDriver(sessionId))
+            .GetScreenshot().AsBase64EncodedString;
+        return ScreenshotContent.Create(Convert.FromBase64String(base64), sessionId, "web");
     }
 
     [McpServerTool]
@@ -514,13 +522,13 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
                         break;
 
                     case "TypeText":
-                        logger.LogDebug("[MCP BULK {Index}] TypeText value={Value} Id={Id} Name={Name} Label={Label}", i, action.Value, action.Element.Id, action.Element.Name, action.Label);
+                        logger.LogDebug("[MCP BULK {Index}] TypeText value={Value} Id={Id} Name={Name} Label={Label}", i, SecretRedactor.Redact(action.Value), action.Element.Id, action.Element.Name, action.Label);
                         if (action.ClearFirst) webEl.Clear();
                         webEl.SendKeys(action.Value ?? string.Empty);
                         break;
 
                     case "SetText":
-                        logger.LogDebug("[MCP BULK {Index}] SetText value={Value} Id={Id} Name={Name} Label={Label}", i, action.Value, action.Element.Id, action.Element.Name, action.Label);
+                        logger.LogDebug("[MCP BULK {Index}] SetText value={Value} Id={Id} Name={Name} Label={Label}", i, SecretRedactor.Redact(action.Value), action.Element.Id, action.Element.Name, action.Label);
                         webEl.Clear();
                         webEl.SendKeys(action.Value ?? string.Empty);
                         break;
@@ -531,12 +539,12 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
                         break;
 
                     case "SelectByText":
-                        logger.LogDebug("[MCP BULK {Index}] SelectByText value={Value} Id={Id} Name={Name} Label={Label}", i, action.Value, action.Element.Id, action.Element.Name, action.Label);
+                        logger.LogDebug("[MCP BULK {Index}] SelectByText value={Value} Id={Id} Name={Name} Label={Label}", i, SecretRedactor.Redact(action.Value), action.Element.Id, action.Element.Name, action.Label);
                         Describe(driver, action.Element).SelectByText(action.Value ?? string.Empty);
                         break;
 
                     case "SelectByValue":
-                        logger.LogDebug("[MCP BULK {Index}] SelectByValue value={Value} Id={Id} Name={Name} Label={Label}", i, action.Value, action.Element.Id, action.Element.Name, action.Label);
+                        logger.LogDebug("[MCP BULK {Index}] SelectByValue value={Value} Id={Id} Name={Name} Label={Label}", i, SecretRedactor.Redact(action.Value), action.Element.Id, action.Element.Name, action.Label);
                         Describe(driver, action.Element).SelectByValue(action.Value ?? string.Empty);
                         break;
 
@@ -618,27 +626,34 @@ public sealed class SeleniumTool(SeleniumSessionManager sessionManager, ILogger<
             : "Session closed. No actions were recorded.";
     }
 
-    // Builds a WebElementDescription from an LLM-supplied ElementDescriptor.
+    // Builds the shared transport-neutral spec and maps it onto the core descriptor.
     private static WebElementDescription Describe(IWebDriver driver, ElementDescriptor d)
     {
-        var desc = new WebElementDescription((OpenQA.Selenium.WebDriver)driver);
-        // Ref (data-mcp-ref) takes priority — it was set on the live DOM by GetAccessibilitySnapshot
-        if (d.Ref != null)
-        {
-            desc.CssSelector = $"[data-mcp-ref='{d.Ref}']";
-            return desc;
-        }
-        if (d.Id != null) desc.Id = d.Id;
-        if (d.Name != null) desc.Name = d.Name;
-        if (d.TagName != null) desc.TagName = d.TagName;
-        if (d.InnerText != null) desc.InnerText = d.InnerText;
-        if (d.LinkText != null) desc.LinkText = d.LinkText;
-        if (d.ClassName != null) desc.ClassName = d.ClassName;
-        if (d.CssSelector != null) desc.CssSelector = d.CssSelector;
-        if (d.XPath != null) desc.XPath = d.XPath;
-        if (d.AriaLabel != null)
-            desc.Attributes = [new HtmlAttribute("aria-label", d.AriaLabel)];
-        return desc;
+        var attributes = d.Attributes?
+            .Where(a => a != null && !string.IsNullOrWhiteSpace(a.Name))
+            .Select(a => new KeyValuePair<string, string>(a.Name, a.Value))
+            .ToList() ?? new List<KeyValuePair<string, string>>();
+        if (d.AriaLabel is not null)
+            attributes.Add(new KeyValuePair<string, string>("aria-label", d.AriaLabel));
+
+        var selector = d.CssSelector;
+        // Ref (data-mcp-ref) takes priority — set by GetAccessibilitySnapshot.
+        if (d.Ref is not null)
+            selector = $"[data-mcp-ref='{d.Ref}']";
+
+        var spec = new WebLocatorSpec(
+            Id: d.Id,
+            Name: d.Name,
+            TagName: d.TagName,
+            InnerText: d.InnerText,
+            LinkText: d.LinkText,
+            ClassName: d.ClassName,
+            Attributes: attributes,
+            CssSelector: selector,
+            XPath: d.XPath,
+            Index: d.Index);
+
+        return LocatorFactory.CreateWeb((OpenQA.Selenium.WebDriver)driver, spec);
     }
 
     // Finds the element at descriptor.Index, waiting up to timeoutSeconds if provided.

@@ -71,8 +71,9 @@
 
 <p>The WebEngine CLI provides an MCP-free integration path for organizations
 where MCP servers are not permitted. An agent invokes the <code>webengine</code> .NET
-tool through a skill. The default shell stays in memory while a local daemon
-owns the browser drivers and keeps sessions alive between commands.</p>
+tool through a skill. Each command is a short-lived client process while a
+local daemon owns the browser drivers and keeps sessions alive between
+commands.</p>
 <h2 id="architecture">Architecture</h2>
 <pre><code class="lang-text">Agent skill
   -&gt; webengine CLI process
@@ -92,38 +93,52 @@ separate distribution path.</p>
 <p>The standard tool package targets <code>net10.0</code> and requires the <strong>.NET 10 SDK
 10.0.100 or later</strong>. Modern Windows installations do not include the required
 SDK by default.</p>
-<pre><code class="lang-powershell">dotnet tool install --global AxaFrance.WebEngine.Cli --prerelease
+<pre><code class="lang-powershell">dotnet tool install --global AxaFrance.WebEngine.Cli
 </code></pre>
+<p>Add <code>--prerelease</code> only when the stable package is absent from the configured
+NuGet feeds. The agent skill requires CLI version 3.26.282 or later (the
+package uses <code>major.YY.dayOfYear.revision</code> builds, so later day-of-year builds
+also satisfy this requirement): it reuses a
+satisfying installation and otherwise runs
+<code>dotnet tool update --global AxaFrance.WebEngine.Cli</code> before verifying the
+reported version.</p>
 <p>Browser sessions use Edge by default and also support Chrome and Firefox.
 Selenium Manager resolves the matching WebDriver when the browser is opened.
 The first browser launch may therefore require network access to obtain a
 driver.</p>
 <h2 id="daemon-lifecycle">Daemon lifecycle</h2>
-<pre><code class="lang-text">webengine --json
-daemon start
-daemon status
+<p>The daemon owns the browser sessions. A web command starts the daemon
+automatically when it is not already running, and every later command reuses
+it, so a workflow never needs an explicit startup step:</p>
+<pre><code class="lang-text">webengine -c &quot;web session open&quot;
 </code></pre>
-<p>The default <code>webengine</code> command starts an interactive shell. Use
-<code>webengine --json</code> for a prompt-free JSON-lines shell. Send one command per
-input line and read one JSON response line before sending the next:</p>
-<pre><code class="lang-text">daemon start
-web session open
-web navigate --session &lt;id&gt; --url https://example.test
-web wait --session &lt;id&gt; --text &quot;Ready&quot;
-web inspect --session &lt;id&gt;
-web click --session &lt;id&gt; --ref ref=3
-web check --session &lt;id&gt; --id agreeTerms
-web uncheck --session &lt;id&gt; --name marketing
-web select --session &lt;id&gt; --name country --text France
-web session close --session &lt;id&gt;
-daemon stop
-exit
+<p>The daemon stops itself after an idle period (15 minutes by default) with no
+open session. Set the <code>WEBENGINE_DAEMON_IDLE_MINUTES</code> environment variable to
+tune the timeout, or <code>0</code> to disable it. <code>daemon start</code>, <code>daemon status</code>, and
+<code>daemon stop</code> remain available to control it explicitly:</p>
+<pre><code class="lang-text">webengine -c &quot;daemon status&quot;
+webengine -c &quot;daemon start&quot;
+webengine -c &quot;daemon stop&quot;
 </code></pre>
-<p>The shell keeps one CLI process and named-pipe connection in memory. Use
-<code>webengine -c &quot;&lt;command&gt;&quot;</code> when the host cannot keep a process handle.
-Direct subcommands remain available for compatibility. Diagnostics are written
-to <code>stderr</code>. Command failures return structured errors without terminating the
-shell, and an abrupt client disconnect does not terminate the daemon.</p>
+<p>Each command is a short-lived process. Run one command per shell invocation
+with <code>-c</code> (the equivalent direct subcommands also work):</p>
+<pre><code class="lang-text">webengine -c &quot;web session open&quot;
+webengine -c &quot;web navigate --session &lt;id&gt; --url https://example.test&quot;
+webengine -c &quot;web wait --session &lt;id&gt; --text &quot;Ready&quot;&quot;
+webengine -c &quot;web inspect --session &lt;id&gt;&quot;
+webengine -c &quot;web click --session &lt;id&gt; --ref ref=3&quot;
+webengine -c &quot;web session close --session &lt;id&gt;&quot;
+</code></pre>
+<p>A command failure is returned as a structured error and a nonzero exit code.
+Because no command holds a process open, a timed-out command never kills the
+browser: the daemon keeps the session and the next command continues.</p>
+<p>The default <code>webengine</code> command starts an interactive shell, and
+<code>webengine --json</code> a prompt-free JSON-lines shell. Send one command per input
+line and read one JSON response line before sending the next. These shells are
+useful for interactive debugging, but agent harnesses that cannot keep a
+process handle between tool calls should use <code>-c</code> instead. Direct subcommands
+remain available for compatibility. Diagnostics are written to <code>stderr</code>, and an
+abrupt client disconnect does not terminate the daemon.</p>
 <h2 id="web-sessions">Web sessions</h2>
 <p>Open one explicit session and keep its returned ID for subsequent commands:</p>
 <pre><code class="lang-text">web session open
@@ -176,7 +191,8 @@ recognized password fields are redacted. Use <code>web key --key Enter</code> or
 supported named key when a form requires an intentional key press; a newline
 in a single-line field is not an equivalent command.
 In the persistent shell, use <code>--text-file</code> for multiline values because stdin
-is the command channel. Reserve <code>--stdin</code> for one-shot direct commands.</p>
+is the command channel. Reserve <code>--stdin</code> for one-shot direct commands and the
+<code>-c</code> form, where standard input is dedicated to the text.</p>
 <p>Close sessions explicitly:</p>
 <pre><code class="lang-text">web session close --session &lt;id&gt;
 </code></pre>

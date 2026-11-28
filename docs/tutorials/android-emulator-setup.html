@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Set up a local Android emulator | AXA - WebEngine Test Framework </title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="title" content="Set up a local Android emulator | AXA - WebEngine Test Framework ">
+    <meta name="generator" content="docfx ">
+  
+    <link rel="shortcut icon" href="../images/logo_small.svg">
+    <link rel="stylesheet" href="../styles/docfx.vendor.css">
+    <link rel="stylesheet" href="../styles/docfx.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+    <meta property="docfx:navrel" content="../toc.html">
+    <meta property="docfx:tocrel" content="toc.html">
+  
+  
+  
+  </head>  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../images/logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="">
+<h1 id="set-up-a-local-android-emulator">Set up a local Android emulator</h1>
+
+<p>Android Studio is <strong>not required</strong> for WebEngine mobile testing. The emulator,
+<code>adb</code>, system images and command-line tools are standalone Android SDK packages.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Java 17 or later (Java 21 works)</li>
+<li>Node.js/npm for Appium</li>
+<li>Hardware acceleration: Windows Hypervisor Platform or the Android Emulator
+Hypervisor Driver (AEHD). Verify with <code>emulator-check accel</code>.</li>
+<li>Android SDK command-line tools installed in
+<code>&lt;sdk&gt;\cmdline-tools\latest\bin</code> (<code>sdkmanager</code> / <code>avdmanager</code>)</li>
+</ul>
+<h2 id="create-the-avd-once">Create the AVD once</h2>
+<pre><code class="lang-powershell">$avdmanager = &quot;$env:ANDROID_HOME\cmdline-tools\latest\bin\avdmanager.bat&quot;
+&amp; $avdmanager create avd -n Medium_Phone_API_35 `
+  -k &quot;system-images;android-35;google_apis_playstore;x86_64&quot; `
+  -d medium_phone --force
+</code></pre>
+<h2 id="start-the-emulator">Start the emulator</h2>
+<p>From the repository root:</p>
+<pre><code class="lang-powershell">pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/start-android-emulator.ps1
+</code></pre>
+<p>Useful switches: <code>-ColdBoot</code>, <code>-Headless</code>, <code>-NoWait</code>, <code>-AvdName &lt;name&gt;</code>.</p>
+<p>The first ADB connection from a new host requires approving <strong>Allow USB
+debugging</strong> in the emulator. For a local, non-interactive emulator, the script
+starts with <code>-skip-adb-auth</code>. If <code>adb devices</code> shows <code>unauthorized</code>, clear stale
+keys and restart ADB:</p>
+<pre><code class="lang-powershell">Remove-Item &quot;$env:USERPROFILE\.android\adbkey*&quot; -Force
+adb kill-server
+adb start-server
+</code></pre>
+<p><code>adb devices</code> must show <code>device</code> before starting an Appium session.</p>
+<h2 id="start-appium">Start Appium</h2>
+<pre><code class="lang-powershell">npm install -g appium
+appium driver install uiautomator2
+appium
+</code></pre>
+<p>Appium 2/3 uses <code>http://localhost:4723</code> by default. Appium 1.x users must set
+<code>/wd/hub</code> explicitly in the CLI (<code>--appium-url</code>) or MCP (<code>serverUrl</code>).</p>
+<h2 id="verify-with-native-uiautomator2-inspection">Verify with native UiAutomator2 inspection</h2>
+<pre><code class="lang-powershell">pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/inspect-android-app.ps1 `
+  -FindBy 'accessibility id' -FindValue 'Accessibility'
+</code></pre>
+<p>The script creates a session against the bundled <code>ApiDemos-debug.apk</code>, writes
+the page source and screenshot to <code>%TEMP%\webengine-appium-inspect</code>, and deletes
+the session.</p>
+<h2 id="drive-the-app-with-webengine">Drive the app with WebEngine</h2>
+<ul>
+<li>CLI: <code>webengine -c &quot;mobile session open --platform Android --device emulator-5554 --app &lt;apk&gt;&quot;</code>
+followed by <code>mobile inspect</code>, <code>mobile tap</code>, <code>mobile type</code>, etc.</li>
+<li>MCP: <code>webengine-mcp --profile mobile --transport stdio</code></li>
+</ul>
+<p>See the CLI and Mobile MCP skills for locator rules. Desktop/WebEngine locator
+semantics are documented in <a href="app-elements.html">Identify Mobile App Elements</a>.</p>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/AxaFrance/webengine-dotnet/blob/develop/src/AxaFrance.WebEngine.Doc/tutorials/android-emulator-setup.md/#L1" class="contribution-link">Edit this page</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      Copyright &reg; 2016-2025 AXA France, All rights reserved.
+      
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

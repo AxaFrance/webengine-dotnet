@@ -112,6 +112,8 @@ If a parameter is provided in both side, the value provided in command-line will
 <h2 id="options-for-browsers">Options for browsers</h2>
 <ul>
 <li><code>chromeOptions</code>, <code>firefoxOptions</code>, <code>edgeOptions</code> and <code>safariOptions</code>: Default launch options for each browser. When <code>BrowserFactory.GetDriver</code> is called, the options for the selected browser are applied automatically. For example, with the configuration above, Chrome will launch in <code>incognito</code> mode and Edge will launch in <code>inprivate</code> mode with the window maximized.</li>
+<li>Chrome also accepts <code>binarylocation=&lt;path&gt;</code> and <code>userpreference=&lt;json&gt;</code> entries in <code>chromeOptions</code> to select the browser binary or set profile preferences.</li>
+<li>Firefox uses an isolated temporary profile by default. Add <code>profile=&lt;path&gt;</code> to <code>firefoxOptions</code> to reuse a specific Firefox profile.</li>
 </ul>
 <div class="NOTE">
 <h5>Note</h5>

@@ -149,6 +149,19 @@ namespace AxaFrance.WebEngine
 
         }
 
+        /// <summary>
+        /// Overrides the encryption key used by <see cref="Encrypter"/>. Useful for tools
+        /// that need to consume values encrypted with a key supplied at runtime rather
+        /// than the key embedded in appsettings.json or by CI token replacement.
+        /// </summary>
+        public void SetEncryptionKey(string key)
+        {
+            if (string.IsNullOrWhiteSpace(key))
+                throw new ArgumentException("The encryption key is required.", nameof(key));
+
+            encryptionKey = key;
+        }
+
 
         /// <summary>
         /// Get a list of browser options according to current selected browser <see cref="Browser"/> loaded from appsettings.json
@@ -269,9 +282,10 @@ namespace AxaFrance.WebEngine
 
         /// <summary>
         /// [Mobile Only] [Grid Only] Remote Selenium Grid Hub to connect.
-        /// If platform is Android and IOS, this value is mandatary (default value = http://localhost:4723/wd/hub) for running tests on local Appium Server.
+        /// If platform is Android and IOS, this value is mandatory (default value = http://localhost:4723) for running tests on a local Appium 2/3 Server.
+        /// Appium 1.x users must set the legacy /wd/hub base path explicitly.
         /// </summary>
-        public string GridServerUrl { get; set; } = "http://localhost:4723/wd/hub";
+        public string GridServerUrl { get; set; } = "http://localhost:4723";
 
         /// <summary>
         /// [Grid Only] Run Desktop based Selenium test in the Grid (default value is false, that is always run desktop tests locally)

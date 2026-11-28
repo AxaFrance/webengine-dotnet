@@ -94,7 +94,7 @@ public static class McpServiceExtensions
         return builder;
     }
 
-    internal static (bool Selenium, bool Appium) ResolveEnabled(IConfiguration cfg, McpProfile profile)
+    public static (bool Selenium, bool Appium) ResolveEnabled(IConfiguration cfg, McpProfile profile)
     {
         bool seleniumFlag = cfg.GetSection(SeleniumOptions.SectionName).GetValue("IsEnabled", true);
         bool appiumFlag = cfg.GetSection(AppiumOptions.SectionName).GetValue("IsEnabled", true);

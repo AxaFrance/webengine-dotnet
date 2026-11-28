@@ -89,6 +89,12 @@ internal static class AppSourceCleaner
             var className = Attr(node, "class") ?? node.LocalName ?? string.Empty;
             var shortClass = ShortClass(className);
             var role = ResolveRole(shortClass);
+            if (role is null
+                && Attr(node, "clickable") == "true"
+                && shortClass is "View" or "XCUIElementTypeOther")
+            {
+                role = "Clickable";
+            }
 
             if (role is not null)
             {
@@ -115,7 +121,9 @@ internal static class AppSourceCleaner
         var clickable = Attr(node, "clickable");
         var bounds  = Attr(node, "bounds");
 
-        // Skip invisible or non-informative pure containers with no identifiers
+        // Skip off-screen/invisible nodes and non-informative images/progress bars.
+        if (Attr(node, "displayed") == "false")
+            return null;
         if (role is "Image" or "Progress" && accId is null && text is null && resId is null)
             return null;
 

@@ -70,24 +70,26 @@
 <h1 id="settings">Settings</h1>
 
 <h2 id="settings-dialog">Settings dialog</h2>
-<p>Before launching tests from WebEngine Add-in for Excel,
-you should configurate the add-in and your test automation solution.</p>
+<p>Before launching tests from WebEngine Add-in for Excel, configure the add-in and your test automation solution.</p>
+<p>Open the <strong>WebEngine</strong> tab and click <strong>Settings</strong>.</p>
 <p><img src="../images/excel-settings.png" alt="Excel Settings"></p>
 <h2 id="parameters">Parameters</h2>
-<p>The settings, as shown as above, have 3 parameters:</p>
 <ul>
-<li><code>Export Directory</code>: This parameter indicates the path of Test Data and Environment Variables.</li>
-<li><code>WebRunner Directory</code>: This parameter indicates the path of your test automation solution and the WebRunner.</li>
-<li><code>Test Assembly</code>: The file name of your compiled test automation solution. Usually it's a DLL file (for .NET) and JAR file (for JAVA).</li>
+<li><code>Export folder</code>: Folder where <code>ENV.xml</code> and the test data XML files are written.</li>
+<li><code>WebRunner folder</code>: Folder containing <code>WebRunner.exe</code> (for .NET test projects) or <code>WebRunner.jar</code> (for Java test projects).</li>
+<li><code>Test assembly</code>: Compiled test project (<code>.dll</code>) or Java test archive (<code>.jar</code>).</li>
+<li><code>Default browser</code>: Browser preselected when the launch dialog opens.</li>
+<li><code>Excluded tabs</code>: Worksheets ignored by export commands (separated by semicolons). Defaults to <code>NOTE;DATA_TABLE;PARAMS;ENV</code>.</li>
 </ul>
 <div class="NOTE">
 <h5>Note</h5>
-<p>WebEngine Add-in for Excel automatically detects the version of the Framework used.
-For TAS (Test Automation Solution) built with .NET, it will launch <code>WebRunner.exe</code>. For
-TAS built with Java, it will launch <code>WebRunner.jar</code>.</p>
+<p>WebEngine automatically selects the runner:
+For a .NET test project it launches <code>WebRunner.exe</code>; for a Java test project it launches
+<code>WebRunner.jar</code> with the bundled JRE when available.</p>
 </div>
-<p>The settings will be saved for next use.
-If you are working with another TAS, you'll need to change these settings.</p>
+<p>Settings are stored in <code>%APPDATA%\AxaFrance.WebEngine\excelSetting.xml</code>, the same location used by the former VSTO add-in.
+They are reused the next time Excel starts.</p>
+<p>If you work with another test automation solution, update the paths and the test assembly.</p>
 
 </article>
           </div>

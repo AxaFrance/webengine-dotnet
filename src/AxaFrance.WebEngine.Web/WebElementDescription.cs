@@ -19,8 +19,6 @@ namespace AxaFrance.WebEngine.Web
     /// </summary>
     public class WebElementDescription : ElementDescription
     {
-        private bool isInFrame;
-
         /// <summary>
         /// Initialize the Element. If the element is not created within a <see cref="PageModel"/>, you should use <see cref="ElementDescription.UseDriver(WebDriver)"/> before us the element.
         /// </summary>
@@ -513,6 +511,35 @@ namespace AxaFrance.WebEngine.Web
         public void SelectByValue(string value)
         {
             Perform(InternalSelectByValue, value);
+        }
+
+        /// <summary>Checks a checkbox/radio element with the core retry wrapper.</summary>
+        public void Check()
+        {
+            Perform(InternalCheck);
+        }
+
+        private void InternalCheck()
+        {
+            var element = InternalFindElement();
+            if (!element.Selected)
+                SafeClick(element);
+        }
+
+        /// <summary>Unchecks a checkbox element with the core retry wrapper.</summary>
+        public void Uncheck()
+        {
+            Perform(InternalUncheck);
+        }
+
+        private void InternalUncheck()
+        {
+            var element = InternalFindElement();
+            var type = element.GetAttribute("type");
+            if (string.Equals(type, "radio", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("A selected radio button cannot be unchecked.");
+            if (element.Selected)
+                SafeClick(element);
         }
 
 

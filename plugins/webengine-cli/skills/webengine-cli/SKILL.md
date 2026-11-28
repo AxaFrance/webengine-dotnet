@@ -184,11 +184,21 @@ webengine -c "web actions --session <id>"
    `expanded` metadata before falling back to raw HTML.
 6. Close the session when the task is complete.
 
-Element actions accept the native WebEngine locator description. Prefer
-`--ref`, then semantic locators such as `--id`, `--name`, `--tag`,
-`--element-text`, `--link-text`, `--class`, `--aria-label`, or `--xpath`.
-Use `--selector` only when those locators are insufficient, and use
-`--index` when the description intentionally matches multiple elements.
+## Locator rules (critical)
+
+Element actions accept the native WebEngine locator description. The CLI flags
+map to `WebElementDescription` properties and are **combined with AND**, not
+tried as fallbacks: `--id` + `--xpath` means both must match.
+
+- Prefer `--ref ref=N` from the latest inspection, then `--id`, `--name`,
+  `--tag` + `--element-text`, `--link-text`, `--class`, `--aria-label`, or
+  `--xpath`. Use `--selector` only as a CSS escape hatch.
+- Use `--index` only when the description intentionally matches several
+  elements.
+- Re-inspect after navigation, DOM mutation, or a failed action; refs are
+  invalidated after every action.
+- Full mapping, combination examples, and anti-patterns:
+  [locators](references/locators.md).
 
 For `web type`, pass exactly one of `--text`, `--text-file`, or `--stdin`.
 Prefer `--text-file` or `--stdin` for multiline text so it is not exposed in
@@ -199,8 +209,57 @@ intentional key press: use `web key --key Enter`, `Tab`,
 `Escape`, `Backspace`, `Delete`, `Space`, `Home`, `End`, `PageUp`, `PageDown`,
 or `ArrowUp`/`ArrowDown`/`ArrowLeft`/`ArrowRight` as appropriate.
 
-The current CLI web surface supports Chrome, Edge, and Firefox. Mobile/Appium
-commands are not available yet.
+## Mobile session workflow (Android / iOS)
+
+The daemon also drives Appium through the same one-shot `webengine -c` pattern.
+Start Appium with the UiAutomator2 (Android) or XCUITest (iOS) driver before
+creating a session. For the first connection on a real device, accept
+**Allow USB debugging** on the device; for a local emulator started with
+`-skip-adb-auth`, remove stale `adbkey*` files and restart the adb server.
+
+```text
+webengine -c "mobile session open --platform Android --device emulator-5554 --app C:\path\app.apk"
+webengine -c "mobile inspect --session <id>"
+webengine -c "mobile tap --session <id> --accessibility-id login_button"
+webengine -c "mobile type --session <id> --accessibility-id email --text user@example.test"
+webengine -c "mobile wait --session <id> --accessibility-id submit --timeout 30"
+webengine -c "mobile text --session <id> --accessibility-id result"
+webengine -c "mobile screenshot --session <id> --output screen.png"   # original resolution; result includes image size and scale=1
+webengine -c "mobile orientation --session <id>"
+webengine -c "mobile rotate --session <id> --orientation Landscape"
+webengine -c "mobile lock --session <id>"
+webengine -c "mobile is-locked --session <id>"
+webengine -c "mobile unlock --session <id> --pin-secure <encrypted>"   # encrypted with framework key; set WEBENGINE_ENCRYPTION_KEY if that key is not the tool default. Never pass a plaintext PIN.
+webengine -c "mobile session close --session <id>"
+```
+
+1. Inspect first, then use `--accessibility-id` (preferred cross-platform) or
+   `--id` (full Android resource-id). Text/class combinations are AND conditions.
+2. Native selectors are exclusive: `--uiautomator`, `--ios-class-chain`,
+   `--ios-predicate`, `--android-data-matcher`, and `--image` ignore all other
+   locator flags. Set only one.
+3. After a tap, swipe, back, or keyboard change, re-inspect before acting again.
+4. Use `mobile source` for the raw XML when the compact inspection hides a
+   custom view, and `mobile hide-keyboard` before tapping covered controls.
+   The CLI does not expose context switching; for WebView DOM inspection use
+   the MCP mobile profile (`get_contexts` / `switch_context`).
+5. Close the session when finished; the daemon can then shut down on idle.
+
+The current CLI web surface supports Chrome, Edge, and Firefox. Mobile commands
+require Appium 2/3 at `http://localhost:4723` by default; override with
+`--appium-url`. On macOS, iOS sessions require Xcode and the Appium XCUITest
+driver (WebDriverAgent must be signable on the target device).
+
+`mobile session open` exposes local-device capabilities (`--udid`,
+`--no-reset`, `--full-reset`, `--app-package`, `--app-activity`, `--bundle-id`,
+`--locale`, `--language`) plus `--cloud-provider` and `--capabilities <json>`
+for cloud vendors. BrowserStack/Perfecto credentials are read **only** from
+environment variables (`BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY`,
+`PERFECTO_TOKEN`); never pass them on the command line or in `--capabilities`.
+
+Run `pwsh -File scripts/smoke-cli-mobile.ps1` against a running emulator/Appium
+to verify a built CLI before packaging it as a .NET tool. Use
+`scripts/smoke-mcp-mobile.ps1` to exercise the MCP tools over stdio JSON-RPC.
 
 Never place passwords, tokens, encryption keys, payment data, or real personal
 data in command-line arguments. Do not submit quotes, purchases, applications,
