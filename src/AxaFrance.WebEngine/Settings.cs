@@ -149,6 +149,19 @@ namespace AxaFrance.WebEngine
 
         }
 
+        /// <summary>
+        /// Overrides the encryption key used by <see cref="Encrypter"/>. Useful for tools
+        /// that need to consume values encrypted with a key supplied at runtime rather
+        /// than the key embedded in appsettings.json or by CI token replacement.
+        /// </summary>
+        public void SetEncryptionKey(string key)
+        {
+            if (string.IsNullOrWhiteSpace(key))
+                throw new ArgumentException("The encryption key is required.", nameof(key));
+
+            encryptionKey = key;
+        }
+
 
         /// <summary>
         /// Get a list of browser options according to current selected browser <see cref="Browser"/> loaded from appsettings.json

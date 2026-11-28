@@ -9,13 +9,13 @@
     "subfolder": "src/AxaFrance.WebEngine.Mcp"
   },
   "websiteUrl": "https://axafrance.github.io/webengine-dotnet/",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "packages": [
     {
       "registryType": "nuget",
       "registryBaseUrl": "https://api.nuget.org/v3/index.json",
       "identifier": "AxaFrance.WebEngine.Mcp",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "runtimeHint": "dnx",
       "packageArguments": [
         {

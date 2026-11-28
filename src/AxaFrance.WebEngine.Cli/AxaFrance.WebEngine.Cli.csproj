@@ -9,7 +9,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>webengine</ToolCommandName>
     <PackageId>AxaFrance.WebEngine.Cli</PackageId>
-    <Version>3.26.282.3</Version>
+    <Version>3.26.282.4</Version>
     <Authors>AxaFrance, Huaxing YUAN</Authors>
     <Company>AxaFrance</Company>
     <Copyright>AXA France</Copyright>

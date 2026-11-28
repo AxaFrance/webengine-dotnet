@@ -33,6 +33,8 @@ All notable changes to this project will be documented in this file.
 + Added `AxaFrance.WebEngine.Automation` as the shared adapter layer: CLI and MCP now map their locators to the core `WebElementDescription` / `AppElementDescription` and perform actions through the core secured methods (with their existing stale/no-such retry), instead of reimplementing raw WebDriver intersection and actions. Core public APIs are unchanged.
 + Moved the remaining element/device operations into the core secured layer: web `Check`/`Uncheck`, mobile `SwipeScreen`, `LongPress`, `DragAndDropTo`, `ScrollIntoView`, `Lock`/`Unlock`, and orientation get/set. CLI and MCP gestures and device commands now route through these APIs.
 + Android device unlock now accepts an encrypted PIN through `UnlockSecure` / `--pin-secure` / `encryptedPin`, using the same `Encrypter.Encrypt` model as web `SetSecure`; plaintext PINs are still never accepted as arguments.
++ Added `Settings.SetEncryptionKey` and `WEBENGINE_ENCRYPTION_KEY` so CLI/MCP tools can decrypt framework-generated secrets at runtime without baking a CI key into the tool package.
++ Added `cli-v*` GitHub workflow to publish the WebEngine CLI .NET tool; bumped MCP to 1.0.2, CLI tool to 3.26.282.4, and plugin manifests to web/mobile 1.0.3 and CLI 0.2.4.
 
 #### 3.22.236
 + All documentation with .NET

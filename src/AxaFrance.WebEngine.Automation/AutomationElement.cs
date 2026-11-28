@@ -127,6 +127,7 @@ public sealed class AutomationElement
     {
         if (_description is not AppElementDescription mobile)
             throw new InvalidOperationException("UnlockSecure requires a mobile element description.");
+        EncryptionKeyOverride.Apply();
         mobile.UnlockSecure(encryptedPin);
     }
 

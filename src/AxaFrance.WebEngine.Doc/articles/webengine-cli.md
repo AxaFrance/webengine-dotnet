@@ -230,8 +230,10 @@ Device state commands include `mobile lock`, `mobile unlock`,
 `mobile rotate --orientation Portrait|Landscape`. Android unlock accepts an
 encrypted PIN via `--pin-secure <encrypted>` (produced by `Encrypter.Encrypt`,
 the same model as web `SetSecure`), or reads `WEBENGINE_DEVICE_PIN` from the
-environment. Never pass a plaintext PIN; the agent must ask the user to encrypt
-or set it rather than guessing.
+environment. If the encrypted value was produced with the framework encryption
+key, set `WEBENGINE_ENCRYPTION_KEY` to that key in the environment so the tool
+can decrypt it. Never pass a plaintext PIN; the agent must ask the user to
+encrypt or set it rather than guessing.
 
 ### Cloud providers
 

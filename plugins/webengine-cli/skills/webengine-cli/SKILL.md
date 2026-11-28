@@ -229,7 +229,7 @@ webengine -c "mobile orientation --session <id>"
 webengine -c "mobile rotate --session <id> --orientation Landscape"
 webengine -c "mobile lock --session <id>"
 webengine -c "mobile is-locked --session <id>"
-webengine -c "mobile unlock --session <id> --pin-secure <encrypted>"   # or set WEBENGINE_DEVICE_PIN; never pass a plaintext PIN
+webengine -c "mobile unlock --session <id> --pin-secure <encrypted>"   # encrypted with framework key; set WEBENGINE_ENCRYPTION_KEY if that key is not the tool default. Never pass a plaintext PIN.
 webengine -c "mobile session close --session <id>"
 ```
 
