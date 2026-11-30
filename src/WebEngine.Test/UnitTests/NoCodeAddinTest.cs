@@ -6,7 +6,6 @@ using System.Text;
 using System.Threading.Tasks;
 using AxaFrance.WebEngine.ExcelUI;
 using OpenQA.Selenium.Appium;
-using System.Windows.Forms;
 using System.Text.Json.Nodes;
 
 namespace WebEngine.Test.UnitTests
