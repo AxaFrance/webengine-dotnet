@@ -113,6 +113,90 @@
 </tbody>
 </table>
 <p>The two MCP plugins share one server binary (<code>AxaFrance.WebEngine.Mcp</code>, command <code>webengine-mcp</code>) and carry two packaging formats in the same folder: Agent Plugins 1.0 (<code>plugin.json</code> + <code>mcp.json</code>) for VS Code/Copilot, and <code>.codex-plugin/plugin.json</code> + <code>.mcp.json</code> for Codex. The CLI plugin carries only a skill and an Agent Plugins 1.0 / Codex manifest; it needs no MCP configuration.</p>
+<h2 id="which-one-should-i-use">Which one should I use?</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>CLI (<code>webengine-cli</code>)</th>
+<th>Web MCP (<code>--profile web</code>)</th>
+<th>Mobile MCP (<code>--profile mobile</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web automation</td>
+<td>Yes — <code>webengine -c &quot;web ...&quot;</code></td>
+<td>Yes — 29 Selenium tools</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Mobile automation</td>
+<td>Yes — <code>webengine -c &quot;mobile ...&quot;</code></td>
+<td>No</td>
+<td>Yes — 28 Appium tools</td>
+</tr>
+<tr>
+<td>MCP tools exposed</td>
+<td>None (no MCP server)</td>
+<td>29</td>
+<td>28</td>
+</tr>
+<tr>
+<td>Session model</td>
+<td>Local daemon owns sessions; each command is a short-lived client</td>
+<td>stdio MCP session</td>
+<td>stdio MCP session</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>Organizations that disallow MCP, scripted agents, or driving web <strong>and</strong> mobile from one CLI</td>
+<td>Agentic browser observation, interaction and code generation</td>
+<td>Agentic device observation, interaction and code generation</td>
+</tr>
+<tr>
+<td>Locator / action model</td>
+<td>Shared core descriptors</td>
+<td>Shared core descriptors</td>
+<td>Shared core descriptors</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Cloud credentials and PINs only from environment variables</td>
+<td>Same</td>
+<td>Same</td>
+</tr>
+</tbody>
+</table>
+<p>The CLI plugin can drive <strong>both</strong> web and mobile sessions. The MCP server is split into two profiles because exposing both tool sets in one process makes Selenium and Appium tool names collide. All three adapters map locators onto the same core <code>WebElementDescription</code> / <code>AppElementDescription</code> through <code>AxaFrance.WebEngine.Automation</code>, so locator semantics and secured-action retries match generated C# page objects.</p>
+<h2 id="marketplace-manifests-and-harness-import">Marketplace manifests and harness import</h2>
+<table>
+<thead>
+<tr>
+<th>Harness</th>
+<th>Import step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub Copilot CLI</td>
+<td><code>copilot plugin marketplace add AxaFrance/webengine-dotnet</code>, then <code>copilot plugin install &lt;name&gt;@webengine-plugins</code></td>
+</tr>
+<tr>
+<td>GitHub Copilot (VS Code)</td>
+<td>No marketplace command: run <code>Chat: Install Plugin From Source</code> with <code>AxaFrance/webengine-dotnet</code> or a direct <code>AxaFrance/webengine-dotnet:plugins/&lt;name&gt;</code> source. The Copilot catalog is <code>.github/plugin/marketplace.json</code>.</td>
+</tr>
+<tr>
+<td>Codex CLI / IDE / desktop</td>
+<td><code>codex plugin marketplace add AxaFrance/webengine-dotnet --sparse .agents/plugins</code>, then install from the Plugins Directory (marketplace: WebEngine Plugins). Its catalog is <code>.agents/plugins/marketplace.json</code>.</td>
+</tr>
+<tr>
+<td>OpenCode, Claude Code, Cursor</td>
+<td>No marketplace importer: copy <code>plugins/&lt;name&gt;/skills/*</code> into the harness skills folder and register the MCP server manually. The CLI plugin needs only the skill.</td>
+</tr>
+</tbody>
+</table>
+<p>Both marketplaces list all three plugins. The MCP Registry keeps two separate server entries (<code>io.github.AxaFrance/webengine-mcp</code> and <code>io.github.AxaFrance/webengine-mcp-mobile</code>) to avoid tool-name collisions.</p>
 <h2 id="prerequisites">Prerequisites</h2>
 <ul>
 <li>.NET 10 SDK 10.0.100 or later (the <code>dnx</code> launcher ships with the SDK) for the zero-install run below. Modern .NET is not included with Windows by default.</li>

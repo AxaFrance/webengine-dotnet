@@ -10,6 +10,31 @@ WebEngine fournit trois plugins qui transforment tout agent de codage compatible
 
 Les deux plugins MCP partagent le même binaire de serveur (`AxaFrance.WebEngine.Mcp`, commande `webengine-mcp`) et proposent deux formats de conditionnement dans le même dossier : Agent Plugins 1.0 (`plugin.json` + `mcp.json`) pour VS Code/Copilot, et `.codex-plugin/plugin.json` + `.mcp.json` pour Codex. Le plugin CLI ne contient qu'un skill et un manifeste Agent Plugins 1.0 / Codex ; il ne nécessite aucune configuration MCP.
 
+## Lequel utiliser ?
+
+| | CLI (`webengine-cli`) | MCP Web (`--profile web`) | MCP Mobile (`--profile mobile`) |
+|---|---|---|---|
+| Automatisation Web | Oui — `webengine -c "web ..."` | Oui — 29 outils Selenium | Non |
+| Automatisation mobile | Oui — `webengine -c "mobile ..."` | Non | Oui — 28 outils Appium |
+| Outils MCP exposés | Aucun (aucun serveur MCP) | 29 | 28 |
+| Modèle de session | Le démon local gère les sessions ; chaque commande est un client de courte durée | session MCP stdio | session MCP stdio |
+| Idéal pour | Les organisations qui interdisent MCP, les agents scriptés ou le pilotage du Web **et** du mobile depuis un seul CLI | Observation, interaction et génération de code agentiques dans le navigateur | Observation, interaction et génération de code agentiques sur l'appareil |
+| Modèle de localisateur / d'action | Descripteurs partagés du noyau | Descripteurs partagés du noyau | Descripteurs partagés du noyau |
+| Secrets | Identifiants cloud et codes PIN uniquement depuis les variables d'environnement | Identique | Identique |
+
+Le plugin CLI peut piloter **à la fois** les sessions Web et mobiles. Le serveur MCP est divisé en deux profils, car exposer les deux ensembles d'outils dans un même processus provoque des collisions de noms entre les outils Selenium et Appium. Les trois adaptateurs associent les localisateurs aux mêmes descripteurs du noyau `WebElementDescription` / `AppElementDescription` via `AxaFrance.WebEngine.Automation`, de sorte que la sémantique des localisateurs et les nouvelles tentatives des actions sécurisées correspondent aux objets de page C# générés.
+
+## Manifestes de place de marché et import dans le harnais
+
+| Harnais | Étape d'import |
+|---|---|
+| GitHub Copilot CLI | `copilot plugin marketplace add AxaFrance/webengine-dotnet`, puis `copilot plugin install <name>@webengine-plugins` |
+| GitHub Copilot (VS Code) | Aucune commande de place de marché : exécutez `Chat: Install Plugin From Source` avec `AxaFrance/webengine-dotnet` ou une source directe `AxaFrance/webengine-dotnet:plugins/<name>`. Le catalogue Copilot est `.github/plugin/marketplace.json`. |
+| Codex CLI / IDE / desktop | `codex plugin marketplace add AxaFrance/webengine-dotnet --sparse .agents/plugins`, puis installez depuis le répertoire des plugins (place de marché : WebEngine Plugins). Son catalogue est `.agents/plugins/marketplace.json`. |
+| OpenCode, Claude Code, Cursor | Aucun importateur de place de marché : copiez `plugins/<name>/skills/*` dans le dossier de skills du harnais et enregistrez le serveur MCP manuellement. Le plugin CLI ne nécessite que le skill. |
+
+Les deux places de marché répertorient les trois plugins. Le registre MCP conserve deux entrées de serveur distinctes (`io.github.AxaFrance/webengine-mcp` et `io.github.AxaFrance/webengine-mcp-mobile`) afin d'éviter les collisions de noms d'outils.
+
 ## Prérequis
 
 - .NET 10 SDK 10.0.100 ou ultérieur (le lanceur `dnx` est fourni avec le SDK) pour l'exécution sans installation ci-dessous. Les versions modernes de .NET ne sont pas incluses par défaut dans Windows.

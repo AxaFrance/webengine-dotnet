@@ -134,6 +134,60 @@
 <td>🟢</td>
 <td>View test reports (unique version for both .NET and Java version of the framework)</td>
 </tr>
+<tr>
+<td>AxaFrance.WebEngine.Automation</td>
+<td>🟢</td>
+<td>🔘</td>
+<td>Shared adapter that maps CLI/MCP locator specs to the core web/mobile element descriptors; bundled inside the CLI and MCP tools</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recent-framework-updates">Recent framework updates</h2>
+<p>These are additive changes from the latest releases. Public APIs already shipped by the framework are unchanged.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Update</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shared automation layer</td>
+<td>CLI and MCP now map locators to <code>WebElementDescription</code> / <code>AppElementDescription</code> and perform actions through the core secured methods, instead of reimplementing WebDriver interaction.</td>
+</tr>
+<tr>
+<td>Web actions</td>
+<td>Added <code>Check()</code> and <code>Uncheck()</code> to <code>WebElementDescription</code> (secured, like the other element actions).</td>
+</tr>
+<tr>
+<td>Mobile actions</td>
+<td>Added <code>SwipeScreen</code>, <code>LongPress</code>, <code>DragAndDropTo</code>, <code>ScrollIntoView</code>, <code>Lock</code>, <code>Unlock</code>, <code>IsLocked</code>, <code>GetOrientation</code>, <code>SetOrientation</code> and <code>UnlockSecure</code> to <code>AppElementDescription</code>.</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Added <code>Settings.SetEncryptionKey(string)</code> and the <code>WEBENGINE_ENCRYPTION_KEY</code> environment variable, so CLI/MCP tools can decrypt values produced with the same key at runtime without baking a CI key into the tool package.</td>
+</tr>
+<tr>
+<td>MCP locators</td>
+<td>Web descriptors gained <code>Attributes</code>; mobile descriptors gained <code>AndroidDataMatcher</code> and <code>ImageLocator</code>. Documentation now states that standard properties are combined with AND and that exclusive mobile selectors are not fallbacks.</td>
+</tr>
+<tr>
+<td>Screenshots</td>
+<td>MCP <code>TakeScreenshot</code> returns an image content block at original resolution with <code>scale = 1</code>; no base64 text fallback and no imaging library. Snapshot bounds use the same coordinates.</td>
+</tr>
+<tr>
+<td>MCP Registry</td>
+<td>Split into <code>io.github.AxaFrance/webengine-mcp</code> (web, 29 tools) and <code>io.github.AxaFrance/webengine-mcp-mobile</code> (mobile, 28 tools).</td>
+</tr>
+<tr>
+<td>Cloud and device security</td>
+<td>Cloud credentials are read only from environment variables; Android unlock accepts only an encrypted PIN (<code>UnlockSecure</code> / <code>--pin-secure</code> / <code>encryptedPin</code>), never plaintext.</td>
+</tr>
+<tr>
+<td>Tool releases</td>
+<td>MCP tool 1.0.2, CLI tool 3.26.282.4, plugins 1.0.3 (web/mobile) and 0.2.4 (CLI). The documentation site is now bilingual.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="actions-for-web-elements-via-">Actions for Web Elements (Via <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.WebElementDescription.html">WebElementDescription</a>)</h2>
@@ -197,6 +251,20 @@
 <td>✔</td>
 <td>✔</td>
 <td>Clicks on the Web Element</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Check()</td>
+<td>✔</td>
+<td>🔘</td>
+<td>Checks a checkbox or radio button; secured action with automatic retry</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Uncheck()</td>
+<td>✔</td>
+<td>🔘</td>
+<td>Unchecks a checkbox; secured action with automatic retry</td>
 <td>✔</td>
 </tr>
 <tr>

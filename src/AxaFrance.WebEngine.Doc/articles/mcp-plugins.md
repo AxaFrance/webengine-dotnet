@@ -10,6 +10,31 @@ WebEngine ships three plugins that turn any compatible coding agent into a brows
 
 The two MCP plugins share one server binary (`AxaFrance.WebEngine.Mcp`, command `webengine-mcp`) and carry two packaging formats in the same folder: Agent Plugins 1.0 (`plugin.json` + `mcp.json`) for VS Code/Copilot, and `.codex-plugin/plugin.json` + `.mcp.json` for Codex. The CLI plugin carries only a skill and an Agent Plugins 1.0 / Codex manifest; it needs no MCP configuration.
 
+## Which one should I use?
+
+| | CLI (`webengine-cli`) | Web MCP (`--profile web`) | Mobile MCP (`--profile mobile`) |
+|---|---|---|---|
+| Web automation | Yes — `webengine -c "web ..."` | Yes — 29 Selenium tools | No |
+| Mobile automation | Yes — `webengine -c "mobile ..."` | No | Yes — 28 Appium tools |
+| MCP tools exposed | None (no MCP server) | 29 | 28 |
+| Session model | Local daemon owns sessions; each command is a short-lived client | stdio MCP session | stdio MCP session |
+| Best for | Organizations that disallow MCP, scripted agents, or driving web **and** mobile from one CLI | Agentic browser observation, interaction and code generation | Agentic device observation, interaction and code generation |
+| Locator / action model | Shared core descriptors | Shared core descriptors | Shared core descriptors |
+| Secrets | Cloud credentials and PINs only from environment variables | Same | Same |
+
+The CLI plugin can drive **both** web and mobile sessions. The MCP server is split into two profiles because exposing both tool sets in one process makes Selenium and Appium tool names collide. All three adapters map locators onto the same core `WebElementDescription` / `AppElementDescription` through `AxaFrance.WebEngine.Automation`, so locator semantics and secured-action retries match generated C# page objects.
+
+## Marketplace manifests and harness import
+
+| Harness | Import step |
+|---|---|
+| GitHub Copilot CLI | `copilot plugin marketplace add AxaFrance/webengine-dotnet`, then `copilot plugin install <name>@webengine-plugins` |
+| GitHub Copilot (VS Code) | No marketplace command: run `Chat: Install Plugin From Source` with `AxaFrance/webengine-dotnet` or a direct `AxaFrance/webengine-dotnet:plugins/<name>` source. The Copilot catalog is `.github/plugin/marketplace.json`. |
+| Codex CLI / IDE / desktop | `codex plugin marketplace add AxaFrance/webengine-dotnet --sparse .agents/plugins`, then install from the Plugins Directory (marketplace: WebEngine Plugins). Its catalog is `.agents/plugins/marketplace.json`. |
+| OpenCode, Claude Code, Cursor | No marketplace importer: copy `plugins/<name>/skills/*` into the harness skills folder and register the MCP server manually. The CLI plugin needs only the skill. |
+
+Both marketplaces list all three plugins. The MCP Registry keeps two separate server entries (`io.github.AxaFrance/webengine-mcp` and `io.github.AxaFrance/webengine-mcp-mobile`) to avoid tool-name collisions.
+
 ## Prerequisites
 
 - .NET 10 SDK 10.0.100 or later (the `dnx` launcher ships with the SDK) for the zero-install run below. Modern .NET is not included with Windows by default.

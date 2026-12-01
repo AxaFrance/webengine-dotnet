@@ -95,6 +95,17 @@ The MCP profiles require the **.NET 10 SDK 10.0.100 or later** (`dnx` ships with
 
 **For detailed information on running the MCP server locally, available tools, and how to use it with coding agents, see [WebEngineMCP.md](src/WebEngineMCP.md).**
 
+### CLI vs MCP profiles
+
+| | `webengine-cli` | `webengine-mcp --profile web` | `webengine-mcp --profile mobile` |
+|---|---|---|---|
+| Web automation | Yes (`web ...`) | Yes (29 Selenium tools) | No |
+| Mobile automation | Yes (`mobile ...`) | No | Yes (28 Appium tools) |
+| MCP server required | No | Yes | Yes |
+| Best for | MCP-forbidden environments; one CLI for web **and** mobile | Agentic browser observation and code generation | Agentic device observation and code generation |
+
+The CLI plugin drives **both** web and mobile sessions through a local daemon. The MCP server is split into two profiles to avoid Selenium/Appium tool-name collisions, and all three adapters share the core locator model and secured actions via `AxaFrance.WebEngine.Automation`. See the [development status page](docs/articles/dev-status.html) for the framework APIs added in the latest releases.
+
 ## CLI-only distribution
 
 Some organizations do not allow MCP servers. WebEngine also provides a

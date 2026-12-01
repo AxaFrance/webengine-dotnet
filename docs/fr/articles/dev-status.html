@@ -134,6 +134,60 @@
 <td>🟢</td>
 <td>Permet de consulter les rapports de test (version unique pour les versions .NET et Java du framework)</td>
 </tr>
+<tr>
+<td>AxaFrance.WebEngine.Automation</td>
+<td>🟢</td>
+<td>🔘</td>
+<td>Adaptateur partagé qui associe les spécifications de localisateurs CLI/MCP aux descripteurs d'éléments Web/mobile du noyau ; fourni dans les outils CLI et MCP</td>
+</tr>
+</tbody>
+</table>
+<h2 id="récentes-mises-à-jour-du-framework">Récentes mises à jour du framework</h2>
+<p>Il s'agit de modifications additives issues des dernières versions. Les API publiques déjà fournies par le framework restent inchangées.</p>
+<table>
+<thead>
+<tr>
+<th>Domaine</th>
+<th>Mise à jour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Couche d'automatisation partagée</td>
+<td>Le CLI et MCP associent désormais les localisateurs à <code>WebElementDescription</code> / <code>AppElementDescription</code> et effectuent les actions via les méthodes sécurisées du noyau, au lieu de réimplémenter l'interaction WebDriver.</td>
+</tr>
+<tr>
+<td>Actions Web</td>
+<td>Ajout de <code>Check()</code> et <code>Uncheck()</code> à <code>WebElementDescription</code> (actions sécurisées, avec nouvelle tentative automatique).</td>
+</tr>
+<tr>
+<td>Actions mobiles</td>
+<td>Ajout de <code>SwipeScreen</code>, <code>LongPress</code>, <code>DragAndDropTo</code>, <code>ScrollIntoView</code>, <code>Lock</code>, <code>Unlock</code>, <code>IsLocked</code>, <code>GetOrientation</code>, <code>SetOrientation</code> et <code>UnlockSecure</code> à <code>AppElementDescription</code>.</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Ajout de <code>Settings.SetEncryptionKey(string)</code> et de la variable d'environnement <code>WEBENGINE_ENCRYPTION_KEY</code>, afin que les outils CLI/MCP puissent déchiffrer à l'exécution les valeurs produites avec la même clé, sans intégrer de clé CI dans le package de l'outil.</td>
+</tr>
+<tr>
+<td>Localisateurs MCP</td>
+<td>Les descripteurs Web ont gagné <code>Attributes</code> ; les descripteurs mobiles ont gagné <code>AndroidDataMatcher</code> et <code>ImageLocator</code>. La documentation précise désormais que les propriétés standard sont combinées avec AND et que les sélecteurs mobiles exclusifs ne constituent pas des solutions de repli.</td>
+</tr>
+<tr>
+<td>Captures d'écran</td>
+<td>Le <code>TakeScreenshot</code> de MCP renvoie un bloc de contenu image à la résolution d'origine avec <code>scale = 1</code> ; aucun repli en texte base64 et aucune bibliothèque d'imagerie. Les limites de l'instantané utilisent les mêmes coordonnées.</td>
+</tr>
+<tr>
+<td>Registre MCP</td>
+<td>Séparation en <code>io.github.AxaFrance/webengine-mcp</code> (Web, 29 outils) et <code>io.github.AxaFrance/webengine-mcp-mobile</code> (mobile, 28 outils).</td>
+</tr>
+<tr>
+<td>Sécurité cloud et sur appareil</td>
+<td>Les identifiants cloud ne sont lus que depuis les variables d'environnement ; le déverrouillage Android n'accepte qu'un code PIN chiffré (<code>UnlockSecure</code> / <code>--pin-secure</code> / <code>encryptedPin</code>), jamais en texte clair.</td>
+</tr>
+<tr>
+<td>Versions des outils</td>
+<td>Outil MCP 1.0.2, outil CLI 3.26.282.4, plugins 1.0.3 (Web/mobile) et 0.2.4 (CLI). Le site de documentation est désormais bilingue.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="actions-sur-les-éléments-web-via-">Actions sur les éléments Web (Via <a class="xref" href="../api_net/AxaFrance.WebEngine.Web.WebElementDescription.html">WebElementDescription</a>)</h2>
@@ -197,6 +251,20 @@
 <td>✔</td>
 <td>✔</td>
 <td>Clique sur l'élément Web</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Check()</td>
+<td>✔</td>
+<td>🔘</td>
+<td>Coche une case à cocher ou un bouton radio ; action sécurisée avec nouvelle tentative automatique</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Uncheck()</td>
+<td>✔</td>
+<td>🔘</td>
+<td>Décoche une case à cocher ; action sécurisée avec nouvelle tentative automatique</td>
 <td>✔</td>
 </tr>
 <tr>

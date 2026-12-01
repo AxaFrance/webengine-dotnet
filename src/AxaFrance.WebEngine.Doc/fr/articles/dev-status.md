@@ -11,6 +11,23 @@
 |AxaFrance.WebEngine.ExcelAddin|??|??|Complément Excel-DNA permettant de gérer les données de test et de lancer des exécutions WebRunner pilotées par les données|
 |AxaFrance.WebEngine.Runner (WebRunner)|🟢|🟢|Exécute des tests automatisés selon une approche pilotée par mots-clés|
 |AxaFrance.WebEngine.ReportViewer|🟢|🟢|Permet de consulter les rapports de test (version unique pour les versions .NET et Java du framework)|
+|AxaFrance.WebEngine.Automation|🟢|🔘|Adaptateur partagé qui associe les spécifications de localisateurs CLI/MCP aux descripteurs d'éléments Web/mobile du noyau ; fourni dans les outils CLI et MCP|
+
+## Récentes mises à jour du framework
+
+Il s'agit de modifications additives issues des dernières versions. Les API publiques déjà fournies par le framework restent inchangées.
+
+| Domaine | Mise à jour |
+|---|---|
+| Couche d'automatisation partagée | Le CLI et MCP associent désormais les localisateurs à `WebElementDescription` / `AppElementDescription` et effectuent les actions via les méthodes sécurisées du noyau, au lieu de réimplémenter l'interaction WebDriver. |
+| Actions Web | Ajout de `Check()` et `Uncheck()` à `WebElementDescription` (actions sécurisées, avec nouvelle tentative automatique). |
+| Actions mobiles | Ajout de `SwipeScreen`, `LongPress`, `DragAndDropTo`, `ScrollIntoView`, `Lock`, `Unlock`, `IsLocked`, `GetOrientation`, `SetOrientation` et `UnlockSecure` à `AppElementDescription`. |
+| Secrets | Ajout de `Settings.SetEncryptionKey(string)` et de la variable d'environnement `WEBENGINE_ENCRYPTION_KEY`, afin que les outils CLI/MCP puissent déchiffrer à l'exécution les valeurs produites avec la même clé, sans intégrer de clé CI dans le package de l'outil. |
+| Localisateurs MCP | Les descripteurs Web ont gagné `Attributes` ; les descripteurs mobiles ont gagné `AndroidDataMatcher` et `ImageLocator`. La documentation précise désormais que les propriétés standard sont combinées avec AND et que les sélecteurs mobiles exclusifs ne constituent pas des solutions de repli. |
+| Captures d'écran | Le `TakeScreenshot` de MCP renvoie un bloc de contenu image à la résolution d'origine avec `scale = 1` ; aucun repli en texte base64 et aucune bibliothèque d'imagerie. Les limites de l'instantané utilisent les mêmes coordonnées. |
+| Registre MCP | Séparation en `io.github.AxaFrance/webengine-mcp` (Web, 29 outils) et `io.github.AxaFrance/webengine-mcp-mobile` (mobile, 28 outils). |
+| Sécurité cloud et sur appareil | Les identifiants cloud ne sont lus que depuis les variables d'environnement ; le déverrouillage Android n'accepte qu'un code PIN chiffré (`UnlockSecure` / `--pin-secure` / `encryptedPin`), jamais en texte clair. |
+| Versions des outils | Outil MCP 1.0.2, outil CLI 3.26.282.4, plugins 1.0.3 (Web/mobile) et 0.2.4 (CLI). Le site de documentation est désormais bilingue. |
 
 ## Actions sur les éléments Web (Via <xref:AxaFrance.WebEngine.Web.WebElementDescription>)
 Ces actions sont disponibles pour WebElementDescription. Veuillez noter que certaines actions ont une signification différente sur les navigateurs de bureau et mobiles.
@@ -28,6 +45,8 @@ La mention `Synchronized` signifie que l'action est sécurisée par le framework
 |Exists()|✔|✔|Vérifie si un élément Web existe dans le DOM|✔|
 |Clear()|✔|✔|Efface la valeur de l'élément (pour les champs de texte, les zones de texte et les champs de mot de passe)|✔|
 |Click()|✔|✔|Clique sur l'élément Web|✔|
+|Check()|✔|🔘|Coche une case à cocher ou un bouton radio ; action sécurisée avec nouvelle tentative automatique|✔|
+|Uncheck()|✔|🔘|Décoche une case à cocher ; action sécurisée avec nouvelle tentative automatique|✔|
 |CheckByValue(String)|✔|✔|Sélectionne une option d'un groupe de boutons radio selon l'attribut HTML `value`. La description actuelle correspond à tous les boutons radio du même groupe|✔|
 |DragAndDropTo(ElementDescription)|✔|✔|Glisse l'élément actuel et le dépose sur un autre élément (fonctionne uniquement sur navigateur de bureau)|✔|
 |GetAttribute(string)|✔|✔|Obtient la valeur de l'attribut HTML indiqué|✔|

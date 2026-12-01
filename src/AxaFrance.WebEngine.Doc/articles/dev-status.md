@@ -11,6 +11,23 @@
 |AxaFrance.WebEngine.ExcelAddin|??|??|Excel-DNA add-in to manage test data and launch data-driven WebRunner executions|
 |AxaFrance.WebEngine.Runner (WebRunner)|🟢|🟢|Run automated tests using Keyword driven testing approach|
 |AxaFrance.WebEngine.ReportViewer|🟢|🟢|View test reports (unique version for both .NET and Java version of the framework)|
+|AxaFrance.WebEngine.Automation|🟢|🔘|Shared adapter that maps CLI/MCP locator specs to the core web/mobile element descriptors; bundled inside the CLI and MCP tools|
+
+## Recent framework updates
+
+These are additive changes from the latest releases. Public APIs already shipped by the framework are unchanged.
+
+| Area | Update |
+|---|---|
+| Shared automation layer | CLI and MCP now map locators to `WebElementDescription` / `AppElementDescription` and perform actions through the core secured methods, instead of reimplementing WebDriver interaction. |
+| Web actions | Added `Check()` and `Uncheck()` to `WebElementDescription` (secured, like the other element actions). |
+| Mobile actions | Added `SwipeScreen`, `LongPress`, `DragAndDropTo`, `ScrollIntoView`, `Lock`, `Unlock`, `IsLocked`, `GetOrientation`, `SetOrientation` and `UnlockSecure` to `AppElementDescription`. |
+| Secrets | Added `Settings.SetEncryptionKey(string)` and the `WEBENGINE_ENCRYPTION_KEY` environment variable, so CLI/MCP tools can decrypt values produced with the same key at runtime without baking a CI key into the tool package. |
+| MCP locators | Web descriptors gained `Attributes`; mobile descriptors gained `AndroidDataMatcher` and `ImageLocator`. Documentation now states that standard properties are combined with AND and that exclusive mobile selectors are not fallbacks. |
+| Screenshots | MCP `TakeScreenshot` returns an image content block at original resolution with `scale = 1`; no base64 text fallback and no imaging library. Snapshot bounds use the same coordinates. |
+| MCP Registry | Split into `io.github.AxaFrance/webengine-mcp` (web, 29 tools) and `io.github.AxaFrance/webengine-mcp-mobile` (mobile, 28 tools). |
+| Cloud and device security | Cloud credentials are read only from environment variables; Android unlock accepts only an encrypted PIN (`UnlockSecure` / `--pin-secure` / `encryptedPin`), never plaintext. |
+| Tool releases | MCP tool 1.0.2, CLI tool 3.26.282.4, plugins 1.0.3 (web/mobile) and 0.2.4 (CLI). The documentation site is now bilingual. |
 
 ## Actions for Web Elements (Via <xref:AxaFrance.WebEngine.Web.WebElementDescription>)
 These actions are available for WebElementDescription. Please note that some actions have different meaning on Desktop and Mobile browsers.
@@ -28,6 +45,8 @@ These actions are available for WebElementDescription. Please note that some act
 |Exists()|✔|✔|Checks if an Web Element exists on the DOM|✔|
 |Clear()|✔|✔|Clears the value of the element (for text-boxes, text-areas and password-boxes)|✔|
 |Click()|✔|✔|Clicks on the Web Element|✔|
+|Check()|✔|🔘|Checks a checkbox or radio button; secured action with automatic retry|✔|
+|Uncheck()|✔|🔘|Unchecks a checkbox; secured action with automatic retry|✔|
 |CheckByValue(String)|✔|✔|Checks an option of radio button group based on html attribute `value`. The current description corresponds to all radio buttons of the same group|✔|
 |DragAndDropTo(ElementDescription)|✔|✔|Drags the current element and drops to another element. (works only on desktop browser)|✔|
 |GetAttribute(string)|✔|✔|Gets the value of the given html attribute|✔|

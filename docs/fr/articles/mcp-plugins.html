@@ -113,6 +113,90 @@
 </tbody>
 </table>
 <p>Les deux plugins MCP partagent le même binaire de serveur (<code>AxaFrance.WebEngine.Mcp</code>, commande <code>webengine-mcp</code>) et proposent deux formats de conditionnement dans le même dossier : Agent Plugins 1.0 (<code>plugin.json</code> + <code>mcp.json</code>) pour VS Code/Copilot, et <code>.codex-plugin/plugin.json</code> + <code>.mcp.json</code> pour Codex. Le plugin CLI ne contient qu'un skill et un manifeste Agent Plugins 1.0 / Codex ; il ne nécessite aucune configuration MCP.</p>
+<h2 id="lequel-utiliser-">Lequel utiliser ?</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>CLI (<code>webengine-cli</code>)</th>
+<th>MCP Web (<code>--profile web</code>)</th>
+<th>MCP Mobile (<code>--profile mobile</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Automatisation Web</td>
+<td>Oui — <code>webengine -c &quot;web ...&quot;</code></td>
+<td>Oui — 29 outils Selenium</td>
+<td>Non</td>
+</tr>
+<tr>
+<td>Automatisation mobile</td>
+<td>Oui — <code>webengine -c &quot;mobile ...&quot;</code></td>
+<td>Non</td>
+<td>Oui — 28 outils Appium</td>
+</tr>
+<tr>
+<td>Outils MCP exposés</td>
+<td>Aucun (aucun serveur MCP)</td>
+<td>29</td>
+<td>28</td>
+</tr>
+<tr>
+<td>Modèle de session</td>
+<td>Le démon local gère les sessions ; chaque commande est un client de courte durée</td>
+<td>session MCP stdio</td>
+<td>session MCP stdio</td>
+</tr>
+<tr>
+<td>Idéal pour</td>
+<td>Les organisations qui interdisent MCP, les agents scriptés ou le pilotage du Web <strong>et</strong> du mobile depuis un seul CLI</td>
+<td>Observation, interaction et génération de code agentiques dans le navigateur</td>
+<td>Observation, interaction et génération de code agentiques sur l'appareil</td>
+</tr>
+<tr>
+<td>Modèle de localisateur / d'action</td>
+<td>Descripteurs partagés du noyau</td>
+<td>Descripteurs partagés du noyau</td>
+<td>Descripteurs partagés du noyau</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Identifiants cloud et codes PIN uniquement depuis les variables d'environnement</td>
+<td>Identique</td>
+<td>Identique</td>
+</tr>
+</tbody>
+</table>
+<p>Le plugin CLI peut piloter <strong>à la fois</strong> les sessions Web et mobiles. Le serveur MCP est divisé en deux profils, car exposer les deux ensembles d'outils dans un même processus provoque des collisions de noms entre les outils Selenium et Appium. Les trois adaptateurs associent les localisateurs aux mêmes descripteurs du noyau <code>WebElementDescription</code> / <code>AppElementDescription</code> via <code>AxaFrance.WebEngine.Automation</code>, de sorte que la sémantique des localisateurs et les nouvelles tentatives des actions sécurisées correspondent aux objets de page C# générés.</p>
+<h2 id="manifestes-de-place-de-marché-et-import-dans-le-harnais">Manifestes de place de marché et import dans le harnais</h2>
+<table>
+<thead>
+<tr>
+<th>Harnais</th>
+<th>Étape d'import</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub Copilot CLI</td>
+<td><code>copilot plugin marketplace add AxaFrance/webengine-dotnet</code>, puis <code>copilot plugin install &lt;name&gt;@webengine-plugins</code></td>
+</tr>
+<tr>
+<td>GitHub Copilot (VS Code)</td>
+<td>Aucune commande de place de marché : exécutez <code>Chat: Install Plugin From Source</code> avec <code>AxaFrance/webengine-dotnet</code> ou une source directe <code>AxaFrance/webengine-dotnet:plugins/&lt;name&gt;</code>. Le catalogue Copilot est <code>.github/plugin/marketplace.json</code>.</td>
+</tr>
+<tr>
+<td>Codex CLI / IDE / desktop</td>
+<td><code>codex plugin marketplace add AxaFrance/webengine-dotnet --sparse .agents/plugins</code>, puis installez depuis le répertoire des plugins (place de marché : WebEngine Plugins). Son catalogue est <code>.agents/plugins/marketplace.json</code>.</td>
+</tr>
+<tr>
+<td>OpenCode, Claude Code, Cursor</td>
+<td>Aucun importateur de place de marché : copiez <code>plugins/&lt;name&gt;/skills/*</code> dans le dossier de skills du harnais et enregistrez le serveur MCP manuellement. Le plugin CLI ne nécessite que le skill.</td>
+</tr>
+</tbody>
+</table>
+<p>Les deux places de marché répertorient les trois plugins. Le registre MCP conserve deux entrées de serveur distinctes (<code>io.github.AxaFrance/webengine-mcp</code> et <code>io.github.AxaFrance/webengine-mcp-mobile</code>) afin d'éviter les collisions de noms d'outils.</p>
 <h2 id="prérequis">Prérequis</h2>
 <ul>
 <li>.NET 10 SDK 10.0.100 ou ultérieur (le lanceur <code>dnx</code> est fourni avec le SDK) pour l'exécution sans installation ci-dessous. Les versions modernes de .NET ne sont pas incluses par défaut dans Windows.</li>
