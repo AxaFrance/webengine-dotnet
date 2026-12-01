@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="440" viewBox="0 0 1000 440" role="img" aria-labelledby="title desc" style="display:block;border:0;background:transparent">
+  <title id="title">Three agent interfaces, one core</title>
+  <desc id="desc">MCP web, MCP mobile and a CLI without MCP are three agent interfaces backed by one shared WebEngine core.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1F3347" flood-opacity="0.09"/>
+    </filter>
+    <linearGradient id="topLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2DD4BF"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+    <style>
+      .bg{fill:#F5F8FB}.title{font:800 30px Arial,Helvetica,sans-serif;fill:#102A43}.sub{font:17px Arial,Helvetica,sans-serif;fill:#52667A}
+      .card{fill:#FFFFFF;stroke:#D9E3EC;stroke-width:1.5}.cardTitle{font:700 22px Arial,Helvetica,sans-serif;fill:#102A43;text-anchor:middle}
+      .cardText{font:16px Arial,Helvetica,sans-serif;fill:#61758A;text-anchor:middle}.pill{font:600 14px Arial,Helvetica,sans-serif;fill:#0B7A6B;text-anchor:middle}
+      .core{fill:#102A43}.coreText{font:700 18px Arial,Helvetica,sans-serif;fill:#FFFFFF;text-anchor:middle}.coreSub{font:14px Arial,Helvetica,sans-serif;fill:#B8CBDD;text-anchor:middle}
+      .link{stroke:#9FB2C4;stroke-width:2;fill:none}
+    </style>
+  </defs>
+
+  <rect class="bg" width="1000" height="440" stroke="none"/>
+  <text class="title" x="500" y="48" text-anchor="middle">Three agent interfaces, one core</text>
+  <text class="sub" x="500" y="78" text-anchor="middle">Pick the profile your environment allows. The test model stays the same.</text>
+
+  <g filter="url(#shadow)">
+    <rect class="card" x="60" y="104" width="260" height="190" rx="16"/>
+    <rect class="card" x="370" y="104" width="260" height="190" rx="16"/>
+    <rect class="card" x="680" y="104" width="260" height="190" rx="16"/>
+  </g>
+
+  <rect x="60" y="104" width="260" height="6" rx="3" fill="url(#topLine)"/>
+  <rect x="370" y="104" width="260" height="6" rx="3" fill="url(#topLine)"/>
+  <rect x="680" y="104" width="260" height="6" rx="3" fill="url(#topLine)"/>
+
+  <text class="cardTitle" x="190" y="162">MCP web</text>
+  <rect x="120" y="186" width="140" height="34" rx="17" fill="#E8F5F2" stroke="#B7E1D8" stroke-width="1.2"/>
+  <text class="pill" x="190" y="208">browser</text>
+  <text class="cardText" x="190" y="250">inspect and act on</text>
+  <text class="cardText" x="190" y="272">a live web page</text>
+
+  <text class="cardTitle" x="500" y="162">MCP mobile</text>
+  <rect x="430" y="186" width="140" height="34" rx="17" fill="#E8F5F2" stroke="#B7E1D8" stroke-width="1.2"/>
+  <text class="pill" x="500" y="208">device</text>
+  <text class="cardText" x="500" y="250">inspect and act on</text>
+  <text class="cardText" x="500" y="272">a mobile app</text>
+
+  <text class="cardTitle" x="810" y="162">CLI</text>
+  <rect x="740" y="186" width="140" height="34" rx="17" fill="#E8F5F2" stroke="#B7E1D8" stroke-width="1.2"/>
+  <text class="pill" x="810" y="208">no MCP</text>
+  <text class="cardText" x="810" y="250">web + mobile</text>
+  <text class="cardText" x="810" y="272">from one local tool</text>
+
+  <g>
+    <rect x="210" y="356" width="580" height="58" rx="14" class="core"/>
+    <text class="coreText" x="500" y="381">one shared core</text>
+    <text class="coreSub" x="500" y="402">locators · waits · retries · secured actions</text>
+  </g>
+
+  <path class="link" fill="none" d="M190 294 V338 H500 V356"/>
+  <path class="link" fill="none" d="M500 294 V356"/>
+  <path class="link" fill="none" d="M810 294 V338 H500 V356"/>
+</svg>

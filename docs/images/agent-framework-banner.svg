@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc" style="display:block;border:0;background:transparent">
+  <title id="title">Coding agents plus your test framework</title>
+  <desc id="desc">WebEngine banner: browser use, mobile use and a CLI for coding agents, while the team keeps its existing test framework.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#081A2C"/>
+      <stop offset="0.55" stop-color="#0C2742"/>
+      <stop offset="1" stop-color="#113A5A"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2DD4BF"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#000000" flood-opacity="0.22"/>
+    </filter>
+    <style>
+      .eyebrow{font:700 18px Arial,Helvetica,sans-serif;letter-spacing:3px;fill:#7DE3D4}
+      .title{font:800 64px Arial,Helvetica,sans-serif;fill:#FFFFFF}
+      .card{fill:#0F2E4A;stroke:#24506F;stroke-width:1.5}
+      .cardTitle{font:700 28px Arial,Helvetica,sans-serif;fill:#FFFFFF}
+      .icon{fill:none;stroke:#2DD4BF;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)" stroke="none"/>
+  <circle cx="1470" cy="120" r="260" fill="#38BDF8" opacity="0.06"/>
+  <circle cx="1320" cy="810" r="320" fill="#2DD4BF" opacity="0.05"/>
+
+  <text class="eyebrow" x="120" y="170">WEBENGINE FOR CODING AGENTS</text>
+  <text class="title" x="120" y="330">Your test framework,</text>
+  <text class="title" x="120" y="410">now agent-operable.</text>
+  <path d="M120 468 H280" fill="none" stroke="url(#accent)" stroke-width="5" stroke-linecap="round"/>
+
+  <g filter="url(#shadow)">
+    <rect class="card" x="920" y="180" width="560" height="140" rx="18"/>
+    <rect class="card" x="920" y="350" width="560" height="140" rx="18"/>
+    <rect class="card" x="920" y="520" width="560" height="140" rx="18"/>
+  </g>
+
+  <g transform="translate(944,226)">
+    <rect class="icon" x="0" y="0" width="66" height="48" rx="7"/>
+    <path class="icon" fill="none" d="M0 15 H66"/>
+    <circle cx="12" cy="8" r="2" fill="#2DD4BF"/>
+    <circle cx="21" cy="8" r="2" fill="#2DD4BF"/>
+  </g>
+  <text class="cardTitle" x="1040" y="262">Browser use</text>
+
+  <g transform="translate(948,404)">
+    <rect class="icon" x="0" y="0" width="38" height="64" rx="8"/>
+    <path class="icon" fill="none" d="M14 10 H24"/>
+    <circle cx="19" cy="52" r="2.5" fill="#2DD4BF"/>
+  </g>
+  <text class="cardTitle" x="1040" y="432">Mobile use</text>
+
+  <g transform="translate(944,574)">
+    <rect class="icon" x="0" y="0" width="68" height="50" rx="7"/>
+    <path class="icon" fill="none" d="M12 18 L24 26 L12 34"/>
+    <path class="icon" fill="none" d="M32 34 H54"/>
+  </g>
+  <text class="cardTitle" x="1040" y="602">CLI</text>
+</svg>

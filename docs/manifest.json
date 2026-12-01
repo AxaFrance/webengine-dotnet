@@ -6516,6 +6516,46 @@
     },
     {
       "type": "Resource",
+      "source_relative_path": "images/agent-framework-banner.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/agent-framework-banner.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/agent-framework-banner.svg",
+      "output": {
+        "resource": {
+          "relative_path": "images/agent-framework-banner.svg"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/agent-framework-bridge.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/agent-framework-bridge.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/agent-framework-bridge.svg",
+      "output": {
+        "resource": {
+          "relative_path": "images/agent-framework-bridge.svg"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
       "source_relative_path": "images/app-element.png",
       "output": {
         "resource": {
@@ -7026,6 +7066,26 @@
     },
     {
       "type": "Resource",
+      "source_relative_path": "images/inspect-act-recheck.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/inspect-act-recheck.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/inspect-act-recheck.svg",
+      "output": {
+        "resource": {
+          "relative_path": "images/inspect-act-recheck.svg"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
       "source_relative_path": "images/java.svg",
       "output": {
         "resource": {
@@ -7490,6 +7550,26 @@
       "output": {
         "resource": {
           "relative_path": "images/webengine-architecture.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/webengine-surfaces.png",
+      "output": {
+        "resource": {
+          "relative_path": "images/webengine-surfaces.png"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/webengine-surfaces.svg",
+      "output": {
+        "resource": {
+          "relative_path": "images/webengine-surfaces.svg"
         }
       },
       "version": ""
