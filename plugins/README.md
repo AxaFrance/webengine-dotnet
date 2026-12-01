@@ -15,7 +15,7 @@ Each folder carries **both** packaging formats (they coexist):
 - `plugin.json` + `mcp.json` → Agent Plugins 1.0 (VS Code/Copilot)
 - `.codex-plugin/plugin.json` + `.mcp.json` → Codex (+ `config.toml.snippet` for manual `config.toml`)
 
-Repo marketplace (Codex/ChatGPT desktop): `.agents/plugins/marketplace.json`.
+Repo marketplace (Codex/ChatGPT desktop): `.agents/plugins/marketplace.json`, listing all three plugins (`webengine-web`, `webengine-mobile`, `webengine-cli`). Add it with `codex plugin marketplace add AxaFrance/webengine-dotnet --sparse .agents/plugins`.
 Copilot CLI marketplace: `.github/plugin/marketplace.json`.
 MCP Registry descriptors: `server.json` (web / Selenium, `--profile web`) and `server.mobile.json` (mobile / Appium, `--profile mobile`). Separate entries avoid tool-name collisions between the two profiles.
 Workspace dogfood (local build): `.vscode/mcp.json`.

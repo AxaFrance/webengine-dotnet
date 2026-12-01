@@ -1,0 +1,14 @@
+{
+  "name": "webengine-cli",
+  "version": "0.2.4",
+  "description": "Use the WebEngine CLI and local daemon for persistent browser automation without MCP.",
+  "author": {
+    "name": "AXA France",
+    "url": "https://github.com/AxaFrance/webengine-dotnet"
+  },
+  "homepage": "https://github.com/AxaFrance/webengine-dotnet",
+  "repository": "https://github.com/AxaFrance/webengine-dotnet",
+  "license": "MIT",
+  "keywords": ["webengine", "cli", "daemon", "browser", "selenium", "automation"],
+  "skills": "./skills/"
+}

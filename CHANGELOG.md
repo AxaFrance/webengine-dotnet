@@ -35,7 +35,9 @@ All notable changes to this project will be documented in this file.
 + Android device unlock now accepts an encrypted PIN through `UnlockSecure` / `--pin-secure` / `encryptedPin`, using the same `Encrypter.Encrypt` model as web `SetSecure`; plaintext PINs are still never accepted as arguments.
 + Added `Settings.SetEncryptionKey` and `WEBENGINE_ENCRYPTION_KEY` so CLI/MCP tools can decrypt framework-generated secrets at runtime without baking a CI key into the tool package.
 + Added `cli-v*` GitHub workflow to publish the WebEngine CLI .NET tool; bumped MCP to 1.0.2, CLI tool to 3.26.282.4, and plugin manifests to web/mobile 1.0.3 and CLI 0.2.4.
-+ The documentation site is now bilingual: English at the site root, French under `/fr/`, with translated articles and tutorials. The generated API reference stays in English and is shared by both locales; language links are in the footer of every page.
++ The documentation site is now bilingual: English at the site root, French under `/fr/`, with translated articles and tutorials. The generated API reference stays in English and is shared by both locales; language links are in the navbar, home page and footer of every page.
++ Added CLI and MCP entries to the documentation navigation and home page, with CLI/MCP and open-source icons; removed the dead Dailymotion showcase.
++ Documented plugin marketplace and install commands for Copilot CLI, VS Code, Codex, OpenCode, Claude Code and Cursor; added the CLI plugin to the Codex marketplace manifest.
 
 #### 3.22.236
 + All documentation with .NET

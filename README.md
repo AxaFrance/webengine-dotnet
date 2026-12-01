@@ -49,18 +49,49 @@ WebEngine includes an **MCP server** that enables AI-powered coding agents (like
 
 **Plugins (stdio, recommended):** one `webengine-mcp` binary, two plugins — `plugins/webengine-web` (Selenium, 29 tools) and `plugins/webengine-mobile` (Appium, 28 tools) — each bundling Agent Skills + MCP server for Copilot (Agent Plugins 1.0) and Codex. Details in `plugins/README.md`.
 
-**Install the plugins in your coding agent:**
+### How to install the plugins (mode d'emploi)
 
-| Agent | Install |
-|---|---|
-| GitHub Copilot CLI | `copilot plugin marketplace add AxaFrance/webengine-dotnet`, then install `webengine-web@webengine-plugins` or `webengine-mobile@webengine-plugins` |
-| GitHub Copilot (VS Code) | `Chat: Install Plugin From Source` → this repository or a plugin subdirectory |
-| Codex (CLI/IDE/desktop) | `codex plugin marketplace add AxaFrance/webengine-dotnet --sparse .agents/plugins` |
-| Claude Code | copy `plugins/<name>/skills/*` to `.claude/skills/` + stdio entry in `mcpServers` |
-| OpenCode | copy skills to `.agents/skills/` + `type: local` entry in `opencode.json` |
-| Cursor | copy skills to `.cursor/skills/` + entry in `.cursor/mcp.json` |
+All three plugins are distributed from this repository's default branch `main`; there is no separate plugin package upload. `webengine-web` is the Selenium MCP profile, `webengine-mobile` is the Appium MCP profile, and `webengine-cli` is the MCP-free CLI plugin.
 
-The standard NuGet distribution runs without a local repository clone via `dnx AxaFrance.WebEngine.Mcp --profile <web|mobile> --transport stdio`, but requires the **.NET 10 SDK 10.0.100 or later**. Modern .NET is not included with Windows by default. Full per-agent guide: documentation article *MCP Plugins for Coding Agents*.
+**GitHub Copilot CLI**
+
+```bash
+copilot plugin marketplace add AxaFrance/webengine-dotnet
+copilot plugin marketplace browse webengine-plugins
+copilot plugin install webengine-web@webengine-plugins      # Selenium MCP
+copilot plugin install webengine-mobile@webengine-plugins   # Appium MCP
+copilot plugin install webengine-cli@webengine-plugins       # local CLI, no MCP
+copilot plugin list
+```
+
+**GitHub Copilot in VS Code**
+
+Run `Chat: Install Plugin From Source` and paste `AxaFrance/webengine-dotnet`, or a direct source such as `AxaFrance/webengine-dotnet:plugins/webengine-web` (also `plugins/webengine-mobile` or `plugins/webengine-cli`). Enable the plugin; the MCP server starts automatically for the web/mobile profiles. Verify with `MCP: List Servers` and `Chat: Configure Skills`.
+
+**Codex (CLI, IDE extension, desktop)**
+
+```bash
+codex plugin marketplace add AxaFrance/webengine-dotnet --sparse .agents/plugins
+# then install webengine-web, webengine-mobile or webengine-cli from the Plugins Directory
+# (marketplace: WebEngine Plugins)
+```
+
+Manual alternative: `codex mcp add webengine-web -- dnx AxaFrance.WebEngine.Mcp --profile web --transport stdio` and copy `plugins/<name>/skills/*` to `~/.codex/skills/`. The CLI plugin needs only the skills; it registers no MCP server.
+
+**OpenCode, Claude Code and Cursor**
+
+Copy `plugins/<name>/skills/*` to `.agents/skills/` (OpenCode), `.claude/skills/` (Claude Code) or `.cursor/skills/` (Cursor). For the MCP profiles, register a local stdio server in `opencode.json`, `claude_desktop_config.json` or `.cursor/mcp.json`:
+
+```json
+{ "mcpServers": { "webengine-web": {
+  "command": "dnx",
+  "args": ["AxaFrance.WebEngine.Mcp", "--profile", "web", "--transport", "stdio"]
+} } }
+```
+
+Use `--profile mobile` for Appium. The CLI plugin requires only the skill; its `webengine` tool is installed or updated on first use.
+
+The MCP profiles require the **.NET 10 SDK 10.0.100 or later** (`dnx` ships with it); modern .NET is not included with Windows by default. Full per-agent guide: documentation article *MCP Plugins for Coding Agents*.
 
 **For detailed information on running the MCP server locally, available tools, and how to use it with coding agents, see [WebEngineMCP.md](src/WebEngineMCP.md).**
 

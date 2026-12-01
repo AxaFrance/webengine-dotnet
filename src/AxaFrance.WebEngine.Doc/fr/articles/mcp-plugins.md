@@ -1,13 +1,14 @@
 # Plugins WebEngine MCP pour les agents de codage
 
-WebEngine fournit deux plugins qui transforment tout agent de codage compatible en opérateur de navigateur/appareil : l'agent observe l'application en direct via MCP, interagit avec elle, puis génère du code d'interface dans votre stack (Playwright+TS, Selenium, WebEngine C#).
+WebEngine fournit trois plugins qui transforment tout agent de codage compatible en opérateur de navigateur/appareil : l'agent observe l'application en direct, interagit avec elle, puis génère du code d'interface dans votre stack (Playwright+TS, Selenium, WebEngine C#).
 
 | Plugin | Profil | Outils | Skills |
 |---|---|---|---|
 | `plugins/webengine-web` | `--profile web` (Selenium) | 29 | `webengine-web`, `webengine-scaffold` |
 | `plugins/webengine-mobile` | `--profile mobile` (Appium) | 28 | `webengine-mobile`, `webengine-scaffold` |
+| `plugins/webengine-cli` | démon `webengine` local (sans MCP) | commandes CLI Web/Appium | `webengine-cli` |
 
-Les deux plugins partagent le même binaire de serveur (`AxaFrance.WebEngine.Mcp`, commande `webengine-mcp`) et proposent deux formats de conditionnement dans le même dossier : Agent Plugins 1.0 (`plugin.json` + `mcp.json`) pour VS Code/Copilot, et `.codex-plugin/plugin.json` + `.mcp.json` pour Codex.
+Les deux plugins MCP partagent le même binaire de serveur (`AxaFrance.WebEngine.Mcp`, commande `webengine-mcp`) et proposent deux formats de conditionnement dans le même dossier : Agent Plugins 1.0 (`plugin.json` + `mcp.json`) pour VS Code/Copilot, et `.codex-plugin/plugin.json` + `.mcp.json` pour Codex. Le plugin CLI ne contient qu'un skill et un manifeste Agent Plugins 1.0 / Codex ; il ne nécessite aucune configuration MCP.
 
 ## Prérequis
 
@@ -30,11 +31,13 @@ La place de marché du CLI Copilot est hébergée dans le dépôt ; il n'y a pas
 ```bash
 copilot plugin marketplace add AxaFrance/webengine-dotnet
 copilot plugin marketplace browse webengine-plugins
-copilot plugin install webengine-web@webengine-plugins
-# or: copilot plugin install webengine-mobile@webengine-plugins
+copilot plugin install webengine-web@webengine-plugins      # MCP Selenium
+copilot plugin install webengine-mobile@webengine-plugins   # MCP Appium
+copilot plugin install webengine-cli@webengine-plugins       # CLI local, sans MCP
+copilot plugin list
 ```
 
-Le catalogue est `.github/plugin/marketplace.json` et la source de chaque plugin se trouve sous `plugins/`. Pour une installation directe depuis la source, utilisez `AxaFrance/webengine-dotnet:plugins/webengine-web` ou `AxaFrance/webengine-dotnet:plugins/webengine-mobile`.
+Le catalogue est `.github/plugin/marketplace.json` et la source de chaque plugin se trouve sous `plugins/`. Pour une installation directe depuis la source, utilisez `AxaFrance/webengine-dotnet:plugins/webengine-web`, `...:plugins/webengine-mobile` ou `...:plugins/webengine-cli`.
 
 ## GitHub Copilot (VS Code)
 
@@ -50,10 +53,11 @@ Installation manuelle (sans plugin) : copiez `plugins/<name>/skills/*` vers `.gi
 
 ```bash
 codex plugin marketplace add AxaFrance/webengine-dotnet --sparse .agents/plugins
-# then install webengine-web / webengine-mobile from the Plugins Directory
+# puis installez webengine-web, webengine-mobile ou webengine-cli depuis le répertoire des plugins
+# (marketplace : WebEngine Plugins)
 ```
 
-Ce dépôt fournit également `.agents/plugins/marketplace.json` pour les installations à portée de dépôt. Solution manuelle :
+Ce dépôt fournit également `.agents/plugins/marketplace.json` pour les installations à portée de dépôt ; il liste les trois plugins. Solution manuelle :
 
 ```bash
 codex mcp add webengine-web -- dnx AxaFrance.WebEngine.Mcp --profile web --transport stdio

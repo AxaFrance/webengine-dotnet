@@ -1,5 +1,9 @@
 - name: Introduction
   href: articles/
+- name: CLI
+  href: articles/webengine-cli.md
+- name: Plugins MCP
+  href: articles/mcp-plugins.md
 - name: Référence API .NET
   href: api_net/toc.html
 - name: Référence API JAVA

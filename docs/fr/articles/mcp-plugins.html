@@ -73,7 +73,7 @@
             <article class="content wrap" id="_content" data-uid="">
 <h1 id="plugins-webengine-mcp-pour-les-agents-de-codage">Plugins WebEngine MCP pour les agents de codage</h1>
 
-<p>WebEngine fournit deux plugins qui transforment tout agent de codage compatible en opérateur de navigateur/appareil : l'agent observe l'application en direct via MCP, interagit avec elle, puis génère du code d'interface dans votre stack (Playwright+TS, Selenium, WebEngine C#).</p>
+<p>WebEngine fournit trois plugins qui transforment tout agent de codage compatible en opérateur de navigateur/appareil : l'agent observe l'application en direct, interagit avec elle, puis génère du code d'interface dans votre stack (Playwright+TS, Selenium, WebEngine C#).</p>
 <table>
 <thead>
 <tr>
@@ -96,9 +96,15 @@
 <td>28</td>
 <td><code>webengine-mobile</code>, <code>webengine-scaffold</code></td>
 </tr>
+<tr>
+<td><code>plugins/webengine-cli</code></td>
+<td>démon <code>webengine</code> local (sans MCP)</td>
+<td>commandes CLI Web/Appium</td>
+<td><code>webengine-cli</code></td>
+</tr>
 </tbody>
 </table>
-<p>Les deux plugins partagent le même binaire de serveur (<code>AxaFrance.WebEngine.Mcp</code>, commande <code>webengine-mcp</code>) et proposent deux formats de conditionnement dans le même dossier : Agent Plugins 1.0 (<code>plugin.json</code> + <code>mcp.json</code>) pour VS Code/Copilot, et <code>.codex-plugin/plugin.json</code> + <code>.mcp.json</code> pour Codex.</p>
+<p>Les deux plugins MCP partagent le même binaire de serveur (<code>AxaFrance.WebEngine.Mcp</code>, commande <code>webengine-mcp</code>) et proposent deux formats de conditionnement dans le même dossier : Agent Plugins 1.0 (<code>plugin.json</code> + <code>mcp.json</code>) pour VS Code/Copilot, et <code>.codex-plugin/plugin.json</code> + <code>.mcp.json</code> pour Codex. Le plugin CLI ne contient qu'un skill et un manifeste Agent Plugins 1.0 / Codex ; il ne nécessite aucune configuration MCP.</p>
 <h2 id="prérequis">Prérequis</h2>
 <ul>
 <li>.NET 10 SDK 10.0.100 ou ultérieur (le lanceur <code>dnx</code> est fourni avec le SDK) pour l'exécution sans installation ci-dessous. Les versions modernes de .NET ne sont pas incluses par défaut dans Windows.</li>
@@ -114,10 +120,12 @@ webengine-mcp --help
 <p>La place de marché du CLI Copilot est hébergée dans le dépôt ; il n'y a pas de téléversement de package distinct. Après la publication des métadonnées du dépôt sur GitHub :</p>
 <pre><code class="lang-bash">copilot plugin marketplace add AxaFrance/webengine-dotnet
 copilot plugin marketplace browse webengine-plugins
-copilot plugin install webengine-web@webengine-plugins
-# or: copilot plugin install webengine-mobile@webengine-plugins
+copilot plugin install webengine-web@webengine-plugins      # MCP Selenium
+copilot plugin install webengine-mobile@webengine-plugins   # MCP Appium
+copilot plugin install webengine-cli@webengine-plugins       # CLI local, sans MCP
+copilot plugin list
 </code></pre>
-<p>Le catalogue est <code>.github/plugin/marketplace.json</code> et la source de chaque plugin se trouve sous <code>plugins/</code>. Pour une installation directe depuis la source, utilisez <code>AxaFrance/webengine-dotnet:plugins/webengine-web</code> ou <code>AxaFrance/webengine-dotnet:plugins/webengine-mobile</code>.</p>
+<p>Le catalogue est <code>.github/plugin/marketplace.json</code> et la source de chaque plugin se trouve sous <code>plugins/</code>. Pour une installation directe depuis la source, utilisez <code>AxaFrance/webengine-dotnet:plugins/webengine-web</code>, <code>...:plugins/webengine-mobile</code> ou <code>...:plugins/webengine-cli</code>.</p>
 <h2 id="github-copilot-vs-code">GitHub Copilot (VS Code)</h2>
 <p>Plugin complet (skills + serveur) :</p>
 <ol>
@@ -128,9 +136,10 @@ copilot plugin install webengine-web@webengine-plugins
 <p>Installation manuelle (sans plugin) : copiez <code>plugins/&lt;name&gt;/skills/*</code> vers <code>.github/skills/</code> et le contenu de <code>mcp.json</code> dans <code>.vscode/mcp.json</code>. Le <code>.vscode/mcp.json</code> de ce dépôt constitue un exemple fonctionnel (compilation locale).</p>
 <h2 id="codex-cli-ide-extension-desktop">Codex (CLI, IDE extension, desktop)</h2>
 <pre><code class="lang-bash">codex plugin marketplace add AxaFrance/webengine-dotnet --sparse .agents/plugins
-# then install webengine-web / webengine-mobile from the Plugins Directory
+# puis installez webengine-web, webengine-mobile ou webengine-cli depuis le répertoire des plugins
+# (marketplace : WebEngine Plugins)
 </code></pre>
-<p>Ce dépôt fournit également <code>.agents/plugins/marketplace.json</code> pour les installations à portée de dépôt. Solution manuelle :</p>
+<p>Ce dépôt fournit également <code>.agents/plugins/marketplace.json</code> pour les installations à portée de dépôt ; il liste les trois plugins. Solution manuelle :</p>
 <pre><code class="lang-bash">codex mcp add webengine-web -- dnx AxaFrance.WebEngine.Mcp --profile web --transport stdio
 </code></pre>
 <p>plus la copie de <code>plugins/&lt;name&gt;/skills/*</code> vers <code>~/.codex/skills/</code> (redémarrez Codex). Le MCP à portée de projet se configure dans <code>.codex/config.toml</code> (projets approuvés) ; consultez <code>plugins/&lt;name&gt;/config.toml.snippet</code>.</p>

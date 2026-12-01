@@ -1,6 +1,8 @@
 ﻿# AxaFrance WebEngine Framework
 
-**Language:** [English](https://axafrance.github.io/webengine-dotnet/) | [Français](https://axafrance.github.io/webengine-dotnet/fr/)
+**Language / Langue:** [🇬🇧 English](https://axafrance.github.io/webengine-dotnet/) | [🇫🇷 Français](https://axafrance.github.io/webengine-dotnet/fr/)
+
+<a href="https://github.com/AxaFrance/webengine-dotnet"><img src="images/open-source.svg" alt="Open Source on GitHub" width="140" /></a>
 
 A Test Automation Framework (TAF) is a set of guidelines and libraries for creating and designing test cases.
 It is a conceptual part of automated testing that provides common functionalities and best practices, helping Test Automation Engineers to build reliable, maintainable and well-structured Test Automation Solutions (TAS).
@@ -43,12 +45,9 @@ td, th, tr {
 * API Reference: Explains every class, method and property.
 * Tutorials: Follow some step by step tutorial to build first test automation solution using by differents approaches.
 
-| <img src="images/info.svg" alt="Introduction" width="72" style="text-align: center" />|<img src="images/net_core.svg" alt=".NET API Reference" width="72" style="text-align: center" />| <img src="images/java.svg" alt="JAVA API Reference" width="72" style="text-align: center" />|<img src="images/build.svg" alt="Tutorials" width="72" style="text-align: center" />|
-|--------------|--------------|--------------|--------------|
-| [Introduction](articles/intro.md) | [.NET API<br />Reference](<xref:AxaFrance.WebEngine>) | <a href="api_java/">JAVA API<br />Reference</a> | [Tutorials &<br />Examples](tutorials/intro.md) |
-
-## Show case
-<iframe frameborder="0"  src="https://www.dailymotion.com/embed/video/k7kedqwLLueznayqBmd" allowfullscreen allow="autoplay"/>
+| <img src="images/info.svg" alt="Introduction" width="72" style="text-align: center" />|<img src="images/net_core.svg" alt=".NET API Reference" width="72" style="text-align: center" />| <img src="images/java.svg" alt="JAVA API Reference" width="72" style="text-align: center" />|<img src="images/build.svg" alt="Tutorials" width="72" style="text-align: center" />| <img src="images/cli.svg" alt="CLI" width="72" style="text-align: center" />| <img src="images/mcp.svg" alt="MCP" width="72" style="text-align: center" />|
+|--------------|--------------|--------------|--------------|--------------|--------------|
+| [Introduction](articles/intro.md) | [.NET API<br />Reference](<xref:AxaFrance.WebEngine>) | <a href="api_java/toc.html">JAVA API<br />Reference</a> | [Tutorials &<br />Examples](tutorials/intro.md) | [CLI](articles/webengine-cli.md) | [MCP Plugins](articles/mcp-plugins.md) |
 
 ## Use the latest version
 The Framework is distributed via Package Management: NuGet for .NET version and Maven for JAVA Version.

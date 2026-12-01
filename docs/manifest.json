@@ -6566,6 +6566,16 @@
     },
     {
       "type": "Resource",
+      "source_relative_path": "images/cli.svg",
+      "output": {
+        "resource": {
+          "relative_path": "images/cli.svg"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
       "source_relative_path": "images/copilot-output.png",
       "output": {
         "resource": {
@@ -7286,10 +7296,30 @@
     },
     {
       "type": "Resource",
+      "source_relative_path": "images/mcp.svg",
+      "output": {
+        "resource": {
+          "relative_path": "images/mcp.svg"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
       "source_relative_path": "images/net_core.svg",
       "output": {
         "resource": {
           "relative_path": "images/net_core.svg"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "images/open-source.svg",
+      "output": {
+        "resource": {
+          "relative_path": "images/open-source.svg"
         }
       },
       "version": ""
