@@ -2,8 +2,16 @@
   "build": {
     "globalMetadata": {
       "_appTitle": "AXA - WebEngine Test Framework (Français)",
-      "_appFooter": "Copyright &reg; 2016-2025 AXA France, All rights reserved. &nbsp;|&nbsp; <a href=\"https://axafrance.github.io/webengine-dotnet/\">English</a> &nbsp;|&nbsp; <a href=\"https://axafrance.github.io/webengine-dotnet/fr/\">Français</a>",
-      "_lang": "fr-FR"
+      "_appFooter": "Copyright &reg; 2016-2025 AXA France, All rights reserved.",
+      "_appLogoPath": "images/logo.svg",
+      "_siteRootPrefix": "../",
+      "_lang": "fr-FR",
+      "navIntroduction": "Introduction",
+      "navDotNetApi": "Référence API .NET",
+      "navJavaApi": "Référence API JAVA",
+      "navTutorials": "Tutoriels",
+      "navCli": "CLI",
+      "navMcp": "Plugins MCP"
     },
     "content": [
       {

@@ -1,6 +1,6 @@
 ﻿# AxaFrance WebEngine Framework
 
-**Langue / Language :** [🇬🇧 English](https://axafrance.github.io/webengine-dotnet/) | [🇫🇷 Français](https://axafrance.github.io/webengine-dotnet/fr/)
+**Langue / Language :** [🇬🇧 English](../index.html) | [🇫🇷 Français](index.html)
 
 <a href="https://github.com/AxaFrance/webengine-dotnet"><img src="images/open-source.svg" alt="Open Source sur GitHub" width="140" /></a>
 

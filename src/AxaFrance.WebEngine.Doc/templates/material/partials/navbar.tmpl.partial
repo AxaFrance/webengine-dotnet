@@ -12,9 +12,17 @@
       {{>partials/logo}}
     </div>
     <div class="collapse navbar-collapse" id="navbar">
+      <ul class="nav navbar-nav">
+        <li><a href="{{_rel}}articles/intro.html">{{navIntroduction}}</a></li>
+        <li><a href="{{_rel}}api_net/toc.html">{{navDotNetApi}}</a></li>
+        <li><a href="{{_rel}}api_java/toc.html">{{navJavaApi}}</a></li>
+        <li><a href="{{_rel}}tutorials/intro.html">{{navTutorials}}</a></li>
+        <li><a href="{{_rel}}articles/webengine-cli.html">{{navCli}}</a></li>
+        <li><a href="{{_rel}}articles/mcp-plugins.html">{{navMcp}}</a></li>
+      </ul>
       <ul class="nav navbar-nav navbar-right language-switcher">
-        <li><a href="https://axafrance.github.io/webengine-dotnet/" title="English documentation">English</a></li>
-        <li><a href="https://axafrance.github.io/webengine-dotnet/fr/" title="Documentation en français">Français</a></li>
+        <li><a href="{{_rel}}{{_siteRootPrefix}}index.html" title="English documentation">English</a></li>
+        <li><a href="{{_rel}}{{_siteRootPrefix}}fr/index.html" title="Documentation en français">Français</a></li>
       </ul>
       <form class="navbar-form navbar-right" role="search" id="search">
         <div class="form-group">

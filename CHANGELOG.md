@@ -37,6 +37,7 @@ All notable changes to this project will be documented in this file.
 + Added `cli-v*` GitHub workflow to publish the WebEngine CLI .NET tool; bumped MCP to 1.0.2, CLI tool to 3.26.282.4, and plugin manifests to web/mobile 1.0.3 and CLI 0.2.4.
 + The documentation site is now bilingual: English at the site root, French under `/fr/`, with translated articles and tutorials. The generated API reference stays in English and is shared by both locales; language links are in the navbar, home page and footer of every page.
 + Added CLI and MCP entries to the documentation navigation and home page, with CLI/MCP and open-source icons; removed the dead Dailymotion showcase.
++ Restored the AXA logo and banner navigation on both locales and made language-switch links relative so they work in local previews and on GitHub Pages.
 + Documented plugin marketplace and install commands for Copilot CLI, VS Code, Codex, OpenCode, Claude Code and Cursor; added the CLI plugin to the Codex marketplace manifest.
 
 #### 3.22.236
