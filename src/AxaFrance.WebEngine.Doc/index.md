@@ -15,13 +15,15 @@ Built by the Test Guild of AXA France, available in **.NET** and **Java**, and u
 
 WebEngine resolves common problems that arise in test automation projects, embedding best practices directly into the framework so every team benefits automatically.
 
+* **Web, Mobile Web and native mobile apps** - Selenium handles desktop and mobile browsers, Appium handles Android and iOS apps, all with the same locator and secured-action model.
 * **No more driver management headaches** - BrowserFactory detects your installed browser version and downloads the correct WebDriver automatically.
 * **Resilient element identification** - WebElementDescription lets you combine multiple locators (Id, Name, CSS, XPath, custom HTML attributes).
 * **Built-in synchronization** - Every element action has an automatic retry loop. StaleElementReferenceException and timing issues are handled by the framework, not by Thread.Sleep() in your code.
 * **Page Object Model by design** - PageModel cleanly separates element descriptions from test logic.
 * **Secure credential handling** - SetSecure decrypts and types passwords on the fly.
 * **Test data externalization** - Add new test cases and switch environments without changing code.
-* **AI-powered test authoring** - The built-in MCP server exposes live browser control to GitHub Copilot and other AI assistants.
+* **Agentic MCP server and CLI** - The MCP server exposes live web (Selenium) and mobile (Appium) apps to GitHub Copilot and other coding agents through separate profiles. The CLI plugin needs no MCP server and drives **both** web and mobile from one daemon.
+* **Stack-neutral observations** - WebEngine CLI/MCP return neutral HTML tags, stable attributes, accessible names, roles and values (plus native accessibility snapshots on mobile), not framework-specific objects. Agents can therefore generate code in any stack: Playwright+TS, Selenium, WebEngine C#, or your own.
 * **Cross-platform from one API** - The same BrowserFactory works for Windows, macOS, Android and iOS.
 * **Graphical test reports** - Report Viewer provides synthetic overview and step-level detail.
 * **Open Source** - Free to use. Contributions welcome!

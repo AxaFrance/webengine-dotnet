@@ -83,13 +83,15 @@ It is a conceptual part of automated testing that provides common functionalitie
 <h2 id="why-webengine-framework">Why WebEngine Framework?</h2>
 <p>WebEngine resolves common problems that arise in test automation projects, embedding best practices directly into the framework so every team benefits automatically.</p>
 <ul>
+<li><strong>Web, Mobile Web and native mobile apps</strong> - Selenium handles desktop and mobile browsers, Appium handles Android and iOS apps, all with the same locator and secured-action model.</li>
 <li><strong>No more driver management headaches</strong> - BrowserFactory detects your installed browser version and downloads the correct WebDriver automatically.</li>
 <li><strong>Resilient element identification</strong> - WebElementDescription lets you combine multiple locators (Id, Name, CSS, XPath, custom HTML attributes).</li>
 <li><strong>Built-in synchronization</strong> - Every element action has an automatic retry loop. StaleElementReferenceException and timing issues are handled by the framework, not by Thread.Sleep() in your code.</li>
 <li><strong>Page Object Model by design</strong> - PageModel cleanly separates element descriptions from test logic.</li>
 <li><strong>Secure credential handling</strong> - SetSecure decrypts and types passwords on the fly.</li>
 <li><strong>Test data externalization</strong> - Add new test cases and switch environments without changing code.</li>
-<li><strong>AI-powered test authoring</strong> - The built-in MCP server exposes live browser control to GitHub Copilot and other AI assistants.</li>
+<li><strong>Agentic MCP server and CLI</strong> - The MCP server exposes live web (Selenium) and mobile (Appium) apps to GitHub Copilot and other coding agents through separate profiles. The CLI plugin needs no MCP server and drives <strong>both</strong> web and mobile from one daemon.</li>
+<li><strong>Stack-neutral observations</strong> - WebEngine CLI/MCP return neutral HTML tags, stable attributes, accessible names, roles and values (plus native accessibility snapshots on mobile), not framework-specific objects. Agents can therefore generate code in any stack: Playwright+TS, Selenium, WebEngine C#, or your own.</li>
 <li><strong>Cross-platform from one API</strong> - The same BrowserFactory works for Windows, macOS, Android and iOS.</li>
 <li><strong>Graphical test reports</strong> - Report Viewer provides synthetic overview and step-level detail.</li>
 <li><strong>Open Source</strong> - Free to use. Contributions welcome!</li>

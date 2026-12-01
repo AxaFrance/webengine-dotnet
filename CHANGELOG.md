@@ -39,6 +39,7 @@ All notable changes to this project will be documented in this file.
 + Added CLI and MCP entries to the documentation navigation and home page, with CLI/MCP and open-source icons; removed the dead Dailymotion showcase.
 + Restored the AXA logo and banner navigation on both locales and made language-switch links relative so they work in local previews and on GitHub Pages.
 + Documented how to import the Copilot/Codex marketplaces in each harness, compared the CLI plugin with the web and mobile MCP profiles (the CLI drives both), and listed the additive framework APIs from the latest releases in the development-status page.
++ Refreshed the "Why WebEngine Framework?" copy on the README and both documentation home pages: web/mobile coverage, agentic MCP/CLI and stack-neutral HTML tag observations for code generation in any stack.
 + Documented plugin marketplace and install commands for Copilot CLI, VS Code, Codex, OpenCode, Claude Code and Cursor; added the CLI plugin to the Codex marketplace manifest.
 
 #### 3.22.236

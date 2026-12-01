@@ -9,7 +9,7 @@ Built by Test Guild of AXA France, available in **.NET** and **JAVA** and used i
 
 ## Why WebEngine Framework?
 WebEngine Framework resolves some common problems every test automation project can face, and it simplifies the writing of test scripts.
-* It supports all Selenium based technologies on Desktop Browsers, Mobile Browsers on different Mobile Devices.
+* **Web, Mobile Web and native mobile apps** - Selenium for desktop/mobile browsers and Appium for Android/iOS, with one shared locator and action model.
 * Using **Browser Factory**, there is no need to download various selenium WebDriver when browser and its version changes.
 * Description oriented **Web Element** identification and synchronization with browser out-of-box.
 * Organizing Web Element in **Page Model** makes test scripts easy to read and to maintain.
@@ -17,6 +17,8 @@ WebEngine Framework resolves some common problems every test automation project 
 * Compatible with other another Unit test frameworks such as NUnit, Cucumber
 * Easy configuration and Set-up for Execution: run tests from the command line or CI/CD pipelines
 * Graphical test report.
+* **Agentic MCP server and CLI** - Expose live web and mobile apps to coding agents. The MCP server has separate web/mobile profiles; the CLI needs no MCP server and drives **both** web and mobile.
+* **Stack-neutral observations** - WebEngine CLI/MCP return neutral HTML tags, stable attributes, accessible names and values (and native accessibility snapshots on mobile), not framework-specific objects, so agents can generate code in any stack: Playwright+TS, Selenium, WebEngine C#, or your own.
 * **Open Source**, free usage and let’s improve it together!
 
 ## Getting started.

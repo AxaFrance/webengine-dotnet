@@ -15,13 +15,15 @@ Développé par la Test Guild d'AXA France, disponible en **.NET** et en **Java*
 
 WebEngine résout les problèmes courants rencontrés dans les projets d'automatisation de tests en intégrant les bonnes pratiques directement dans le framework, afin que chaque équipe en bénéficie automatiquement.
 
+* **Web, Web mobile et applications mobiles natives** - Selenium prend en charge les navigateurs de bureau et mobiles, Appium les applications Android et iOS, avec un modèle commun de locateurs et d'actions sécurisées.
 * **Fini les casse-têtes liés à la gestion des drivers** - BrowserFactory détecte la version du navigateur installé et télécharge automatiquement le WebDriver correspondant.
 * **Identification résiliente des éléments** - WebElementDescription vous permet de combiner plusieurs locateurs (Id, Name, CSS, XPath, attributs HTML personnalisés).
 * **Synchronisation intégrée** - Chaque action sur un élément dispose d'une boucle de nouvelle tentative automatique. Les StaleElementReferenceException et les problèmes de temporisation sont gérés par le framework, et non par des Thread.Sleep() dans votre code.
 * **Page Object Model par conception** - PageModel sépare clairement les descriptions des éléments de la logique de test.
 * **Gestion sécurisée des identifiants** - SetSecure déchiffre et saisit les mots de passe à la volée.
 * **Externalisation des données de test** - Ajoutez de nouveaux cas de test et changez d'environnement sans modifier le code.
-* **Création de tests assistée par IA** - Le serveur MCP intégré expose le contrôle du navigateur en direct à GitHub Copilot et à d'autres assistants IA.
+* **Serveur MCP et CLI pour les agents** - Le serveur MCP expose les applications Web (Selenium) et mobiles (Appium) à GitHub Copilot et à d'autres agents de codage via deux profils distincts. Le plugin CLI ne nécessite aucun serveur MCP et pilote **à la fois** le Web et le mobile depuis un seul daemon.
+* **Observations neutres vis-à-vis de la stack** - Le CLI et le MCP renvoient des balises HTML neutres, des attributs stables, des noms accessibles, des rôles et des valeurs (ainsi que des snapshots d'accessibilité natifs sur mobile), et non des objets propres au framework. Les agents peuvent ainsi générer du code dans n'importe quelle stack : Playwright+TS, Selenium, WebEngine C# ou la vôtre.
 * **Multiplateforme avec une seule API** - Le même BrowserFactory fonctionne sous Windows, macOS, Android et iOS.
 * **Rapports de test graphiques** - Report Viewer fournit une vue synthétique et un détail par étape.
 * **Open Source** - Gratuit à utiliser. Les contributions sont les bienvenues !
